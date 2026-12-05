@@ -12,28 +12,32 @@ BUGTRACKER = "https://github.com/OpenCloudGaming/OpenNOW/issues"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=efa1357149ea0c1589fb5abd29da41b4"
 
-# The pin is the released v1.0.5 tag, not a nightly: v1.0.5 is
-# a9de957a5902c54186e9d4b44b1562f0b6beb951, published 12 Nov 2026 and still the
-# tip of upstream's main branch, its merge commit being "Merge pull request
-# #1444 from OpenCloudGaming/dev" of 11 Nov 2026. The fetch therefore keeps
-# branch=main: the tag sits on main and is resolvable from it, and the one way
-# this recipe could break itself is a SRCREV main does not carry, which bitbake
-# reports as a missing pin rather than as a build failure. v1.3.5 is a newer tag
-# but is not on main, so it is not what the released line pins: the bump here is
-# 1.0.4 to 1.0.5. What actually moved between the two pins, measured by diffing
-# the two release trees on the build host, is native/opennow-core (cloudmatch.rs,
-# gfn.rs, gfn/routing_tests.rs, main.rs), opennow-qt (CMakeLists, its cmake
-# pieces, its qml and its packaging/icons) and docs/core-protocol.md.
-# native/opennow-streamer is byte-identical on the two tags, which is what the
-# opennowlite recipe next door now says out loud: it fetches this same pin and
-# applies its own one patch, and the streamer tree that comes out is the tree
-# the seat's older lite package was built from, measured by diffing the two
-# release trees and by the patched-subtree witness in that recipe's PROOF.md.
+# The pin is the released v1.0.6 tag, not a nightly: v1.0.6 is
+# f9f59c83fee5919725d3b57e1e556502853cce89, published 28 Nov 2026 as the merge
+# commit "Merge pull request #1479 from OpenCloudGaming/dev", and it is on
+# refs/heads/main, so the fetch keeps branch=main: the tag sits on main and is
+# resolvable from it, and the one way this recipe could break itself is a SRCREV
+# main does not carry, which bitbake reports as a missing pin rather than as a
+# build failure. v1.0.7-rc.1 and v1.0.7-rc.2 are newer tags and neither is on
+# main (measured with git merge-base --is-ancestor in the layer's download mirror
+# after fetching its tags), so they are not what the released line pins: the bump
+# here is 1.0.5 to 1.0.6. What actually moved between the two pins, measured by
+# diffing the two release trees in that mirror, is 94 files (+2922/-3028): 75
+# under opennow-qt, 12 under native, 4 under docs and one each under scripts,
+# locales and .github. Inside native, opennow-core moved 10 files (+540/-91) and
+# opennow-streamer exactly two, both under crates/opennow-streamer-core/src -
+# nvst_rtsp.rs (+49) and nvst_rtsp_negotiation.rs (+230) - which is what the
+# opennowlite recipe next door says out loud: it fetches this same pin, and the
+# streamer tree that comes out is no longer the byte-identical one v1.0.4 and
+# v1.0.5 shared, since those two files are RTSP negotiation inside the crate that
+# client links. LICENSE is identical on the two tags, so LIC_FILES_CHKSUM does not
+# move with the pin, and the application's own version string moves with it: v1.0.6
+# declares project(OpenNOWQt VERSION 1.0.6) in opennow-qt/CMakeLists.txt.
 SRC_URI = "git://github.com/OpenCloudGaming/OpenNOW.git;protocol=https;branch=main \
            file://0001-keep-the-sign-in-card-out-of-the-layer-path.patch \
            https://ffmpeg.org/releases/ffmpeg-9.0.tar.xz;name=ffmpeg;unpack=0 \
           "
-SRCREV = "a9de957a5902c54186e9d4b44b1562f0b6beb951"
+SRCREV = "f9f59c83fee5919725d3b57e1e556502853cce89"
 
 # Source for the bundled FFmpeg build (OPENNOW_CARGO_FEATURES = linux-ffmpeg-bundled).
 # The build script's default path clones github.com during configure, which a
@@ -63,25 +67,27 @@ SRC_URI[ffmpeg.sha256sum] = "7f607a00dd0d28a729d5a4811205812eef01cf6ef6155025feb
 # button in DesktopSignInScreen.qml. So 0001-keep-the-sign-in-card-out-of-the-
 # layer-path.patch draws both directly and nothing else: no streaming, video,
 # audio or input patch comes back, and that is the whole series here. The series
-# is still valid at the new pin: `patch -p1 -d <v1.0.5 checkout> --dry-run`
-# answers rc=0 for the one patch against DesktopSignInScreen.qml, so the hunks
-# are the same lines on both tags. Whether v1.0.5 still dies under the seat's
-# Vulkan driver is a seat-side question, not a reason to drop the patch: the
-# card stays out of the layer pass either way.
+# is still valid at the new pin: `patch -p1 -d <v1.0.6 checkout> --dry-run`
+# answers rc=0 for the one patch against DesktopSignInScreen.qml, and the mirror's
+# own diff v1.0.5..v1.0.6 does not list that file at all, so the hunks land on the
+# same lines here as they did at v1.0.5. Whether v1.0.6 still dies under the seat's
+# Vulkan driver is a seat-side question, not a reason to drop the patch: the card
+# stays out of the layer pass either way.
 
 # The version has to sort ABOVE what the boards already carry (1.0.4+git1+b3fe71026d
-#-r0.74 from the old nightly pin, and 1.0.4+release+git0+bec4a0b11f-r0.76 from the
-# pin this one replaces), which is why the release segment is spelled out:
-# do_packagedata's version-going-backwards QA check compares segment by segment,
-# and bare "1.0.5+git0+a9de957a59" loses against a "+git1+..." commit count.
-# +release+ also says what this pin is: the released v1.0.5 tag, not a nightly.
-PV = "1.0.5+release+git${SRCPV}"
-# The released tag reports 1.0.5 stable (the pin before it reported 1.0.4 stable and
+#-r0.74 from the old nightly pin, and 1.0.4+release+git0+bec4a0b11f-r0.76 and
+# 1.0.5+release+git0+a9de957a59-r0.77 from the pins this one replaces), which is why
+# the release segment is spelled out: do_packagedata's version-going-backwards QA
+# check compares segment by segment, and bare "1.0.6+git0+f9f59c83fe" loses against
+# a "+git1+..." commit count. +release+ also says what this pin is: the released
+# v1.0.6 tag, not a nightly.
+PV = "1.0.6+release+git${SRCPV}"
+# The released tag reports 1.0.6 stable (the pin before it reported 1.0.5 stable and
 # the nightly before that reported 1.0.4-nightly.1515.1). PKGR stays pinned instead of
 # the PR-server counter, which resets to r0.0 whenever the recipe changes and would
 # then install an older version string over what the boards already carry; it moves by
-# one alongside the bump so the new deb installs over the installed 1.0.4 one.
-PKGR = "r0.77"
+# one alongside the bump so the new deb installs over the installed 1.0.5 one.
+PKGR = "r0.78"
 S = "${WORKDIR}/git"
 
 # This recipe is machine-agnostic. It builds the Qt application and the Rust

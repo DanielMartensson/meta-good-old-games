@@ -5,10 +5,11 @@ Detail file for `recipes-games/opennowlite/opennowlite_git.bb`, beside its
 rebuilt or re-measured this client, the design notes that name why each switch
 looks the way it does, and the failure modes that were measured on the seat.
 
-This branch builds `opennowlite 1.0.5+release+git${SRCPV}` with `PKGR = "r2.14"`
-from the same upstream pin as the `opennow` recipe - the release tag `v1.0.5` =
-`a9de957a5902c54186e9d4b44b1562f0b6beb951`, the tip of `refs/heads/main` - with
-this recipe's own one-patch delta applied on top of the fetched tree. It
+This branch builds `opennowlite 1.0.6+release+git${SRCPV}` with `PKGR = "r2.18"`
+from the same upstream pin as the `opennow` recipe - the release tag `v1.0.6` =
+`f9f59c83fee5919725d3b57e1e556502853cce89`, the tip of `refs/heads/main` - with
+this recipe's own one-patch delta applied on top of the fetched tree, the pin
+`v1.0.5` = `a9de957a5902c54186e9d4b44b1562f0b6beb951` being the one the `r2.13`..`r2.17` rounds below built at. It
 supersedes the vendored-source `1.0.5+release+git0+a9de957a59-r2.12` deb the
 seat carries today and the `v1.0.4` pin
 `bec4a0b11fc77fb5bfe9584f012296333718e84b` behind it; the older pins
@@ -748,3 +749,5 @@ client's own TERM, and that leaves a fresh dead allocation (`Nov 24 00:32`) whic
 launch moves the same way. `backup/` now holds both of these rounds' dead allocations
 (`1795479617-` and `1795480356-`) beside the six hand-moves the audit items made, and the
 client never removes one.
+
+4. **the client was rebuilt at the released `v1.0.6` pin, and the whole of the upstream delta that touches the streamer is two Rust files with the FFI ABI still 18** - `opennowlite 1.0.6+release+git0+f9f59c83fe-r2.18_arm64.deb` 3,611,000 B md5 `5b1a39f5df3bfa6c7317076ac349313f` built host-side on Dec 5 03:15 from `SRCREV = "f9f59c83fee5919725d3b57e1e556502853cce89"` = tag `v1.0.6` on `refs/heads/main` (`2026-11-28 14:53:52 -0700`, "Merge pull request #1479 from OpenCloudGaming/dev"), by the same `bitbake opennow opennowlite` whose task summary is quoted in the `opennow` file's item 82; this recipe's `0001-hand-encoded-media-to-the-host.patch` applied on top of that tree with no fuzz and no reject, named in the build's own `do_patch` log together with the layer path it was read from, `/home/ubuntu/scratch/gog-scarthgap/recipes-games/opennowlite/files/…`. The pin's streamer delta is exactly `native/opennow-streamer/crates/opennow-streamer-core/src/nvst_rtsp.rs` and `nvst_rtsp_negotiation.rs`, and the FFI contract did not move: `git grep` at the pinned commit in bitbake's own mirror answers `#define OPENNOW_STREAMER_FFI_ABI_VERSION 18u` in `opennow_streamer_ffi.h`, so the header this patch extends still says 18. What installs: `/usr/bin/opennow-lite` 134,512 B md5 `5c1acf8f7608b96bd763daead18ed31d` - 32 B more than `r2.14`'s 134,480 B, and no version string is inside it at all, so that delta is recorded as a delta - `/usr/bin/opennowlite` 829 B md5 `d0102c5535a4eb16dd28e2402796007a`, unchanged bytes for the launcher, and `libopennowlite_streamer_ffi.so` 11,376,152 B md5 `ac734a41adc2a927d22e6e44943b9262`. Nothing was installed on the seat and no session was started: the seat keeps the older pin, its root is at 97 % with 152 M free, and a launch round belongs to the owner's hand at the seat.
