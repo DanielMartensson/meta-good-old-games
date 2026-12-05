@@ -29,10 +29,10 @@ is the tree the seat's older package was built from.
 What the package is and what was proven
 --------------------------------------
 
-The recipe builds `1.0.5+release+git0+a9de957a59-r2.16`:
+The recipe builds `1.0.6+release+git${SRCPV}` with `PKGR = "r2.18":
 
 ```
-upstream   OpenCloudGaming/OpenNOW  tag v1.0.5  =  a9de957a5902c54186e9d4b44b1562f0b6beb951
+upstream   OpenCloudGaming/OpenNOW  tag v1.0.6  =  f9f59c83fee5919725d3b57e1e556502853cce89
 branch     refs/heads/main          (the tag is the tip of main)
 FFI ABI    18  (OPENNOW_STREAMER_FFI_ABI_VERSION at this pin; unchanged by this recipe's patch)
 core RPC   6   (unchanged; the client still speaks it)
@@ -124,7 +124,7 @@ it on the seat. There is no configure/make on the seat and no `apt`.
    ```console
    # dpkg -s opennowlite
    Package: opennowlite
-   Version: 1.0.5+release+git0+a9de957a59-r2.16
+   Version: 1.0.6+release+git0+f9f59c83fe-r2.18
    ```
 
    Because `PKGR` moved, `dpkg -i` answers `over (...-r2.15)` and replaces the
