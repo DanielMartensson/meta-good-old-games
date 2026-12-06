@@ -69,6 +69,11 @@ seat; the games that are not a recipe and the reason - a grant that does not pas
 a carrier nobody answers for, or an engine that cannot draw on this seat's EGL/GLES
 GPU; and the games that are free both ways but have no payload on hand yet.
 
+[LICENSING.md](LICENSING.md) is the same shelf asked one other way: what each
+recipe actually downloads, the licence that download carries, and which rows
+still pull something they are not free to carry. Two rows do, and the file says
+what closes them.
+
 ## How a game gets on the seat and runs
 
 Every recipe has two documents beside it: a `README.md` that carries only the two
