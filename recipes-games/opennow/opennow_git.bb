@@ -88,7 +88,6 @@ PV = "1.0.6+release+git${SRCPV}"
 # then install an older version string over what the boards already carry; it moves by
 # one alongside the bump so the new deb installs over the installed 1.0.5 one.
 PKGR = "r0.78"
-S = "${UNPACKDIR}/git"
 
 # This recipe is machine-agnostic. It builds the Qt application and the Rust
 # streamer, and defaults to no optional decode backend, so it builds on any

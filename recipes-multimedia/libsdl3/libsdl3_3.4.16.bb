@@ -18,7 +18,6 @@ SRC_URI = "git://github.com/libsdl-org/SDL.git;protocol=https;branch=main"
 SRCREV = "67bf94eed520569fa2eb615922547e8f419f49f3"
 PV = "3.4.16"
 
-S = "${UNPACKDIR}/git"
 
 inherit cmake lib_package pkgconfig
 

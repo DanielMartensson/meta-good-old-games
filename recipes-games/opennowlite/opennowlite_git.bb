@@ -54,14 +54,17 @@ SRCREV = "f9f59c83fee5919725d3b57e1e556502853cce89"
 # also says what this pin is: the released v1.0.6 tag, not a nightly.
 PV = "1.0.6+release+git${SRCPV}"
 
-# The git fetch unpacks the repository under its own git/ directory, so the source
-# root here is ${UNPACKDIR}/git and the crate tree is reached as
+# Under scarthgap the git fetch unpacked the repository under its own git/ directory
+# and this recipe followed it with S = "${UNPACKDIR}/git". wrynose's oe-core pins the
+# destination itself (meta/conf/bitbake.conf:418 BB_GIT_DEFAULT_DESTSUFFIX = "${BP}"
+# and :421 S = "${UNPACKDIR}/${BP}"), and insane.bbclass:1446 stops the build when a
+# recipe re-states that assignment, so the source root here is plain ${S} and the
+# crate tree is reached as
 # ${S}/native/opennow-streamer: the same path, and the same cargo workspace, that
 # the opennow recipe next door drives inside its own upstream checkout. The patch
 # is applied at ${S}, which is why its hunks carry paths under native/. The two
 # file:// entries land in ${UNPACKDIR} itself, which is where the app's compile line
 # reads them from, and the generated protocol headers sit there too.
-S = "${UNPACKDIR}/git"
 
 # The one patch this recipe carries, and it IS applied: it is in SRC_URI after the
 # git fetch, so bitbake's patch task runs it with patch -p1 over the fetched tree
