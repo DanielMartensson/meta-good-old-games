@@ -69,9 +69,9 @@ PV = "20260807"
 PKGR = "r0.01"
 
 # The tarball's single top directory, which is what unpacking writes under
-# ${WORKDIR}. Named here instead of left to OE's PACKAGE_NAME-PACKAGE_VERSION
+# ${UNPACKDIR}. Named here instead of left to OE's PACKAGE_NAME-PACKAGE_VERSION
 # guess, because that guess does not know EDuke32's own naming.
-S = "${WORKDIR}/eduke32_20260807-10669-ec5824db8"
+S = "${UNPACKDIR}/eduke32_20260807-10669-ec5824db8"
 
 # Three real shared libraries, all of which the seat already carries
 # (libSDL2-2.0.so.0, libFLAC.so.12 and libasound.so.2 in /usr/lib), and

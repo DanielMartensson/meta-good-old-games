@@ -41,7 +41,7 @@ PV = "0.0+git${SRCPV}"
 # does not reset and the deb version stays comparable across rebuilds.
 PKGR = "r0.01"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 # What the binary links against. FTE's fteqw config (config_fteqw.h, the
 # header's default) turns the feature set on (png+jpeg screenshots, freetype

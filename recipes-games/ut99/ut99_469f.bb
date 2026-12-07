@@ -75,7 +75,7 @@ PKGR = "r0.01"
 # The fetched ISO and tarball stay in the work directory, the extracted tree is
 # built there under ut/, and the two local files are already there, so S is the
 # work directory itself.
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 # bsdtar takes the data off the ISO. It is libarchive's ISO9660 reader, Rock
 # Ridge included, which is what keeps the disc's MixedCase names (System/, Maps/,
@@ -156,7 +156,7 @@ do_install() {
     # nothing to magnify. It replaces the ISO's and the engine's defaults; the
     # engine reads System/UnrealTournament.ini when it exists and only writes
     # a new one when it does not.
-    install -m 0644 ${WORKDIR}/UnrealTournament.ini ${D}${UT99_DIR}/System/UnrealTournament.ini
+    install -m 0644 ${UNPACKDIR}/UnrealTournament.ini ${D}${UT99_DIR}/System/UnrealTournament.ini
 
     # The engine wants a User.ini next to it and writes its defaults there on
     # first run, but a package-owned tree is root-owned until the seat's user
@@ -165,7 +165,7 @@ do_install() {
     install -m 0644 ${D}${UT99_DIR}/System/DefUser.ini ${D}${UT99_DIR}/System/User.ini
 
     install -d ${D}${bindir}
-    install -m 0755 ${WORKDIR}/ut99 ${D}${bindir}/ut99
+    install -m 0755 ${UNPACKDIR}/ut99 ${D}${bindir}/ut99
 
     # the tree is data weston, not root, has to read and write (logs, Cache/,
     # save games), and the extracted files keep the uid of the bitbake run,

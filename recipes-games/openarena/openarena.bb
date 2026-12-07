@@ -44,7 +44,7 @@ PKGR = "r0.01"
 
 # The zip unpacks to a directory named after the release, and the payload
 # inside it is two sibling directories, hence S here and the two names below.
-S = "${WORKDIR}/openarena-0.8.8"
+S = "${UNPACKDIR}/openarena-0.8.8"
 
 # The engine is told where the tree is: the launcher this recipe installs runs
 # -basedir /usr/share/openarena -game baseoa. baseoa is the directory the
