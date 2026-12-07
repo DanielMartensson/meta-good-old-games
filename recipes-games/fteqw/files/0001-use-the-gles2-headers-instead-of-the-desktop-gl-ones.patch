@@ -9,6 +9,7 @@ VSC/GAL stack only. FTEQW reaches GL entry points at runtime through
 SDL_GL_GetProcAddress, so the only compile-time need is the GLES2
 headers plus the gles2 typedef shims that the ANDROID branch already
 sets up. FTE_GLES is the trigger the recipe passes in CFLAGS.
+Upstream-Status: Inappropriate [project-specific]
 ---
  engine/gl/glquake.h | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

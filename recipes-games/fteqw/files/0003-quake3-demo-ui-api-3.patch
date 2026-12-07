@@ -13,6 +13,7 @@ connect).  Accept 3 as well.
 
 Also note that the demo's vm/cgame.qvm is API 3 and FTE's CG_Start has no
 version check, so only the UI needed relaxing.
+Upstream-Status: Inappropriate [project-specific]
 ---
  plugins/quake3/clq3_ui.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

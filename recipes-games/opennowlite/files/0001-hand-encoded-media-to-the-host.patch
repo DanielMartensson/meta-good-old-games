@@ -1,3 +1,4 @@
+Upstream-Status: Inappropriate [project-specific]
 diff --git a/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h b/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h
 index eec93c35..d2ccd444 100644
 --- a/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h

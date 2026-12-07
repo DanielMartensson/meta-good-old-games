@@ -39,6 +39,7 @@ on this board: it only creates the account record that OpenNOWLite reads
 back over the core RPC, and the picture, the decoder, the audio and the
 seat keyboard all belong to opennowlite, so no streaming patch comes back.
 
+Upstream-Status: Inappropriate [project-specific]
 ---
 diff --git a/opennow-qt/qml/desktop/auth/DesktopSignInScreen.qml b/opennow-qt/qml/desktop/auth/DesktopSignInScreen.qml
 index f3bb04e5..961f1d8d 100644
