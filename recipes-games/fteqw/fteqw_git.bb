@@ -30,6 +30,7 @@ SRC_URI = "git://github.com/fte-team/fteqw.git;protocol=https;branch=master \
            file://0001-use-the-gles2-headers-instead-of-the-desktop-gl-ones.patch \
            file://0002-quake3-real-time-accept-null.patch \
            file://0003-quake3-demo-ui-api-3.patch \
+           file://0004-take-the-opus-include-from-the-build.patch \
           "
 SRCREV = "f09ac7cccd2d713ddf881d3f1324703082c2cfe4"
 
@@ -124,7 +125,9 @@ RDEPENDS:${PN} = "libsdl2 libvorbis libogg libpng libjpeg-turbo freetype libopus
 # and the :1054 fallback that would give -lfreetype is not the branch taken).
 # The sysroot already carries libpng.so, libjpeg.so, libfreetype.so, libogg.so,
 # libvorbis.so and libvorbisfile.so, and the default search directory comes from
-# CC's --sysroot, so plain -l names are what the linker needs.
+# CC's --sysroot, so plain -l names are what the linker needs. Opus is the one
+# include path the makefile hardcodes to the host's /usr/include/opus; patch 0004
+# lets LIBOPUS_CFLAGS replace it, and the line below points it into the sysroot.
 do_compile:prepend() {
     # The upstream edit must be where the patch says it is. bitbake applies SRC_URI
     # patches before this runs, and a hunk that silently missed would otherwise
@@ -155,6 +158,7 @@ do_compile() {
         IMAGELDFLAGS="-lpng -ljpeg -lz" \
         OGGVORBISLDFLAGS="-lvorbisfile -lvorbis -logg" \
         FREETYPE_LDFLAGS="-lfreetype" \
+        LIBOPUS_CFLAGS="-I${STAGING_INCDIR}/opus" \
         STRIP="${STRIP}" \
         CFLAGS="${CFLAGS} -DGLESONLY -DGLSLONLY -DFTE_GLES"
 }
