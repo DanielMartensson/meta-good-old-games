@@ -44,7 +44,6 @@ PKGR = "r0.01"
 # aclocal, autoheader, automake --include-deps --add-missing --copy and autoconf,
 # the same four the class runs as autoreconf -Wcross --install --force), so the
 # class regenerates the build system and builds outside the source tree.
-S = "${UNPACKDIR}/git"
 
 # autotools for the reason above, pkgconfig because the SDL probe this tree
 # ships is answered through pkg-config: acinclude.m4:74 is the "if test

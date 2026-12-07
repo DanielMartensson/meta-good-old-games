@@ -94,7 +94,6 @@ PV = "1.36+git${SRCPV}"
 # meant to ship; the bump installs over the r0.01 deb the seats carry.
 PKGR = "r0.04"
 
-S = "${UNPACKDIR}/git"
 
 inherit cmake
 
