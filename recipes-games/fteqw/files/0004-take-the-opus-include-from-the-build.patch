@@ -1,0 +1,23 @@
+From: OpenCode <opencode@localhost>
+Subject: [PATCH] take the opus include path from the build
+
+The makefile pins the opus headers at the host path /usr/include/opus.
+That is right for a native build, but a cross build poisons it: OE's
+compiler rejects /usr/include as a system include location
+(-Werror=poison-system-directories) and the sysroot's headers live
+elsewhere. Let the caller name the path through LIBOPUS_CFLAGS, which
+defaults to the old host path so native builds are unchanged.
+
+Upstream-Status: Inappropriate [OE cross build]
+---
+--- a/engine/Makefile
++++ b/engine/Makefile
+@@ -1026,7 +1026,7 @@
+ ifeq (1,$(USE_OPUS))
+     LIBOPUS_STATIC=-DOPUS_STATIC
+     LIBOPUS_LDFLAGS=-lopus
+-    ALL_CFLAGS+=-I/usr/include/opus
++    ALL_CFLAGS+=$(if $(LIBOPUS_CFLAGS),$(LIBOPUS_CFLAGS),-I/usr/include/opus)
+     MAKELIBS+=libs-$(ARCH)/libopus.a
+ endif
+ ifeq (1,$(USE_SPEEX))
