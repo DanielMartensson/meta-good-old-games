@@ -37,7 +37,7 @@ BBCLASSEXTEND = "native"
 # This toolchain is native-only (EXCLUDE_FROM_WORLD) and is never shipped
 # into any image, so the license population QA is not applicable: for
 # native scenes OE resolves the LIC_FILES_CHKSUM file:// paths against a
-# remapped S (${WORKDIR}/${PN}-${PV}) that does not contain the unpacked
+# remapped S (${UNPACKDIR}/${PN}-${PV}) that does not contain the unpacked
 # components. Clear the QA postfunc; the population task itself still runs
 # and copies the generic MIT/Apache texts from COMMON_LICENSE_DIR.
 do_populate_lic[postfuncs] = ""
@@ -62,20 +62,20 @@ SRC_URI = " \
 do_install () {
     # Fresh, deterministic install on every (re)build.
     rm -rf ${HOST_RUST_DIR}
-    # Components unpack directly into WORKDIR; the native scene remaps S
-    # to WORKDIR/${PN}-${PV}, so reference the component dirs via WORKDIR
+    # Components unpack directly into UNPACKDIR; the native scene remaps S
+    # to UNPACKDIR/${PN}-${PV}, so reference the component dirs via UNPACKDIR
     # (not S) — S points at the (empty) nested dir here.
     # CFG_DISABLE_LDCONFIG=1 keeps install.sh from running ldconfig / writing
     # /etc/ld.so.conf.d (this toolchain is a build-host-only side dir).
     ( export CFG_DISABLE_LDCONFIG=1;
-      cd ${WORKDIR}/rustc-${RUST_VERSION}-${RUST_HOST_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
+      cd ${UNPACKDIR}/rustc-${RUST_VERSION}-${RUST_HOST_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
     ( export CFG_DISABLE_LDCONFIG=1;
-      cd ${WORKDIR}/cargo-${RUST_VERSION}-${RUST_HOST_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
+      cd ${UNPACKDIR}/cargo-${RUST_VERSION}-${RUST_HOST_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
     ( export CFG_DISABLE_LDCONFIG=1;
-      cd ${WORKDIR}/rust-std-${RUST_VERSION}-${RUST_HOST_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
+      cd ${UNPACKDIR}/rust-std-${RUST_VERSION}-${RUST_HOST_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
     # aarch64 rust-std (device target, OPENNOW_RUST_TARGET)
     ( export CFG_DISABLE_LDCONFIG=1;
-      cd ${WORKDIR}/rust-std-${RUST_VERSION}-${RUST_TARGET_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
+      cd ${UNPACKDIR}/rust-std-${RUST_VERSION}-${RUST_TARGET_TRIPLE} && ./install.sh --prefix=${HOST_RUST_DIR} )
 
     # Sanity: the toolchain must actually be usable before OpenNOW consumes it.
     [ -x ${HOST_RUST_DIR}/bin/cargo ] || bbfatal "rust-1.89.0-host: ${HOST_RUST_DIR}/bin/cargo missing"

@@ -88,7 +88,7 @@ PV = "1.0.6+release+git${SRCPV}"
 # then install an older version string over what the boards already carry; it moves by
 # one alongside the bump so the new deb installs over the installed 1.0.5 one.
 PKGR = "r0.78"
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 # This recipe is machine-agnostic. It builds the Qt application and the Rust
 # streamer, and defaults to no optional decode backend, so it builds on any
@@ -413,8 +413,8 @@ do_compile:prepend() {
     # Only when the tarball was actually fetched: with a feature list that
     # pulls no ffmpeg build (login-only builds), pointing at a missing file
     # would make ffmpeg-sys-next's build.rs die on a path that does not exist.
-    if [ -f "${WORKDIR}/ffmpeg-9.0.tar.xz" ]; then
-        export OPENNOW_FFMPEG_ARCHIVE="${WORKDIR}/ffmpeg-9.0.tar.xz"
+    if [ -f "${UNPACKDIR}/ffmpeg-9.0.tar.xz" ]; then
+        export OPENNOW_FFMPEG_ARCHIVE="${UNPACKDIR}/ffmpeg-9.0.tar.xz"
     fi
     export SYSROOT="${RECIPE_SYSROOT}"
     # FFmpeg's configure takes its install destinations from the environment,

@@ -89,7 +89,7 @@ PKGR = "r0.01"
 
 # The four fetched assets stay in the work directory and the extracted tree is built
 # there under ugt/, so S is the work directory itself.
-S = "${WORKDIR}"
+S = "${UNPACKDIR}"
 
 # bsdtar takes the data off the two CDs; it is libarchive's ISO9660 reader, Rock Ridge
 # included, which is the only unpacker in oe-core that reads these discs at all (7za
@@ -227,7 +227,7 @@ do_install() {
 
     # the measured configuration: SoftDrv, the renderer that draws, at 800x600
     # internal, which is the size the seat's owner plays at on this 1920x1080 panel.
-    install -m 0644 ${WORKDIR}/UnrealTournament.ini ${D}${UG_DIR}/System/UnrealTournament.ini
+    install -m 0644 ${UNPACKDIR}/UnrealTournament.ini ${D}${UG_DIR}/System/UnrealTournament.ini
 
     # the engine wants a User.ini next to its ini and writes its defaults there on
     # first run; shipping DefUser.ini as User.ini means that first run does not
@@ -235,7 +235,7 @@ do_install() {
     install -m 0644 ${D}${UG_DIR}/System/DefUser.ini ${D}${UG_DIR}/System/User.ini
 
     install -d ${D}${bindir}
-    install -m 0755 ${WORKDIR}/unreal-gold ${D}${bindir}/unreal-gold
+    install -m 0755 ${UNPACKDIR}/unreal-gold ${D}${bindir}/unreal-gold
 
     # the tree is data weston, not root, has to read and write (logs, Cache/, save
     # games), and the extracted files otherwise keep the uid of the bitbake run.

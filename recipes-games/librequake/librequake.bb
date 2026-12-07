@@ -16,7 +16,7 @@ split out, and there is no one-license file at the repository root, hence the \
 combined license and the two checksums below."
 HOMEPAGE = "https://github.com/lavenderdotpet/LibreQuake"
 
-# Both texts sit in the unpacked zip under S (${WORKDIR}/full; the license
+# Both texts sit in the unpacked zip under S (${UNPACKDIR}/full; the license
 # check resolves these file:// names against S, the witness being
 # license.bbclass's own srcdir = d.getVar('S') at line 132, and without
 # LIC_FILES_CHKSUM the task stops with the QA error
@@ -31,7 +31,7 @@ LIC_FILES_CHKSUM = "file://id1/docs/COPYING;md5=da773883bf8745d2637b3a191dd24fa5
 # asset metadata on GitHub: full.zip of the v0.09-beta release, 115678161
 # bytes). If the bytes under this tag ever change, do_fetch fails and the
 # build refuses instead of shipping something else. The zip itself unpacks to
-# ${WORKDIR}/full and holds the whole payload under full/id1/ (72 entries,
+# ${UNPACKDIR}/full and holds the whole payload under full/id1/ (72 entries,
 # 252557855 bytes unpacked), hence S below.
 SRC_URI = "https://github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip;sha256sum=623e463b35811216244f9ba15e0c45abc1765288650b5e3d36a899b35e4bcf3d"
 # The release tag is v0.09-beta, but the deb version must start with a digit:
@@ -46,7 +46,7 @@ PV = "0.09-beta"
 # comparable across rebuilds.
 PKGR = "r0.01"
 
-S = "${WORKDIR}/full"
+S = "${UNPACKDIR}/full"
 
 # The engine is told where the tree is rather than guessing: the fteqw launcher
 # this layer installs runs -basedir /usr/share/librequake -game id1, and FTEQW

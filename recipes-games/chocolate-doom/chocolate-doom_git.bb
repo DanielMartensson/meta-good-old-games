@@ -42,7 +42,7 @@ PKGR = "r0.01"
 # classes-recipe/autotools.bbclass:235), builds in ${WORKDIR}/build (B above)
 # and installs with make install, which is what puts the five programs and the
 # four chocolate-*-setup scripts into /usr/bin.
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 # The class whose name is in the DEPENDS above, pkgconfig, is the one that puts
 # pkg.m4 in the sysroot; the class of the same name here is what puts the tool

@@ -75,7 +75,7 @@ PV = "0.0+git${SRCPV}"
 # comparable across rebuilds.
 PKGR = "r0.01"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 # What the binaries link against. SDL2 is what the engine is built on
 # (engine/wscript adds platform/sdl2/*.c and links SDL%d once XASH_SDL is set,

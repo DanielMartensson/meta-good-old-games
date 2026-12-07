@@ -67,7 +67,7 @@ PV = "20260301+git${SRCPV}"
 # across rebuilds.
 PKGR = "r0.01"
 
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 inherit cmake pkgconfig
 

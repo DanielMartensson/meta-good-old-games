@@ -55,13 +55,13 @@ SRCREV = "f9f59c83fee5919725d3b57e1e556502853cce89"
 PV = "1.0.6+release+git${SRCPV}"
 
 # The git fetch unpacks the repository under its own git/ directory, so the source
-# root here is ${WORKDIR}/git and the crate tree is reached as
+# root here is ${UNPACKDIR}/git and the crate tree is reached as
 # ${S}/native/opennow-streamer: the same path, and the same cargo workspace, that
 # the opennow recipe next door drives inside its own upstream checkout. The patch
 # is applied at ${S}, which is why its hunks carry paths under native/. The two
-# file:// entries land in ${WORKDIR} itself, which is where the app's compile line
+# file:// entries land in ${UNPACKDIR} itself, which is where the app's compile line
 # reads them from, and the generated protocol headers sit there too.
-S = "${WORKDIR}/git"
+S = "${UNPACKDIR}/git"
 
 # The one patch this recipe carries, and it IS applied: it is in SRC_URI after the
 # git fetch, so bitbake's patch task runs it with patch -p1 over the fetched tree
@@ -285,10 +285,10 @@ do_compile() {
     # separate shared object from libgstreamer-1.0, so GstAppSrc's symbols are
     # undefined at link time without it, and it has its own pkg-config file
     # rather than being part of gstreamer-1.0's Libs.
-    ${CC} ${CFLAGS} ${CPPFLAGS} -I${WORKDIR} \
+    ${CC} ${CFLAGS} ${CPPFLAGS} -I${WORKDIR} -I${UNPACKDIR} \
         -I${S}/native/opennow-streamer/crates/opennow-streamer-ffi/include \
         -o opennow-lite \
-        ${WORKDIR}/opennow-lite.c ${WORKDIR}/xdg-shell-protocol.c \
+        ${UNPACKDIR}/opennow-lite.c ${WORKDIR}/xdg-shell-protocol.c \
         ${WORKDIR}/relative-pointer-unstable-v1-protocol.c \
         ${WORKDIR}/pointer-constraints-unstable-v1-protocol.c \
         ${LDFLAGS} -ldl $(pkg-config --cflags --libs gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0 gstreamer-wayland-1.0 wayland-client)
@@ -319,7 +319,7 @@ do_compile() {
 do_install() {
     install -d ${D}${bindir}
     install -m 0755 opennow-lite ${D}${bindir}/opennow-lite
-    install -m 0755 ${WORKDIR}/opennowlite-launch.sh ${D}${bindir}/opennowlite
+    install -m 0755 ${UNPACKDIR}/opennowlite-launch.sh ${D}${bindir}/opennowlite
 
     # The streamer library this recipe built, in its own directory: the file
     # name is this package's, so nothing here can be confused with the
