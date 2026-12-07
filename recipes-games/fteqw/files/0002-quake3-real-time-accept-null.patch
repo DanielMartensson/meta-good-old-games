@@ -12,6 +12,7 @@ VALIDATEPOINTER rejects the null before the trap body runs, so the game
 dies with "Call to game trap 41 passes invalid pointer" right after the
 UI VM starts. Let the null through and keep the range check for
 everything else, which is what ioquake3 effectively does.
+Upstream-Status: Inappropriate [project-specific]
 ---
  plugins/quake3/svq3_game.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

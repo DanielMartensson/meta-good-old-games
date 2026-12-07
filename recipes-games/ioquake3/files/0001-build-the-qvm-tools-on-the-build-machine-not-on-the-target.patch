@@ -14,6 +14,7 @@ q3asm and lburg succeeded and then running lburg stopped the build with
 toolchain file is what asks for the sub-build upstream does for its own
 release artifacts. Q3VM bytecode is an interpreter format, so the .qvm
 modules the seat loads are the same bytes whichever machine compiled them.
+Upstream-Status: Inappropriate [project-specific]
 ---
  cmake/utils/qvm_tools.cmake | 36 ++++++++++++++++++++++++++++++++++++
  1 file changed, 36 insertions(+)
