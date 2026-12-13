@@ -19,7 +19,7 @@ The fteqw launcher's defaults are already this tree (`-basedir /usr/share/libreq
 -game id1 -quake`), so a complete game command is:
 
 ```bash
-export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export HOME=/home/weston XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 /usr/bin/fteqw +wait 3 +map lqdm3
 ```
 

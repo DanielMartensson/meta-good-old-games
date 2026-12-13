@@ -131,6 +131,16 @@ the queue wait inside itself: an elapsed clock plus an attempt counter, and a
 persistent `QUEUE n  ETA mm:ss` line while the host reports a queue position, so
 the wait is readable on the seat's own screen rather than only in a log.
 
+The session env a game needs on this seat is `XDG_RUNTIME_DIR=/run/user/1000`
+with `WAYLAND_DISPLAY=wayland-0`: that is the socket this image's weston gives the
+`weston` account (`/run/user/1000/wayland-0`), and every round that drew proof in
+the doom family, kodi, abiword and nanobrowser started with it. The pair these
+READMEs used to carry, `XDG_RUNTIME_DIR=/home/weston` with `wayland-1`, belongs to
+the scarthgap seat's session; on this card it names no socket, and a round started
+with it gets no window at all, which is where the empty-panel readings came from.
+The start lines move with this note; the PROOF.md files stay as the history they
+are, including the env they were run under.
+
 ## This branch is one commit old
 
 The branch was rebuilt from scratch on 2026-11-20: the previous history, whose

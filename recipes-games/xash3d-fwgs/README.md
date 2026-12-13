@@ -45,8 +45,8 @@ launcher of its own, and the pair of trees is the owner's):
 ```sh
 #!/bin/sh
 export HOME=/home/weston
-export XDG_RUNTIME_DIR=/home/weston
-export WAYLAND_DISPLAY=wayland-1
+export XDG_RUNTIME_DIR=/run/user/1000
+export WAYLAND_DISPLAY=wayland-0
 export SDL_VIDEODRIVER=wayland
 export SDL_AUDIODRIVER=alsa
 export LD_LIBRARY_PATH=/usr/lib/xash3d:/usr/lib

@@ -23,7 +23,7 @@ shareware}`, `{"hexen.wad", hexen, commercial}`, `{"freedoom2.wad", doom2, comme
 spells, and name it with `-iwad`:
 
 ```bash
-export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export HOME=/home/weston XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 export SDL_AUDIODRIVER=alsa
 /usr/bin/chocolate-doom  -iwad /gamedata/games/doom/doom1.wad    --fullscreen \
     --video-driver wayland -warp 1 1 -skill 3

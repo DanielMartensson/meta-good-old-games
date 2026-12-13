@@ -20,7 +20,7 @@ data** with no conversion step. Put your own copy of an episode's data where you
 (here: `/gamedata/games/duke3d`) and name it to the engine with `-j`:
 
 ```bash
-export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export HOME=/home/weston XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 /usr/bin/eduke32 -j /gamedata/games/duke3d -nologo -nosetup -v1 -l1
 ```
