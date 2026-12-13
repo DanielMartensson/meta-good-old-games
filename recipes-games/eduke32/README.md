@@ -9,7 +9,7 @@ bitbake eduke32
 The `arm64` deb goes to the seat with `dpkg -i`. It installs the engine only:
 
 ```
-/usr/bin/eduke32    the engine: r10669, classic software renderer, drawn through SDL2
+/usr/bin/eduke32    the engine: r10676, classic software renderer, drawn through SDL2
 ```
 
 ## Play it
@@ -90,7 +90,7 @@ Pins, sizes, the seat's own log of a working run, cost and failure modes are in
 ## Files
 
 ```
-eduke32_20260807.bb   the engine, built with EDuke32's own GNUmakefile + Common.mak
+eduke32_20261211.bb   the engine, built with EDuke32's own GNUmakefile + Common.mak
 README.md             this file
 PROOF.md              pins, sizes, the measured run, failure modes
 ```

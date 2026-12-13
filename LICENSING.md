@@ -14,7 +14,7 @@ this build's own `downloads/` and the seat's partitions.
 | --- | --- | --- | --- |
 | `chocolate-doom` | `github.com/chocolate-doom/chocolate-doom` | GPL-2.0-or-later | yes - and the WAD stays yours |
 | `dosbox-x` | `github.com/joncampbell123/dosbox-x`, branch `master` | GPL-2.0-or-later | yes - the DOS tree stays yours |
-| `eduke32` | `dukeworld.com/eduke32/synthesis/latest/eduke32_src_20260807-10669-ec5824db8.tar.xz` | GPL-2.0-or-later | yes, source - `DUKE3D.GRP` stays yours |
+| `eduke32` | `dukeworld.com/eduke32/synthesis/latest/eduke32_src_20261211-10676-1ca05156a.tar.xz` | GPL-2.0-or-later | yes, source - `DUKE3D.GRP` stays yours |
 | `fteqw` | `github.com/fte-team/fteqw` | GPL-2.0-or-later | yes |
 | `ioquake3` | `github.com/ioquake/ioq3` | GPL-2.0-or-later | yes - the paks stay yours |
 | `openjazz` | `github.com/AlisterT/openjazz` | GPL-2.0-or-later | yes, code only - the Jazz data stays yours |

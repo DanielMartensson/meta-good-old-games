@@ -50,19 +50,24 @@ LIC_FILES_CHKSUM = "file://source/duke3d/gpl-2.0.txt;md5=b234ee4d69f5fce4486a80f
                     file://source/libxmp-lite/README;md5=a6b99447a8e54affe90ca781272af78d"
 
 # Pin. dukeworld.com/eduke32/synthesis/latest/ carries one source tarball at the
-# time this recipe was written, eduke32_src_20260807-10669-ec5824db8.tar.xz:
-# 19,085,516 bytes (curl -I answers that content-length) and the sha256 below,
-# and the tree inside it is stamped r10669-ec5824db8. Pinned by hash rather
+# time of this bump, eduke32_src_20261211-10676-1ca05156a.tar.xz: 19,086,384
+# bytes (curl -I answers that content-length) and the sha256 below, and the tree
+# inside it is stamped r10676-1ca05156a: EDUKE32_REVISION.mak at the top of that
+# tree carries VC_REV := 10676 and VC_HASH := 1ca05156a. The three files LIC_
+# FILES_CHKSUM reads are byte-identical to the eduke32_src_20260807-10669
+# -ec5824db8 tarball this recipe replaced (gpl-2.0.txt b234ee4d..., mimalloc
+# LICENSE cd47cf28..., libxmp-lite README a6b99447...), so the licence checks
+# do not move with the pin. Pinned by hash rather
 # than taken from "latest", because the tarball address moves on every
 # synthesis build and the make settings and the -j/--game_dir and --nosetup
 # option names this recipe passes are read out of that exact tree; a moved
 # "latest" would otherwise be a silently different engine.
-SRC_URI = "https://dukeworld.com/eduke32/synthesis/latest/eduke32_src_20260807-10669-ec5824db8.tar.xz;sha256sum=f292e2c69f7f3453dd145d19ce1c114bd7136a8a9cf5b9b6641525fd53fa56c5"
+SRC_URI = "https://dukeworld.com/eduke32/synthesis/latest/eduke32_src_20261211-10676-1ca05156a.tar.xz;sha256sum=fe2cfeaf1ba6e81aeb1b4c6813c4b438f9c8093f9bec2ce970bcc2760a12e411"
 
-# The tarball carries the build date 20260807 and the revision 10669-ec5824db8
+# The tarball carries the build date 20261211 and the revision 10676-1ca05156a
 # in its own name and stamps the same into EDUKE32_REVISION.mak, so the deb
 # version is that date; no git suffix, since this is a tarball fetch.
-PV = "20260807"
+PV = "20261211"
 
 # PKGR pinned like the rest of this layer, so the deb version stays
 # comparable across rebuilds.
@@ -71,7 +76,7 @@ PKGR = "r0.01"
 # The tarball's single top directory, which is what unpacking writes under
 # ${UNPACKDIR}. Named here instead of left to OE's PACKAGE_NAME-PACKAGE_VERSION
 # guess, because that guess does not know EDuke32's own naming.
-S = "${UNPACKDIR}/eduke32_20260807-10669-ec5824db8"
+S = "${UNPACKDIR}/eduke32_20261211-10676-1ca05156a"
 
 # Three real shared libraries, all of which the seat already carries
 # (libSDL2-2.0.so.0, libFLAC.so.12 and libasound.so.2 in /usr/lib), and

@@ -30,7 +30,7 @@ has to work, not that a particular engine has to.
 | `recipes-games/chocolate-doom/chocolate-doom_git.bb` | the one engine the DOOM, Heretic and Hexen games run on: five programs out of one codebase, and the WAD's own file name is what decides the game |
 | `recipes-games/fteqw/fteqw_git.bb` | the GLES-only Quake client: Quake 1, QuakeWorld, Quake II, Quake III and Hexen II, each one a `-basedir`/`-game` pair and a protocol switch |
 | `recipes-games/ioquake3/ioquake3_git.bb` | ioquake3 1.36 as one opengl2/GL ES client, which is the engine that made the Quake III route draw, and what Quake III: Team Arena is played on |
-| `recipes-games/eduke32/eduke32_20260807.bb` | EDuke32 built with its CLASSIC software renderer, which is the renderer this Vivante seat can pay for |
+| `recipes-games/eduke32/eduke32_20261211.bb` | EDuke32 built with its CLASSIC software renderer, which is the renderer this Vivante seat can pay for |
 | `recipes-games/openjazz/openjazz_git.bb` | OpenJazz, the SDL2 reimplementation that reads Epic's original Jazz data in place; JJ2 is one cmake switch away |
 | `recipes-games/dosbox-x/dosbox-x_git.bb` | the one thing on the seat that speaks x86 DOS, and what the two Descent shareware tests run on |
 | `recipes-games/xash3d-fwgs/xash3d-fwgs_git.bb` | the GoldSrc engine built as an OpenGL ES client, which is the only renderer this EGL/GLES-only seat can drive |
