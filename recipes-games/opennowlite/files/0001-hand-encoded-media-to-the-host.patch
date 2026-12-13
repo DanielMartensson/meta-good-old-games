@@ -1,6 +1,6 @@
 Upstream-Status: Inappropriate [project-specific]
 diff --git a/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h b/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h
-index eec93c35..d2ccd444 100644
+index eec93c359..d2ccd4443 100644
 --- a/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h
 +++ b/native/opennow-streamer/crates/opennow-streamer-ffi/include/opennow_streamer_ffi.h
 @@ -48,6 +48,14 @@ extern "C" {
@@ -61,7 +61,7 @@ index eec93c35..d2ccd444 100644
  
  /*
 diff --git a/native/opennow-streamer/crates/opennow-streamer-ffi/src/lib.rs b/native/opennow-streamer/crates/opennow-streamer-ffi/src/lib.rs
-index 58cb4296..9c90d72c 100644
+index 548d6ba79..3c803aa70 100644
 --- a/native/opennow-streamer/crates/opennow-streamer-ffi/src/lib.rs
 +++ b/native/opennow-streamer/crates/opennow-streamer-ffi/src/lib.rs
 @@ -42,6 +42,13 @@ pub const OPENNOW_STREAMER_PRESENTATION_COMPLETION_DURATION: u32 = 2;
@@ -228,7 +228,7 @@ index 58cb4296..9c90d72c 100644
      }
  
 diff --git a/native/opennow-streamer/crates/opennow-streamer-platform/src/lib.rs b/native/opennow-streamer/crates/opennow-streamer-platform/src/lib.rs
-index 0c12ef27..7688a60a 100644
+index b844f8d58..5e510a99c 100644
 --- a/native/opennow-streamer/crates/opennow-streamer-platform/src/lib.rs
 +++ b/native/opennow-streamer/crates/opennow-streamer-platform/src/lib.rs
 @@ -33,7 +33,8 @@ pub use graphics::{
@@ -242,7 +242,7 @@ index 0c12ef27..7688a60a 100644
      MouseSettings, PushOutcome, ShortcutChord, StreamShortcutAction, StreamShortcutBindings,
  };
 diff --git a/native/opennow-streamer/crates/opennow-streamer-platform/src/media.rs b/native/opennow-streamer/crates/opennow-streamer-platform/src/media.rs
-index 15a45bdc..dcaa3c49 100644
+index ce8b4cc09..485835570 100644
 --- a/native/opennow-streamer/crates/opennow-streamer-platform/src/media.rs
 +++ b/native/opennow-streamer/crates/opennow-streamer-platform/src/media.rs
 @@ -611,6 +611,51 @@ pub struct EncodedFrame {
@@ -340,7 +340,7 @@ index 15a45bdc..dcaa3c49 100644
          match frame.codec {
              MediaCodec::H264 | MediaCodec::H265 | MediaCodec::Av1 => self.push_video(frame),
              MediaCodec::Opus { .. } => self.push_audio(frame),
-@@ -1170,7 +1241,7 @@ impl MediaSession {
+@@ -1173,7 +1244,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -348,8 +348,8 @@ index 15a45bdc..dcaa3c49 100644
 +            sink: MediaSink::new(shared),
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
-             #[cfg(target_os = "linux")]
-@@ -1239,7 +1310,7 @@ impl MediaSession {
+             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+@@ -1242,7 +1313,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -357,8 +357,8 @@ index 15a45bdc..dcaa3c49 100644
 +            sink: MediaSink::new(shared),
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
-             #[cfg(target_os = "linux")]
-@@ -1328,7 +1399,7 @@ impl MediaSession {
+             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+@@ -1331,7 +1402,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -367,18 +367,18 @@ index 15a45bdc..dcaa3c49 100644
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
              linux_monitor: Some(linux_monitor),
-@@ -1346,7 +1417,10 @@ impl MediaSession {
-         frames: crate::GraphicsFramePublisher,
-         #[cfg(target_os = "linux")] linux_selection: LinuxVideoSelection,
-         #[cfg(target_os = "linux")] vulkan_device: Option<Arc<crate::SharedVulkanDevice>>,
+@@ -1352,7 +1423,10 @@ impl MediaSession {
+         #[cfg(any(target_os = "linux", target_os = "freebsd"))] vulkan_device: Option<
+             Arc<crate::SharedVulkanDevice>,
+         >,
 +        encoded_tap: Option<EncodedMediaTap>,
      ) -> Result<Self, String> {
 +        #[cfg(not(target_os = "linux"))]
 +        let _ = encoded_tap;
-         #[cfg(target_os = "linux")]
+         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
          {
              return Self::spawn_embedded_linux(
-@@ -1357,6 +1431,7 @@ impl MediaSession {
+@@ -1363,6 +1437,7 @@ impl MediaSession {
                  frames,
                  linux_selection,
                  vulkan_device,
@@ -386,7 +386,7 @@ index 15a45bdc..dcaa3c49 100644
              );
          }
          #[cfg(target_os = "macos")]
-@@ -1393,11 +1468,15 @@ impl MediaSession {
+@@ -1399,11 +1474,15 @@ impl MediaSession {
          frames: crate::GraphicsFramePublisher,
          linux_selection: LinuxVideoSelection,
          vulkan_device: Option<Arc<crate::SharedVulkanDevice>>,
@@ -402,7 +402,7 @@ index 15a45bdc..dcaa3c49 100644
          let LinuxVideoPath::Hardware(decoder_preference) = linux_selection.path else {
              return Err(linux_selection.fallback_reason.unwrap_or_else(|| {
                  "embedded Linux output requires a native NV12 decoder".to_owned()
-@@ -1529,7 +1608,7 @@ impl MediaSession {
+@@ -1546,7 +1625,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -411,7 +411,7 @@ index 15a45bdc..dcaa3c49 100644
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
              linux_monitor: Some(linux_monitor),
-@@ -1539,6 +1618,46 @@ impl MediaSession {
+@@ -1556,6 +1635,46 @@ impl MediaSession {
          })
      }
  
@@ -458,7 +458,7 @@ index 15a45bdc..dcaa3c49 100644
      #[cfg(target_os = "macos")]
      fn spawn_embedded_macos(
          output: Arc<OutputBuffers>,
-@@ -1734,7 +1853,7 @@ impl MediaSession {
+@@ -1751,7 +1870,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -467,7 +467,7 @@ index 15a45bdc..dcaa3c49 100644
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
              embedded_host_worker: Some(embedded_host_worker),
-@@ -1943,7 +2062,7 @@ impl MediaSession {
+@@ -1960,7 +2079,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -476,7 +476,7 @@ index 15a45bdc..dcaa3c49 100644
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
              embedded_host_worker: None,
-@@ -2011,7 +2130,7 @@ impl MediaSession {
+@@ -2030,7 +2149,7 @@ impl MediaSession {
              }
          };
          Ok(Self {
@@ -484,8 +484,8 @@ index 15a45bdc..dcaa3c49 100644
 +            sink: MediaSink::new(shared),
              video_worker: Some(video_worker),
              audio_worker: Some(audio_worker),
-             #[cfg(target_os = "linux")]
-@@ -5897,7 +6016,7 @@ mod tests {
+             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+@@ -5988,7 +6107,7 @@ mod tests {
          let decoder = OpusDecoder::new(2).unwrap();
          let worker = thread::spawn(move || run_audio_decoder(audio_shared, decoder));
          MediaSession {
@@ -493,9 +493,9 @@ index 15a45bdc..dcaa3c49 100644
 +            sink: MediaSink::new(shared),
              video_worker: None,
              audio_worker: Some(worker),
-             #[cfg(target_os = "linux")]
+             #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 diff --git a/native/opennow-streamer/crates/opennow-streamer-platform/src/runtime.rs b/native/opennow-streamer/crates/opennow-streamer-platform/src/runtime.rs
-index 78e58385..2201e770 100644
+index 5bcd24689..95620afcc 100644
 --- a/native/opennow-streamer/crates/opennow-streamer-platform/src/runtime.rs
 +++ b/native/opennow-streamer/crates/opennow-streamer-platform/src/runtime.rs
 @@ -132,6 +132,9 @@ enum MediaRuntimeMode {
@@ -522,9 +522,9 @@ index 78e58385..2201e770 100644
          if crate::HARDWARE_ONLY
              && matches!(
                  requested.trim().to_ascii_lowercase().as_str(),
-@@ -365,6 +375,7 @@ impl MediaRuntime {
+@@ -369,6 +379,7 @@ impl MediaRuntime {
                  ),
-                 #[cfg(target_os = "linux")]
+                 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
                  _config.vulkan_device.clone(),
 +                _config.encoded_tap.clone(),
              )

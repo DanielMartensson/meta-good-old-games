@@ -4,7 +4,7 @@ own Wayland window for the stream instead of hosting the picture in \
 opennow-qt, draws it with GStreamer (waylandsink plus the SoC's stateless V4L2 \
 H.264 decoder, fed with the vendor's H.264 and Opus bytes through appsrc) and \
 keeps the seat's keyboard and pointer as a separate input pipeline. The native \
-streamer of the released upstream OpenNOW v1.0.6 is used only to carry the \
+streamer of the released upstream OpenNOW v1.0.7 is used only to carry the \
 input and the already-encoded media to Nvidia: it never decodes here, because \
 the encoded packets are tapped out of it and handed to this program's own \
 pipeline. Only the shipped opennow-core binary is asked for sign-in, the \
@@ -17,42 +17,53 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 # The tree this recipe builds is fetched, not vendored: SRC_URI is OpenNOW's own
 # repository at the same released pin the opennow recipe next door carries - the
-# tag v1.0.6 = f9f59c83fee5919725d3b57e1e556502853cce89, on refs/heads/main - and
-# this recipe's one patch is applied on top of that tree by bitbake's do_patch
-# task, with patch -p1 at ${S}. The part of that tree the recipe drives is
-# native/opennow-streamer, and the round that moved here proved the fetch carries
-# the tree the recipe used to vendor: `patch -p1 --dry-run` of this patch from a
-# checkout of the pin checks exactly five files with rc=0 (measured at v1.0.6 by
-# extracting native/opennow-streamer out of that tag with git archive in the layer's
-# download mirror), and `diff -rU0` of the patched subtree against the vendored
-# copy answers 18 lines, every one of them an `Only in` line for the cruft `cargo-
-# vendor` prunes (three `Cargo.toml.orig` files and the opus autotools/VS2015 set
-# under `vendor/audiopus-sys/opus`). See PROOF.md for that witness. What moved
-# here is therefore nothing but the fetch: `files/native` (22 M, 1028 files) went
-# out of the tree because a fetch of upstream carries what it carried, and a pinned
-# SRCREV is what keeps it reproducible. The v1.0.4-to-v1.0.5 wording is measured
-# history and does not carry forward: diffing the opennow-streamer subtree of those
-# two release trees answered no differing file at all, so that bump moved the
-# version string and nothing in the source, while this v1.0.5 to v1.0.6 bump moves
-# the source by exactly two files, nvst_rtsp.rs and nvst_rtsp_negotiation.rs under
-# crates/opennow-streamer-core/src - the RTSP negotiation of the crate this client
-# links, which is why PKGR moves with it.
+# tag v1.0.7 = d35b8af15f2cff0513dd2aef1353d40f75a36940, the tip refs/heads/main
+# answers on 12 Dec 2026 - and this recipe's one patch is applied on top of that
+# tree by bitbake's do_patch task, with patch -p1 at ${S}. The part of that tree
+# the recipe drives is native/opennow-streamer, and the round that moved here
+# proved the fetch carries the tree the recipe used to vendor: `patch -p1 --dry-run`
+# of this patch from a checkout of the pin checks exactly five files with rc=0 -
+# opennow-streamer-ffi's header and its src/lib.rs, and opennow-streamer-platform's
+# lib.rs, media.rs and runtime.rs - measured at each pin by extracting that
+# subtree with git archive in the layer's download mirror, and `diff -rU0` of the
+# patched subtree against the old vendored copy answers 18 lines, every one of them
+# an `Only in` line for the cruft `cargo-vendor` prunes (three `Cargo.toml.orig`
+# files and the opus autotools/VS2015 set under `vendor/audiopus-sys/opus`). See
+# PROOF.md for that witness. What moved here is therefore nothing but the fetch:
+# `files/native` (22 M, 1028 files) went out of the tree because a fetch of
+# upstream carries what it carried, and a pinned SRCREV is what keeps it
+# reproducible. The v1.0.4-to-v1.0.5 wording further down is measured history and
+# does not carry forward: diffing the opennow-streamer subtree of those two release
+# trees answered no differing file at all, so that bump moved the version string
+# and nothing in the source. The two bumps after it do move source, and this
+# patch travels with them: v1.0.5 to v1.0.6 moved exactly two files, nvst_rtsp.rs
+# and nvst_rtsp_negotiation.rs under crates/opennow-streamer-core/src, and v1.0.6
+# to v1.0.7 moves 65 files under native - opennow-streamer-core, opennow-streamer-
+# ffi, opennow-streamer-platform and its linux video path - which is why this
+# file was regenerated against the v1.0.7 tree rather than carried: the v1.0.6
+# text still lands there with rc=0, but only by leaning on patch - patch reports
+# offsets of 3, 6, 17, 19 and 91 lines across those hunks and needs fuzz 1 to 3
+# where the context moved. The regenerated file is the same change, its 288 added
+# lines unchanged, 532 lines in both, and its own context written where v1.0.7
+# puts it: `patch -p1 --dry-run` on a clean v1.0.7 checkout answers rc=0, checks
+# the same five files and reports no fuzz and no offset anywhere.
 # The file is still named opennowlite_git.bb because that name is what gives
 # this package its name, opennowlite, which is what the boards' index carries.
 SRC_URI = "git://github.com/OpenCloudGaming/OpenNOW.git;protocol=https;branch=main \
            file://0001-hand-encoded-media-to-the-host.patch \
            file://opennow-lite.c \
            file://opennowlite-launch.sh"
-SRCREV = "f9f59c83fee5919725d3b57e1e556502853cce89"
+SRCREV = "d35b8af15f2cff0513dd2aef1353d40f75a36940"
 
 # The version has to sort ABOVE what the boards already carry: 1.0.4+nightly.1515.1+git0+b3fe71026d-r2.11
-# and the 1.0.5+release+git0+a9de957a59-r2.12 that pin put on the seat, which the
+# 1.0.5+release+git0+a9de957a59-r2.12, and the 1.0.6+release+git0+f9f59c83fe-r2.18
+# that pin put on the seat and which the board carries today, which the
 # board carries today. ${SRCPV} is computed from the fetched SRCREV again, and the
 # +release+ segment is still what buys the ordering: do_packagedata's version-going-
-# backwards QA check compares version segments one by one, and a bare "1.0.6+git0+f9f59c83fe" loses against a
+# backwards QA check compares version segments one by one, and a bare "1.0.7+git0+d35b8af15f" loses against a
 # "1.0.4+nightly..." string because "git0..." sorts below "nightly...". The segment
-# also says what this pin is: the released v1.0.6 tag, not a nightly.
-PV = "1.0.6+release+git${SRCPV}"
+# also says what this pin is: the released v1.0.7 tag, not a nightly.
+PV = "1.0.7+release+git${SRCPV}"
 
 # Under scarthgap the git fetch unpacked the repository under its own git/ directory
 # and this recipe followed it with S = "${UNPACKDIR}/git". wrynose's oe-core pins the
@@ -158,8 +169,12 @@ PV = "1.0.6+release+git${SRCPV}"
 # compiles - v1.0.5 to v1.0.6, the two files nvst_rtsp.rs and nvst_rtsp_negotiation.rs
 # under crates/opennow-streamer-core/src - while this patch's five files still
 # check with rc=0 at the new pin. The client links that workspace, so the package
-# the boards get has to say which pin it was built from.
-PKGR = "r2.18"
+# the boards get has to say which pin it was built from. The counter moves once
+# more, r2.18 to r2.19, for the v1.0.6 to v1.0.7 pin: opennow-lite.c rev 6 at 211541 B
+# (md5 aca3e5e4a7f1d09fc45df3b2e0163a5d) is unchanged again, the fetched tree is what
+# moved - 65 files under native, opennow-streamer-core, -ffi, -platform and the linux
+# video path - and this patch went along with it as the paragraph above says.
+PKGR = "r2.19"
 
 DEPENDS = " \
     gstreamer1.0 \
@@ -194,8 +209,13 @@ inherit pkgconfig
 #     drivers) in the middle and /usr/bin last, where the host's plain cc,
 #     gcc, g++, ld, ar and as live. A second, later "export PATH=${PATH}:/usr/bin"
 #     would clobber the rust prefix and cargo would fail with rustc not found.
-#   - CARGO_HOME: the shared, already primed crate cache, and --offline
-#     --locked so this build never reaches for the LAN.
+#   - CARGO_HOME: the shared crate cache on the build host, primed by hand
+#     once per Cargo workspace (the opennow recipe documents why there is no
+#     SRC_URI for crates and names the two workspaces to prime), and --offline
+#     --locked here, so this build never reaches for the LAN. That is why a
+#     missing entry shows up as "failed to select a version for the requirement
+#     rustls = ^0.23 (locked to 0.23.48): candidate versions found which didn't
+#     match: 0.23.43" - a priming gap on that machine, not a pin error.
 #   - HOST_CC=gcc: cc-rs runs host-side build scripts (the ones compiling
 #     C for the build machine) and CC here is the aarch64 target driver,
 #     which rejects x86-only flags, so host compiles are steered at gcc.
