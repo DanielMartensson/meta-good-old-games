@@ -16,13 +16,18 @@ BUGTRACKER = "https://github.com/joncampbell123/dosbox-x/issues"
 LICENSE = "GPL-2.0-or-later"
 LIC_FILES_CHKSUM = "file://COPYING;md5=13df4b3611f08fada0e7fa65465a92cc"
 
-# Pin: the repository's own tip at the moment this round was written, 78c02293
-# 1f0ad9e567bcaaefc155fc428d9bdc7e, "Merge pull request #6819 from cimarronm/
-# fix-manifest-con-layout" of Thu Nov 12 2026 -0800, which is the same commit
-# the repository answers for either name (git ls-remote HEAD answers it for
-# joncampbell123/dosbox-x). No tag is used: the tree carries release tags but
-# the shape the layer's other git recipes use is the commit, and the tag-name
-# form does not parse (see the same note the chocolate-doom recipe carries).
+# Pin: the repository's own tip at the moment this bump was written, 05b0cfa6
+# 8f9a95aacc0d462e96e3911cd597c98d, "Merge pull request #6952 from maron2000/
+# fix_ne2000" of Mon Dec 08 2026 -0800, which is again the commit the repository
+# answers for either name (git ls-remote HEAD agrees with refs/heads/master).
+# The release tag dosbox-x-v2026.12.01 is 9a9f97e98453ffc8fa5f270ad6a30b57c6f0a4fc
+# and sits 43 commits back on that same branch; the tree at the tip and at the
+# tag declare the same AC_INIT version, so tip and tag are one release here.
+# No tag is used: the shape the layer's other git recipes use is the commit,
+# and the tag-name form does not parse (see the same note the chocolate-doom
+# recipe carries). COPYING is byte-identical at the old pin 78c022931f0ad9e567
+# bcaaefc155fc428d9bdc7e and at this one (md5 13df4b3611f08fada0e7fa65465a92cc),
+# so LIC_FILES_CHKSUM does not move with the bump.
 #
 # The url is the user's path rather than the org's: https://github.com/dosbox-x/
 # dosbox-x answers 401 from this build machine ("git ls-remote" there prints
@@ -30,13 +35,13 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=13df4b3611f08fada0e7fa65465a92cc"
 # fetcher would see as a fatal clone error, while joncampbell123/dosbox-x is
 # the repository that answers the dumb protocol and the org path redirects to.
 SRC_URI = "git://github.com/joncampbell123/dosbox-x.git;protocol=https;branch=master"
-SRCREV = "78c022931f0ad9e567bcaaefc155fc428d9bdc7e"
+SRCREV = "05b0cfa68f9a95aacc0d462e96e3911cd597c98d"
 
 # The version the tree itself declares: configure.ac:2 is AC_INIT(dosbox-x,
-# 2026.10.01, ...), so the deb's version is the upstream release rather than a
+# 2026.12.01, ...), so the deb's version is the upstream release rather than a
 # date this side made up. PKGR is pinned like the rest of this layer so the
 # version stays comparable across rebuilds.
-PV = "2026.10.01"
+PV = "2026.12.01"
 PKGR = "r0.01"
 
 # configure.ac and Makefile.am only: the repository ships no generated configure
