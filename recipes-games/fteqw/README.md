@@ -24,7 +24,7 @@ used to ship are gone, and these commands are what they ran.
 The seat needs its Wayland/SDL environment first:
 
 ```bash
-export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export HOME=/home/weston XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 ```
 

@@ -22,7 +22,7 @@ on the board that speaks x86 DOS. Put your own DOS tree on the seat's writable
 `/gamedata` mount and give the run a `-conf` file of its own:
 
 ```bash
-export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export HOME=/home/weston XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 /usr/bin/dosbox-x -conf /gamedata/run/mygame.conf
 ```

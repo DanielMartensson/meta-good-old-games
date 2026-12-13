@@ -23,7 +23,7 @@ Put your own copy of an episode's data files where you like (here: on the seat's
 `/gamedata` mount) and hand the directory to the engine:
 
 ```bash
-export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export HOME=/home/weston XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 /usr/bin/OpenJazz --fullscreen /gamedata/games/jazz1
 ```
