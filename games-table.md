@@ -25,7 +25,7 @@ the layer's long notes; this file is only the tables.
 | Descent 1 shareware (v1.4), Descent 2 Interactive Demo (v1.0) | 1995, 1996 | Interplay's own release notes grant free distribution of both | a DOS tree mounted in DOSBox-X's `[autoexec]`, by hand |
 | Half-Life: Up-link | 1999 | its own files carry a copyright line and nothing else | a GoldSrc tree plus the aarch64 gamedll pair on Xash3D FWGS, by hand |
 | Sven Co-op 4.8 | 2024 | the mod's own free release, and no retail game needed | the same route, see the xash3d README |
-| LibreQuake v0.09-beta | 2021 | BSD-3 + GPL-2 | a recipe, installed with `dpkg -i` |
+| LibreQuake v0.09-beta | 2021 | BSD-3 + GPL-2 | a recipe, and the image installs it since the OS layer's `st-image-weston.bbappend`; hand `dpkg -i` does not work on this seat at all, measured, see [recipes-games/librequake/README.md](recipes-games/librequake/README.md) |
 | OpenArena 0.8.8 | 2012 | GPL-2, program and data | a recipe |
 | Unreal Tournament 99 GOTY | 1999 | Epic's Terms of Service, personal use only, not redistributed | a recipe, unpacked onto `/gamedata/ut` with `dpkg-deb -x` |
 | Unreal / Unreal Gold | 1998 | Epic's Terms of Service, personal use only | a recipe, on `/gamedata/ugt` |
