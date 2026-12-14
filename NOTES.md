@@ -1,8 +1,10 @@
 # meta-good-old-games
 
-Yocto `scarthgap` layer: the good old games that run on the seat. One branch
-per Yocto release, and `scarthgap` is the branch that carries the layer - `main`
-is only the index page. The games that are not applications stay here, the
+Yocto `wrynose` layer (openembedded-core describes this tree as `yocto-6.0.4`, and
+`LAYERSERIES_COMPAT_watermelon-wine = "wrynose"` in the OS layer's own `conf/layer.conf`):
+the good old games that run on the seat. One branch per Yocto release, and this branch,
+`wrynose`, is the one that carries the layer for OpenSTLinux 6.18 - the `scarthgap` branch
+beside it is the older BSP's copy, and `main` is only the index page. The games that are not applications stay here, the
 applications that are not games live in `meta-embedded-apps`, and everything
 that is OS-level lives in `layers/meta-watermelon-wine`.
 

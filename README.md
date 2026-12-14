@@ -1,9 +1,11 @@
 # meta-good-old-games
 
-The good old games that run on embedded systems e.g STM32MP25x, on the `scarthgap`
-branch of this repository: one branch per Yocto release, and this branch carries
-the whole layer - every engine, every patch. `main` is only the index page, and
-it carries the sheet of all the start frames.
+The good old games that run on embedded systems e.g STM32MP25x, on the `wrynose`
+branch of this repository - openembedded-core describes the tree as `yocto-6.0.4`, which is
+the Yocto OpenSTLinux 6.18 is built from. One branch per Yocto release, and this branch
+carries the whole layer - every engine, every patch; the `scarthgap` branch beside it is
+the older BSP's copy. `main` is only the index page, and it carries the sheet of all
+the start frames.
 
 Three rules, and they decide everything below:
 
