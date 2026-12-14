@@ -86,6 +86,15 @@ DEPENDS = "libsdl2"
 # as a positional argument, which the engine adds in FRONT of this compiled-in
 # path, so the compiled-in default is the fallback rather than the one place a
 # recipe has to have written data into.
+# ENABLE_JJ2 is left at the tree's own default OFF, and this is a measurement,
+# not a guess: at SRCREV a1626f4e the branch does not compile. Fixing the
+# bare drawRect() calls (jj2eventframe.cpp:650, jj2levelframe.cpp:142-144,
+# jj2levelplayerframe.cpp:904) only uncovers the next layer of breakage in
+# jj2levelload.cpp, which calls createSurface() and enableColorKey() that
+# this fork deleted, assigns a Point where an int belongs (line 587) and
+# subtracts a difficultyType enum from an int (line 894). That is a rewrite
+# of the JJ2 renderer, not a repair, so Jazz Jackrabbit 2 goes to its own
+# engine recipe instead, and the README says so.
 EXTRA_OECMAKE = " \
     -DSDL_VERSION=2 \
     -DNETWORK=OFF \

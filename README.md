@@ -31,7 +31,7 @@ And one rule this round adds, about where the game data comes from:
 | FTEQW | your own Quake-family tree, named by `-basedir` and `-game` | id's Quake 1 shareware, QuakeWorld 2.30, the Quake II demo, the Quake III demo, Hexen II shareware |
 | ioquake3 | your own Quake III tree, `baseq3`, `demoq3`, `missionpack`, `ta` | the Quake III Arena demo 1.11, Quake III: Team Arena |
 | EDuke32 | your own Duke Nukem 3D data tree, `-j <dir>` over `DUKE3D.GRP` | Duke Nukem 3D Episode One shareware |
-| OpenJazz | your own Jazz Jackrabbit data directory | Jazz Jackrabbit 1 Holiday Hare '94, Jazz Jackrabbit 2's shareware episode |
+| OpenJazz | your own Jazz Jackrabbit data directory | Jazz Jackrabbit 1 Holiday Hare '94 (Jazz 2 is not drawn by this engine, see the sheet) |
 | DOSBox-X | your own DOS tree, mounted in the emulator's own `[autoexec]` | Descent 1 shareware v1.4, Descent 2 Interactive Demo v1.0 |
 | Xash3D FWGS | your own GoldSrc tree plus its two aarch64 game libraries | Half-Life: Up-link, Sven Co-op 4.8 |
 

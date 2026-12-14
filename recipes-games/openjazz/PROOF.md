@@ -228,3 +228,52 @@ The whole layer was built again from this restructured tree at its own path: `bi
 | `openjazz-src_20260301+git0+a1626f4edd-r0.01_arm64.deb` | 276,000 B | `9897b6a76eecec60c05f70af222b626e` |
 
 The base deb installs 5 files, the engine `/usr/bin/OpenJazz` at 397,160 B md5 `da770ca8080dd577432db855dec8ade8` plus the icons and the `.desktop` entry. The seat's pin is the same version, so the install replaces it in place.
+
+
+## Jazz Jackrabbit 2 on this engine, tried on the build host
+
+The tree's own switch is `option(ENABLE_JJ2 ...)` at `CMakeLists.txt:241`, default
+OFF, and it was turned ON in a scratch build on 14 Dec 2026 at the pin this recipe
+carries (`a1626f4edd4a7af72c54103021790c56d8ecfced`). It does not build, in two
+layers, and that is why the recipe leaves the switch at the upstream's OFF.
+
+First layer, one name per rebuild, all of them the same typo: the JJ2 files call a
+bare `drawRect()` at level scope, while in this fork the helper lives on the global
+`video` object (`src/io/gfx/video.h:99` is the declaration, and `src/jj1/level/event/jj1event.cpp:342`
+is how the rest of the tree spells the call) and `OtherJJ2Event` descends from
+`JJ2Event`, not from `Video`:
+
+```
+src/jj2/level/event/jj2eventframe.cpp:650:33: error: 'drawRect' was not declared in this scope
+src/jj2/level/jj2levelframe.cpp:142:9: error: 'drawRect' was not declared in this scope   (7 sites)
+src/jj2/level/jj2levelplayerframe.cpp:904: error: 'drawRect' was not declared in this scope
+```
+
+Nine sites, written the way the rest of the tree writes them, patched and rebuilt;
+that is where the second layer starts, and it is not a typo any more.
+
+```
+src/jj2/level/jj2levelload.cpp:355:19: error: 'createSurface' was not declared in this scope
+src/jj2/level/jj2levelload.cpp:356:9:  error: 'enableColorKey' was not declared in this scope
+src/jj2/level/jj2levelload.cpp:587:32: error: cannot convert 'Point' to 'int' in assignment
+src/jj2/level/jj2levelload.cpp:894:22: error: no match for 'operator-' (operand types are 'int' and 'difficultyType')
+```
+
+`createSurface` and `enableColorKey` are gone from this fork's drawing layer, the
+`Point` assignment wants the fork's own two-int idiom, and the `difficultyType`
+arithmetic belongs to an enum this fork reshaped. Rebuilding the JJ2 renderer is
+porting work, not a repair, so `ENABLE_JJ2` stays OFF here. The engine that would
+play Jazz 2 is its own project: `github.com/deathkiller/jazz2-native`, LICENSE
+GPL-3.0, and its own page states that the original game files are not part of it.
+
+The payload was searched in the same hour, and no carrier here can be unpacked:
+
+| Carrier | Bytes | What it is |
+| --- | --- | --- |
+| archive.org item `JazzJackrabbit2Demo`, file `J2swc123.exe` | 20,069,847 | `file`: PE32 executable (GUI), 4 sections; the first `PK\x03\x04` and `PK\x05\x06` offsets are both -1, so there is no archive inside it |
+| classicdosgames.com `/files/games/epic/jazz2swf.exe` | 11,019,236 | the same kind of PE32 GUI installer, the same -1 answers |
+
+What a player does instead: run either installer on a Windows desktop and copy the
+`Jazz2Shareware` tree it leaves beside `/gamedata/games/jazz1`, which is where this
+engine's data directory already sits; the engine that could then run it is not built
+in this layer.
