@@ -63,3 +63,56 @@ the seat's owner's own copy, not redistributed.
 The pins, the sizes and checksums of both halves, the measured round and the
 failure modes are in [PROOF.md](PROOF.md); what is still broken or unmeasured is
 in [TODO.md](TODO.md).
+
+
+## Both launchers on wrynose, one at a time, 14 Dec 2026
+
+`/usr/bin/unreal-gold` and `/usr/bin/ut99` are the two scripts these recipes
+ship, and each was run with no hand-written environment at all: the launcher
+finds the runtime directory and the socket itself, so what ran is the sheet's
+line rather than a probe's line.
+
+```
+unreal-gold           -> ut-bin alive, 142 MB, and its own flyby starts:
+          StartMusic flyby Flightcastle ... ALAudio: playing flyby Flightcastle
+          (Impulse Tracker 2.14v3 IT 1.00)
+
+ut99 CTF-Orbital.unr  -> ut-bin alive, 159 MB, SoftDrv at ~100 % of one core,
+          StartMusic SaveMe / ALAudio: playing SaveMe (Impulse Tracker 2.14v3 IT 1.00)
+```
+
+The iconv probe these two engines run at startup names `WINDOWS-1252`, and the
+image now carries `glibc-gconv-cp1252` for it; without that package both stop
+at `Could not initialize iconv. You are probably missing the iconv libraries.
+UT cannot start without them` (the OS layer's commit is the fix).
+
+## The default map, and what a bad copy of it answers
+
+The launcher's default is the GOTY's own first map,
+`DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=3`. On this seat's
+tree that one file will not expand:
+
+```
+Failed to load DM-Deck16][.unr: Bad name index -18/1386.
+Failed to enter DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=5: ...
+```
+
+`Maps/DM-Deck16][.unr.uz` is there (293,161 B) and every other map in the same
+directory expands, several of them already expanded on disk from an earlier
+round (`CTF-Orbital.unr` at 3,886,842 B, `CTF-HallOfGiants.unr` at 1,648,699 B),
+so this is that one copy on the card, not the engine and not the map's format.
+The engine's `.uz` expansion is where the name table is read, and a truncated
+or re-saved file answers with a name index outside the table.
+
+What to do when a map answers that way, in order:
+1. name a map that is intact instead, which is one argument:
+   `ut99 CTF-Orbital.unr`, `ut99 'AS-Frigate.unr'`; the launcher takes the map
+   URL as `$1` and `UT99_MAP` holds the same value;
+2. re-copy that one `.unr.uz` (and delete the half-expanded `*.unr` beside it,
+   if a previous attempt left one - the engine prefers the expanded file and
+   will keep the broken result), then the launcher's default works again.
+
+A run that ends `Exiting due to error` with nothing but
+`Unreal engine initialized`, `SDLClient initialized.`, `Lighting subsystem
+initialized`, `Rendering initialized` above it is this: the engine, its SDL
+window and its renderer came up, and the map refused to load.
