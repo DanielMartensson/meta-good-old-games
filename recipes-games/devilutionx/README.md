@@ -1,110 +1,124 @@
 # Diablo on DevilutionX
 
-DevilutionX is the reimplementation of Blizzard's *Diablo* (1996): the engine
-half of the shelf row. Nothing in this recipe directory downloads, builds in or
-installs any game data, and the seat's own data directory is the operator's.
+DevilutionX is the open-source reimplementation of Blizzard's *Diablo* (1996).
+This recipe builds the engine; the game data is the free shareware demo MPQ and
+is placed on the seat's `/gamedata` partition by hand. Nothing under this recipe
+downloads or installs game data.
 
-| Engine | Recipe | Upstream |
-| --- | --- | --- |
-| DevilutionX | `recipes-games/devilutionx/devilutionx_git.bb` | [diasurgical/devilutionX](https://github.com/diasurgical/devilutionX), pinned to a commit of `master` |
-
-## The licence of the engine, in its own words
-
-`LICENSE.md` at the repository root is not a GPL text: it is the **Sustainable
-Use License**, and the two clauses that decide what this layer may do with the
-engine are
-
-> You may use or modify the software only for your own internal business
-> purposes or for non-commercial or personal use.
->
-> You may distribute the software or provide it to others only if you do so
-> free of charge for non-commercial purposes.
-
-This layer is a personal build for one seat and the image is handed over without
-charge, so the recipe pins `LICENSE = "LicenseRef-Sustainable-Use"` with
-`NO_GENERIC_LICENSE[LicenseRef-Sustainable-Use] = "LICENSE.md"` and the checksum
-of that file, and the text travels with the package.
-
-## Where the build stands, measured on wrynose
-
-`bitbake devilutionx` on 14 Dec 2026 reached `do_configure` and stopped there.
-What the log says, in order:
-
-```
--- Suitable system Lua package not found, will use Lua from source
-CMake Error at 3rdParty/sol2/CMakeLists.txt:24 (target_include_directories):
-  Cannot specify include directories for target "sol2" which is not built by this project.
--- Suitable system SDL_audiolib package not found, will use SDL_audiolib from source
-CMake Error at 3rdParty/SDL_audiolib/CMakeLists.txt:56 (add_library):
-  add_library cannot create ALIAS target "SDL_audiolib::SDL_audiolib" because target "SDL_audiolib" does not already exist.
-Could NOT find sodium (missing: sodium_LIBRARY_RELEASE sodium_LIBRARY_DEBUG) (found version "1.0.22")
-```
-
-Read against the project's own `CMake/Dependencies.cmake`, the engine answers from the
-sysroot for SDL2, SDL2_image, SDL2_mixer, the audio decoders and libsodium - with
-`inherit cmake pkgconfig` in the recipe the log now carries
-`Found PkgConfig: .../recipe-sysroot-native/usr/bin/pkg-config (version "2.5.1")` and
-`libsodium: dynamic system library`, and the two
-`Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE)` lines and the
-`Could NOT find sodium (missing: sodium_LIBRARY_RELEASE ...)` line that the build
-without it produced are gone. Six of its dependencies still have no system package
-to answer, and each of them is then handed to CMake's `FetchContent`, which has no
-network at `do_configure`, so the source never arrives and the target never exists:
-
-| Dependency | What the log says |
+| what | where |
 | --- | --- |
-| Lua | `Suitable system Lua package not found, will use Lua from source` |
-| sol2 | `CMake Error at 3rdParty/sol2/CMakeLists.txt:24 (target_include_directories): Cannot specify include directories for target "sol2"` |
-| SDL_audiolib | `Suitable system SDL_audiolib package not found, will use SDL_audiolib from source`, then `3rdParty/SDL_audiolib/CMakeLists.txt:56 (add_library): add_library cannot create ALIAS target "SDL_audiolib::SDL_audiolib" because target "SDL_audiolib" does not already exist` |
-| SheenBidi | `Suitable system SheenBidi package not found, will use SheenBidi from source` |
-| magic_enum | `Suitable system magic_enum package not found, will use magic_enum from source` |
-| libzt | `CMake Error at 3rdParty/libzt/CMakeLists.txt:38 (target_include_directories)` |
+| engine | `devilutionx_git.bb`, upstream `diasurgical/devilutionX` at `080011e4c8` (10 Dec 2026) |
+| engine licence | `LICENSE.md` at the repository root: the Sustainable Use License, pinned as `LicenseRef-Sustainable-Use` |
+| game data | `spawn.mpq` from the project's own `devilutionx-assets` v5 release, 25,448,219 B, sha256 `64427cd7c1ba904eaa2e0031c16a6b136d0ecef9abc888c5ff8344b459356e38` |
+| panel | SDL2 over the weston session's `wayland-1`, 1920x1080 |
 
-`sol2`, `SDL_audiolib` and `libzt` are the ones that already error; Lua, SheenBidi
-and magic_enum sit behind them and would error the same way. Each of the project's
-`3rdParty/<name>/CMakeLists.txt` names its dependency with a `FetchContent_Declare`
-carrying a URL and a `URL_HASH`, so the offline route is the same for all six: the
-same source pinned as an `SRC_URI` entry beside the engine and handed to CMake as
-`-DFETCHCONTENT_SOURCE_DIR_<NAME>`. SDL_audiolib adds one wrinkle: the project
-replaces that dependency's `aulib_log.h` with a file of its own
-(`PATCH_COMMAND` with `copy_if_different`), and the replacement lives in the
-engine's `3rdParty` tree, so a pre-populated source directory has to carry it.
-Two of the six have no OE recipe to reuse (`sol2`, `libzt`), and `magic_enum`
-and `SheenBidi` are header-only, so the pins are cheap there.
+## Build it
 
-Until those pins exist the recipe is in no image, and the row sits on the sheet
-in the column that says why.
+```bash
+bitbake devilutionx
+```
 
-## How the game data would go on the seat
-
-The engine needs MPQ files, and the free part of the game is enough to play it.
-The engine's own README spells the two free carriers out:
-
-> you can use `spawn.mpq` from the [shareware] version, in place of
-> `DIABDAT.MPQ`, to play the shareware portion of the game
-
-| File | Where it comes from | What it is |
-| --- | --- | --- |
-| `spawn.mpq` | `https://github.com/diasurgical/devilutionx-assets/releases/latest/download/spawn.mpq` | the project's own asset release, the shareware demo in MPQ form |
-| `diablosw.exe` | `http://ftp.blizzard.com/pub/demos/diablosw.exe` | Blizzard's own shareware demo carrier for the same content (the FTP no longer answers; the same demo is on the usual archives of the era) |
-| `devilutionx.mpq` | the engine release, or built by the recipe's own `BUILD_ASSETS_MPQ` with `smpq` present | the interface art the engine ships with itself |
-
-So the install on the seat is a directory of the operator's own, and the
-command is one line once the engine exists:
+The recipe pins all nine dependencies the engine would otherwise fetch with
+CMake's `FetchContent`, and passes `FETCHCONTENT_FULLY_DISCONNECTED=ON` so a
+stray network read is a hard configure error rather than a silent fetch.
+`DISABLE_ZERO_TIER=ON` keeps libzt - the ZeroTier network stack, which only the
+join-code multiplayer needs - out of the build. The build is green on 14 Dec
+2026 and the package is
 
 ```
+tmp/deploy/deb/cortexa35/devilutionx_0.0+git0+080011e4c8-r0.01_arm64.deb   4.7 MB
+```
+
+It installs `/usr/bin/devilutionx` and the engine's own loose interface assets
+under `/usr/bin/assets/`. It does **not** install a `devilutionx.mpq`: the v5
+release MPQ is from an older asset layout, and this engine commit asks for files
+it does not carry. The assets generated from the same pinned source are the
+right ones; the exact failure is recorded in [PROOF.md](PROOF.md).
+
+## Put the engine on the seat
+
+The deb declares `libsodium26`, which the current rootfs does not carry, so both
+files go over together:
+
+```bash
+# on the build host
+cd tmp/deploy/deb/cortexa35
+scp devilutionx_0.0+git0+080011e4c8-r0.01_arm64.deb \
+    libsodium26_1.0.22-r0.0_arm64.deb operator@DESK:
+
+# on the desk, then to the seat
+scp devilutionx_*.deb libsodium26_*.deb root@SEAT:/tmp/
+ssh root@SEAT 'dpkg -i /tmp/libsodium26_*.deb /tmp/devilutionx_*.deb'
+```
+
+`dpkg -i` works for this package; unlike `librequake`, it does not need to be in
+the image.
+
+## Put the game data on the card
+
+The free content is the shareware portion, which upstream ships as `spawn.mpq`:
+
+```bash
 mkdir -p /gamedata/games/diablo
-cp spawn.mpq devilutionx.mpq /gamedata/games/diablo/
-devilutionx --datapath /gamedata/games/diablo
+curl -L -o spawn.mpq \
+    https://github.com/diasurgical/devilutionx-assets/releases/download/v5/spawn.mpq
+sha256sum spawn.mpq
+# 64427cd7c1ba904eaa2e0031c16a6b136d0ecef9abc888c5ff8344b459356e38  spawn.mpq
+scp spawn.mpq root@SEAT:/gamedata/games/diablo/
 ```
 
-Nothing of that is fetched by this layer, and the retail `DIABDAT.MPQ` is not
-free to download, so the shareware demo is the only content this row would
-ever carry.
+The retail `DIABDAT.MPQ` is not free to download and this layer never carries
+it. A re-flash replaces `/gamedata`; copy `spawn.mpq` back afterwards, as the OS
+layer's README describes for every card payload.
+
+## Play it
+
+```bash
+export HOME=/home/weston XDG_RUNTIME_DIR=/home/weston WAYLAND_DISPLAY=wayland-1
+export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
+/usr/bin/devilutionx --data-dir /gamedata/games/diablo --spawn -n
+```
+
+`--data-dir` is the engine's own name for the game-data directory; it is not
+`--datapath`. `--spawn` forces the shareware content, and `-n` skips the startup
+videos. Add `--verbose` to see the base, save and config paths and the MPQ
+search list. Saves and `diablo.ini` land in
+`/home/weston/.local/share/diasurgical/devilution/`.
+
+Start it only when no other game or application is running, and close it before
+the next one; every row of this layer follows that rule.
+
+## What was measured
+
+The seat round on 14 Dec 2026, with nothing else on the panel:
+
+| fact | value |
+| --- | --- |
+| engine version | `DevilutionX v1.6.0-dev--080011e4c` |
+| CPU / RSS | 54.6 % of a core and 48,676 KiB at 10 s; 53.4 % and 48,676 KiB at 39 s |
+| panel | 1920x1080, SDL2 Wayland, [shot](../../shots/devilutionx.png) |
+| after close | no `devilutionx` process, `weston=1`, 435 MiB used |
+
+The engine's own verbose log names the paths exactly:
+
+```
+base: /gamedata/games/diablo/
+assets: /usr/bin/assets/
+VERBOSE: MPQ search paths:
+     1. '/gamedata/games/diablo/'
+     2. '/home/weston/.local/share/diasurgical/devilution/'
+     3. '/usr/local/share/diasurgical/devilutionx/'
+     4. '/usr/share/diasurgical/devilutionx/'
+     5. ''
+```
+
+The dependency pins, the two build failures that were fixed, the package
+contents and the whole seat probe are in [PROOF.md](PROOF.md).
 
 ## Files
 
 ```
-devilutionx_git.bb   the engine, with the wall above in its comments
+devilutionx_git.bb   the engine, the nine source pins and the install
 README.md            this file
+PROOF.md             pins, build, seat round, failure modes
 ```
