@@ -22,6 +22,7 @@ this build's own `downloads/` and the seat's partitions.
 | `opennow`, `opennowlite` | `github.com/OpenCloudGaming/OpenNOW`, at the released v1.0.6 pin (`SRCREV = f9f59c83fee5919725d3b57e1e556502853cce89`), plus `ffmpeg.org/releases/ffmpeg-9.0.tar.xz` | MIT | yes - the FFmpeg tarball is in `SRC_URI` so the bundled build does not clone github.com during configure |
 | `openarena` | `download.tuxfamily.org/openarena/rel/088/openarena-0.8.8.zip` | GPL-2.0-or-later, pinned as `file://COPYING;md5=94d55d512a9ba36caa9b7df079bae19f` | yes, and this row is now **verified from the payload**: the 425 189 255 B zip this build already holds carries `openarena-0.8.8/COPYING`, 17 992 B, whose text opens `GNU GENERAL PUBLIC LICENSE / Version 2, June 1991` and whose md5 is the pinned `94d55d51…` - the licence inside the game's own zip is the one the recipe claims, art and all |
 | `librequake` | `github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip` | BSD-3-Clause & GPL-2.0-only | yes, and **verified**: the 115 678 161 B zip carries `full/id1/docs/README-IMPORTANT-LICENCE-INFO`, which says the split in the recipe's own words - "bsd3 is permissive and is what all the models textures and sounds are under", "gpl2 … just applies to the quakec, progs.dat and pop.lmp" - and the recipe pins both texts, `file://id1/docs/COPYING;md5=da773883…` (the BSD clause) and `file://id1/docs/misc-docs/COPYING;md5=94d55d51…` (GNU's v2) |
+| `devilutionx` | `github.com/diasurgical/devilutionX` at `080011e4c8`, plus nine FetchContent dependencies pinned as archives: sol2, SDL_audiolib, Lua, SheenBidi, magic_enum, unordered_dense, asio, libsmackerdec, mpqfs | `LicenseRef-Sustainable-Use` (the repository's `LICENSE.md`) | yes - engine source only, no game data; the Sustainable Use License permits personal use and free non-commercial distribution, and `spawn.mpq` stays a hand install on the card |
 | `ut99`, `unreal-gold` | `files.oldunreal.net/UT_GOTY_CD1.ISO`, `files.oldunreal.net/UNREAL_GOLD.ISO`, and OldUnreal's `OldUnreal-*Patch*-Linux(-arm64).tar.bz2` release binaries | `LicenseRef-Epic-Games-Unreal-ToS` | **no** |
 
 ## How each row above was checked
@@ -34,6 +35,13 @@ its md5 - OpenArena's `COPYING` matching `94d55d512a9ba36caa9b7df079bae19f`, and
 LibreQuake pinning both `da773883bf8745d2637b3a191dd24fa5` (the BSD clause) and
 `94d55d512a9ba36caa9b7df079bae19f` (GNU's v2) exactly as its
 `BSD-3-Clause & GPL-2.0-only` says.
+
+`devilutionx` is the same kind of pin: its `LIC_FILES_CHKSUM` names
+`file://LICENSE.md;md5=47c8990046a6b617fc6348ca69440715`, the Sustainable Use
+License at the engine's root (not a GPL text), and its `SRC_URI` carries only
+engine and dependency source. The shareware `spawn.mpq` and the retail
+`DIABDAT.MPQ` are not in `SRC_URI`; the recipe's README says where the free
+file goes on the card.
 
 One row has no licence file for its payload at all, and that is the difference
 between a licence and a permission slip: `ut99` and `unreal-gold` pin
@@ -80,7 +88,7 @@ the row should say which one it is.
 ## Consoles: NES, SNES, SEGA, PlayStation
 
 Nothing in this layer emulates a console yet. `recipes-games/` holds engines
-only: `chocolate-doom`, `dosbox-x`, `eduke32`, `fteqw`, `ioquake3`, `librequake`,
+only: `chocolate-doom`, `devilutionx`, `dosbox-x`, `eduke32`, `fteqw`, `ioquake3`, `librequake`,
 `openarena`, `openjazz`, `opennow`, `opennowlite`, `unreal-gold`, `ut99`,
 `xash3d-fwgs`. And "inside Kodi" is not a route either: no addon of Kodi's own
 set emulates a console, and Kodi reaches addons over a network this seat has no

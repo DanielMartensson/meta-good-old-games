@@ -22,6 +22,7 @@ Three rules, and they decide everything below:
 | EDuke32 | your own Duke Nukem 3D data tree, `-j <dir>` over `DUKE3D.GRP` | Duke Nukem 3D Episode One shareware |
 | OpenJazz | your own Jazz Jackrabbit data directory | Jazz Jackrabbit 1 Holiday Hare '94 (Jazz 2 is not drawn by this engine, see the sheet) |
 | DOSBox-X | your own DOS tree, mounted in the emulator's own `[autoexec]` | Descent 1 shareware v1.4, Descent 2 Interactive Demo v1.0 |
+| DevilutionX | your own Diablo data directory with the shareware `spawn.mpq`, opened with `--data-dir` | Diablo (1996) shareware demo |
 | Xash3D FWGS | your own GoldSrc tree plus its two aarch64 game libraries | Half-Life: Up-link, Sven Co-op 4.8 |
 
 ## The games that ship as payloads
@@ -47,7 +48,7 @@ engine's own `LICENSE.md` is the licence pin.
 ## Building
 
 ```bash
-bitbake chocolate-doom fteqw ioquake3 eduke32 openjazz dosbox-x xash3d-fwgs
+bitbake chocolate-doom devilutionx fteqw ioquake3 eduke32 openjazz dosbox-x xash3d-fwgs
 bitbake librequake openarena ut99 unreal-gold opennow opennowlite
 ```
 
