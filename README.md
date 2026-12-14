@@ -14,16 +14,19 @@ Three rules, and they decide everything below:
 
 ## The engines, and the games each one's README teaches
 
+No game data is included
+
 | Engine (its own recipe) | Its README's instructions add | Games the seat plays this way |
 | --- | --- | --- |
-| Chocolate Doom | your own Doom-family WAD, under the name the engine spells | id's DOOM shareware 1.9, Freedoom Phase 2 (the free DOOM II game), id's Heretic episode, the Hexen demo |
-| FTEQW | your own Quake-family tree, named by `-basedir` and `-game` | id's Quake 1 shareware, QuakeWorld 2.30, the Quake II demo, the Quake III demo, Hexen II shareware |
-| ioquake3 | your own Quake III tree, `baseq3`, `demoq3`, `missionpack`, `ta` | the Quake III Arena demo 1.11, Quake III: Team Arena |
-| EDuke32 | your own Duke Nukem 3D data tree, `-j <dir>` over `DUKE3D.GRP` | Duke Nukem 3D Episode One shareware |
-| OpenJazz | your own Jazz Jackrabbit data directory | Jazz Jackrabbit 1 Holiday Hare '94 (Jazz 2 is not drawn by this engine, see the sheet) |
-| DOSBox-X | your own DOS tree, mounted in the emulator's own `[autoexec]` | Descent 1 shareware v1.4, Descent 2 Interactive Demo v1.0 |
-| DevilutionX | your own Diablo data directory with the shareware `spawn.mpq`, opened with `--data-dir` | Diablo (1996) shareware demo |
-| Xash3D FWGS | your own GoldSrc tree plus its two aarch64 game libraries | Half-Life: Up-link, Sven Co-op 4.8 |
+| Chocolate Doom | Doom-family game engine, under the name the engine spells | id's DOOM shareware 1.9, Freedoom Phase 2 (the free DOOM II game), id's Heretic episode, the Hexen demo |
+| FTEQW | Quake-family game engine, named by `-basedir` and `-game` | id's Quake 1 shareware, QuakeWorld 2.30, the Quake II demo, the Quake III demo, Hexen II shareware |
+| ioquake3 | Quake III game engine, `baseq3`, `demoq3`, `missionpack`, `ta` | the Quake III Arena demo 1.11, Quake III: Team Arena |
+| EDuke32 | Duke Nukem 3D game engine, `-j <dir>` over `DUKE3D.GRP` | Duke Nukem 3D Episode One shareware |
+| OpenJazz | Jazz Jackrabbit 1 game engine | Jazz Jackrabbit 1 Holiday Hare '94 (Jazz 2 is not drawn by this engine, see the sheet) |
+| DOSBox-X | DOS tree, mounted in the emulator's own `[autoexec]` | Descent 1 shareware v1.4, Descent 2 Interactive Demo v1.0 |
+| DevilutionX | Diablo 1 game engine with the shareware `spawn.mpq` (not included), opened with `--data-dir` | Diablo (1996) shareware demo |
+| Xash3D FWGS | GoldSrc game engine  plus its two aarch64 game libraries | Half-Life: Up-link (not included), Sven Co-op 4.8 (not included) |
+| Jazz2 Resurrection | Jazz Jackrabbit 2 game engine | Jazz Jackrabbit 2 Demo |
 
 ## The games that ship as payloads
 
