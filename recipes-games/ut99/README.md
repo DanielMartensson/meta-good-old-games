@@ -116,3 +116,51 @@ A run that ends `Exiting due to error` with nothing but
 `Unreal engine initialized`, `SDLClient initialized.`, `Lighting subsystem
 initialized`, `Rendering initialized` above it is this: the engine, its SDL
 window and its renderer came up, and the map refused to load.
+
+
+## The renderer ladder on wrynose, from the engine's own log
+
+The tree on the seat carries every driver the patch ships, so this is not a
+missing-file story:
+
+```
+/gamedata/ut/System/  SoftDrv.so  OpenGLDrv.so  XOpenGLDrv.so  VulkanDrv.so
+```
+
+Both alternative renderers were asked for by name, one run at a time, and in
+both runs the engine's log (`~/.utpg/System/UnrealTournament.log`) answers with
+the software renderer instead, without one word about the driver that was asked
+for:
+
+```
+Init: Command line: CTF-Orbital.unr -video XOpenGLDrv
+Log: TryRenderDevice ini:Engine.Engine.GameRenderDevice
+Log: Bound to SoftDrv.so                      <- the request is dropped here
+Init: SDLDrv: Loaded render device class.
+Init: SDLDrv: ResizeWindow(1920, 1080) succeeded
+Init: SDLDrv: borderless desktop fullscreen (UseVirtualModeSwitching=1)
+Log: SDLDrv: SetWindowFullscreen(1) success
+
+Init: Command line: CTF-Orbital.unr -video VulkanDrv
+Log: TryRenderDevice ini:Engine.Engine.GameRenderDevice
+Log: Bound to SoftDrv.so                      <- same
+```
+
+The run behind the Vulkan request sits at 102 % of a core and 175 MB, which is
+SoftDrv's software path working, and the window and the audio are the ones a
+player would use: SDL on the wayland socket, 1920x1080 borderless fullscreen,
+`OpenAL device: OpenAL Soft (Built-in Audio Digital Stereo (HDMI))` and the
+full extension list behind it.
+
+What the two drivers did is the useful part: neither ever registers its render
+device class, so the engine's `Engine.Engine.GameRenderDevice` mapping lands on
+SoftDrv and the request vanishes silently. There is no shader log and no
+"Found 0 devices that meet minimum requirements" line at all this round,
+because the driver code is never reached, and no `libGL.so.1` exists on the
+seat for the stock `OpenGLDrv.so` to load either. So the seat plays UT99 and
+Unreal through SoftDrv, and the OldUnreal forks worth watching for a later
+round are [XOpenGLDrv](https://github.com/OldUnreal/XOpenGLDrv),
+[UT99VulkanDrv](https://github.com/OldUnreal/UT99VulkanDrv) and
+[UnrealTournamentPatches](https://github.com/OldUnreal/UnrealTournamentPatches)
+- the patch levels they publish decide which `XOpenGLDrv.so`/`VulkanDrv.so`
+this experiment even runs.
