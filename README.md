@@ -63,6 +63,19 @@ never in the 4.2 GB root filesystem - the shareware and demo trees, Freedoom's
 WAD, the DOS releases and the GoldSrc trees all sit there, and an engine's README
 names the same path its proof round used.
 
+### That mount is part of the flash
+
+`/gamedata` is a partition the flash layout is told to fill, so a re-flash
+replaces its contents with whatever the raw's payload carried: the OS layer
+builds that payload at the size of the partition, but it cannot invent the game
+data. Back the mount up before a flash and write it back after - three hops,
+card → desk → build host, and the other way once the board is up again; the
+OS layer's README carries the commands. Anything that only ever lived on the
+card has to be recreated: the run directories, the IPTV lists, an engine's
+writable save tree. Nothing of this layer runs without that mount, so it is
+the first thing to check after a flash: `df -h /gamedata` and one `ls` of
+`/gamedata/games`.
+
 ## The whole shelf, in tables
 
 [games-table.md](games-table.md) carries the layer's three tables: the games the
@@ -91,6 +104,21 @@ round that changed this layer is numbered and kept whole in
 
 The full notes of this round - what measured, what stopped shipping and why - are
 in [NOTES.md](NOTES.md).
+
+## DOSBox-X, the one engine on the shelf that takes a file, not a command line
+
+The DOS releases run through a conf the seat keeps at `/gamedata/run/`: its
+`[autoexec]` mounts the DOS tree as the drive `c` and then runs that game's own
+batch file (`descent.bat -lowmem`, `D2DEMO.EXE`), which is how the release
+inside wants to be started. Two things cost a minute to learn by hand. `-lowmem`
+is not optional on 2 GB of RAM: the Descent executables ask for more than the
+seat has and answer with a garbled screen otherwise. And `[logging] logging =
+false` has to be set: with logging on, dosbox-x appends to `dosbox-x.log`
+without limit while the game runs, which is a bigger risk to the data mount than
+the game is. Measured, one at a time: Descent 1 at 94 % of a core and 214 MB,
+Descent 2 at 100 % and 213 MB, the emulator's own log answering
+`Aspect ratio: 640 x 480` and `DOS keyboard layout loaded ... layout us`
+on both.
 
 ## Building
 
