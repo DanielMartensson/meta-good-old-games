@@ -71,3 +71,64 @@ librequake.bb   the payload: the release's own full.zip, installed as id1
 README.md       this file
 PROOF.md        pins, sizes, measured rounds, failure modes
 ```
+
+
+## The seat round on wrynose, and how the package gets there
+
+The launcher this layer writes opens this tree by default, so the row is one
+command and it was run on 14 Dec 2026 with nothing else on the panel:
+
+```
+/usr/bin/fteqw
+  -> /usr/bin/fteqw-gles -basedir /usr/share/librequake -game id1 -quake -updatesrc \
+     -set vid_gl_context_es 1 -set vid_fullscreen 1 -set vid_width 1024 -set vid_height 576 \
+     -set pr_ssqc_memsize 134217728 ...
+GL_RENDERER: Vivante GCNANOULTRA31_VIP2
+OpenGLES2+ renderer initialized
+------- LibreQuake Initialized -------
+LibreQuake Version V0.09-beta
+```
+
+alive at 37.4 % of a core and 82 MB resident, then closed; the process, its
+`cmdline` and those four log lines are the proof, since the panel itself is
+not readable from here.
+
+How the package reached the seat for that round, and why: `dpkg -i` cannot
+install it on this image, measured, and the two facts are independent of each
+other. The board has no `ar`, so the deb cannot even be opened by hand
+
+```
+sh: ar: not found
+```
+
+and dpkg's own extractor gives up on the data member, which is 241 MiB once
+uncompressed,
+
+```
+dpkg-deb (subprocess): decompressing archive '.../librequake_0.09-beta-r0.01_arm64.deb'
+member 'data.tar': lzma error: compressed data is corrupt
+dpkg: error processing archive ...: cannot copy extracted data for
+'./usr/share/librequake/id1/maps/lqdm8.bsp': unexpected end of file or stream
+```
+
+although the very same bytes are sha256
+`85331d33b9523a8c1c310f0bf37735867b2af3354582b2bde368164ae4fe4459` on both sides
+of the link and unpack with `tar` on the build host into a 252,620,800-byte
+`data.tar`. So the package is intact and the seat's `dpkg-deb`/`xz` path is what
+cannot take it. Two ways the payload can still arrive, and the image is now the
+first one: the OS layer's `st-image-weston.bbappend` puts `librequake` in
+`CORE_IMAGE_EXTRA_INSTALL`, where the same deb is read by the build host's tools
+at `do_rootfs`; and for a seat that has not been reflashed, the member can be
+copied over as a tar and unpacked by the board's own tar, which is what that
+round did:
+
+```
+# build host:   ar x <the deb> && xz -d -k -T4 data.tar.xz      -> data.tar
+# local hop:    scp data.tar to /gamedata/installs/lq-data.tar on the seat
+# seat:         tar -xf /gamedata/installs/lq-data.tar -C /     -> /usr/share/librequake
+```
+
+`/usr/share/librequake` then holds 242 MB, the root filesystem has 2.2 GB free
+with 4.2 GB in it, and the payload is not on `/gamedata`: this is the one
+payload of the layer that belongs to the root filesystem, because the launcher
+addresses it by an absolute path in `/usr/share`.

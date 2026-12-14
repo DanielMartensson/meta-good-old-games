@@ -165,6 +165,11 @@ bitbake st-image-weston
 
 A package from this layer is built as an `arm64` `.deb` in
 `tmp-glibc/deploy/deb/cortexa35/` and installed on the seat with `dpkg -i`; a
+(and on wrynose that route has a wall worth knowing before trying it: the board
+carries no `ar` at all, `sh: ar: not found`, and `dpkg-deb` stops on a data member
+of 241 MiB with `lzma error: compressed data is corrupt` although the same bytes unpack
+with tar on the build host; the payload that has to travel, LibreQuake, is therefore
+in the image, where do_rootfs reads the same deb with the build host's tools)
 tree that has to go on the seat's `/gamedata` mount is unpacked there with
 `dpkg-deb -x` instead, because the root filesystem is nearly full and `/gamedata`
 is the 8 GB data partition. The deb is relayed host to local to seat, because
