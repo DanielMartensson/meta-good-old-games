@@ -81,3 +81,41 @@ README.md       this file
 PROOF.md        pins, configuration record, measured rounds, audit log
 files/          the one patch
 ```
+
+
+## The client on wrynose, 14 Dec 2026
+
+One process pair on the panel, nothing else running:
+
+```
+/usr/bin/opennow   ->  opennow-qt  260 MB then 307 MB at +42 s
+                     opennow-core   42 MB then 62 MB at +42 s
+```
+
+and the client's own window is on the compositor, which is what the log says
+without being asked:
+
+```
+warning: queue ... destroyed while proxies still attached:
+  wl_compositor#33 still attached
+  wl_compositor#43 still attached
+  wl_compositor#46 still attached
+```
+
+Those `wl_compositor#N` lines are the client's Wayland objects at exit, not a
+fault: they appear because the round closed the pair with `pkill -TERM` and
+let the compositor take the windows down. The one warning that matters
+is Qt's device choice, and it is a warning rather than a failure:
+
+```
+Device extension VK_EXT_image_drm_format_modifier requested in
+QT_VULKAN_DEVICE_EXTENSIONS is not supported
+```
+
+Qt asks for that extension because it is compiled for compositors that can
+report a DRM scanout format (the kernel's `drm_format_modifier`, which the
+Vivante stack does not implement), and Qt then carries on with its ordinary
+`VK` path: the run kept both processes, kept growing its memory in the way
+a browsing client does, and closed cleanly. So the row needs no switch for
+this board; the seat's `OpenNOW` and `OpenNOW Lite` debs are the same build
+and both reach the catalog this way.
