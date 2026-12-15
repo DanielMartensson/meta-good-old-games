@@ -258,8 +258,13 @@ The two shims differ from each other only in the paths their build recorded;
 same source, same behaviour. The two drivers are byte-identical, which is the
 point: one patch, one binary, both games.
 
-The launcher run, `/usr/bin/ut99` with no hand-written renderer environment
-(`XGL_SHIM_LOG` set only to read the frame log back), the ini's default map:
+Two runs through `/usr/bin/ut99` with no hand-written renderer environment
+(`XGL_SHIM_LOG` set only to read the frame log back), one per size, the ini's
+default map both times. The package's ini says 800x600 now; 1920x1080 is the
+size it carried during this round, and it is kept here because it is the size
+that finds the card's limit.
+
+### 1920x1080: draws, then freezes the board
 
 ```
 Init: Command line: ./System/ut-bin DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=3 -log
@@ -278,26 +283,93 @@ Init: Entering main loop.
 | Screenshots | `1,828,210 B` `f22b9a89cb5f371851e1a92827282aa5` at 25 s and 55 s, `1,828,230 B` `0119687b6c08fa8d456caa00e7b48007` at 75 s |
 | Renderer in `/proc/<pid>/maps` | `XOpenGLDrv.so`, `SDLDrv.so` from `/usr/lib`, `xgl-shim.so` first in the mapping - the bundled `libSDL3-3.0.so.0` is no longer the SDL that runs |
 | One instance | a second `/usr/bin/ut99` answers `ut99: already running (lock /tmp/ut99-1000.lock)`, rc=1 |
+| Freeze | the picture stops, the sound keeps playing, SSH stops answering, and the board has to be power-cycled; this run was already frozen when the process was killed with the board |
 
-The desktop behind the game is 184,456 B and 54,233 distinct colours, so a
-game frame at 1,828,210 B is not the wallpaper; the SoftDrv-era shots at
-1920x1080 sit in the same order of size.
+The two 25 s and 55 s captures being the same bytes is the frozen display, not a
+still frame: the shim's own swap counter went on rising at 30 fps while the panel
+did not change, and that is also why the 75 s capture came back 20 B apart. The
+desktop behind the game is 184,456 B and 54,233 distinct colours, so a game frame
+at 1,828,210 B is not the wallpaper.
 
-The two 25 s and 55 s captures are the same bytes, and the 75 s one differs by
-20 B, so what the panel held for that window was static while the engine kept
-presenting 30 fps. The Gold captures taken the same way 30 s apart (2,631,294 B
-`e47e8ae253f44071753af768790e8e38` and 2,478,330 B `8d8512a870bc7169a3d005768811a933`)
-do differ, so the screenshot path is not at fault and the question is about this
-particular run: a still point of the flyby or a frozen frame. Three captures 5 s
-apart with their md5s side by side settles it, and it is the kind of thing a
-player would notice, so it is in `TODO.md`.
+### 800x600, shipped: 113 s, no freeze
 
-What that run did not settle, and is still open below: it ended in
-`Failed to load DM-Deck16][.unr: Bad name index -18/1386` and played the
-`CityIntro.unr` flyby instead, so the 30 fps figure is the flyby, not a bot
-match, and the same-map comparison of the two render devices is not done yet.
-The `unreal-gold` run through its own launcher is also not done: the numbers
-in the previous rounds for that game came from hand-set environments.
+```
+Log: Bound to XOpenGLDrv.so
+XOpenGL: GL_RENDERER   : Vivante GCNANOULTRA31_VIP2
+Init: Startup time: 8.624606 seconds.
+Init: Entering main loop.
+```
+
+| Measure | Value |
+| --- | --- |
+| First presented frame | `FRAME kind=swap n=1` at 10.353 s |
+| Presented frames | 3,196 swaps to 122.894 s: 3,195 gaps over 112.541 s = 28.4 fps, and 31.7 fps over the first 51.5 s |
+| CPU | 5,671 ticks over the 54 s between two samples of `utime+stime`, about 105 % of one core |
+| Temperature | 56.6-61.3 °C on the two zones, from the start of the run to its end |
+| Audio | ALAudio, music and effects, through the whole run |
+| Freeze | none in 113 s; every 1920x1080 attempt froze before this |
+
+The clamp scan below ran 45 s per value at 1920x1080 and every one of those runs
+completed, so 1080p is not an instant hang: it is something that builds with the
+bigger surfaces or with the longer run, and that is the first open item in
+`TODO.md`. Until it is understood, the shipped size is the one measured to
+survive.
+
+What neither run settles: the engine's own `stat fps`, and a bot match. Both runs
+ended in `Failed to load DM-Deck16][.unr: Bad name index -18/1386` and played the
+`CityIntro.unr` flyby instead, so the frame counts above are the flyby's, and the
+same-map comparison of the two render devices is not done yet. The `unreal-gold`
+run through its own launcher at the same 800x600 has since been made and is in
+that recipe's PROOF.
+
+## 640x360 fullscreen, and the guard doing its job, 15 Dec 2026
+
+The shipped ini in the `[SDLDrv.SDLClient]` section is now the panel's own shape
+at a small pixel count, and `UT99_RES` rewrites it before the engine starts:
+
+    FullscreenViewportX=640
+    FullscreenViewportY=360
+    StartupFullscreen=True
+
+the shape is the point: with `StartupFullscreen=True` SDL sizes the window to the
+desktop, so a 4:3 buffer is stretched sideways into the 16:9 panel and reads as
+zoomed in, and 16:9 at 640x360 scales evenly over fewer pixels than 640x480 did.
+The owner watched both looks: at 640x360 the 3D filled the panel; with
+`StartupFullscreen=False` the same size is a real 640x480 window, correct scale,
+small, from SDL's own line, which names a viewport resize rather than a window
+resize because the window is the size asked for:
+
+    SDLDrv: ResizeViewport: 640 x 480 Pixels - RequestFullscreen 0 - IsFullscreen 0 - This is a resize request
+
+The GPU numbers quoted for this size were taken on the gold tree, not here: 2494
+frames in 100 s and 60.5/61.9 C at the 100 s mark. A `ut99` attempt at the same
+size in that round never started, and the reason is the launcher working:
+
+    ut99: an engine process is already running
+
+`ps -o user,pid,etime,args` showed a SoftDrv run from an earlier test, still alive
+17 min in, because the tree's `ut-bin` is a symlink executed by name and shows as
+`./System/ut-bin` rather than `ut-bin-arm64`, which is the name the test's kill
+pattern looked for. Match process names on `System/ut-bin` on this seat.
+
+The other ini line that changed is the one the menu reads. `New Game` browses
+`[URL] Map=`, and the vendor value names a file no tree has:
+
+| tree | `[URL] Map=` | why |
+| --- | --- | --- |
+| ut99 | `CTF-Orbital.unr` | intact in this tree, 3,886,842 B expanded |
+| gold | `Unreal.unr` | the campaign's own intro, which travels to `Vortex2.unr` |
+
+`strings System/UMenu.u System/UTMenu.u` answer nothing for `Index.unr`, which is
+how it was established that the name is not baked into the menu package but read
+from the ini, line 5 of the `[URL]` section.
+
+## Artefacts of this round
+
+| File | Bytes | md5 |
+| --- | --- | --- |
+| `ut99_469f-r0.01_arm64.deb` | 380,376,508 | `45e5c30ef577a79bc535d6e367026215` |
+| `usr/bin/ut99` | 10,847 | `3eab85e36f283f4ca220f5391dd2657b` |
 
 ## Files
 
