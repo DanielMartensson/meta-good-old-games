@@ -267,6 +267,101 @@ What the UT99 menu can and cannot start, as measured:
   UnrealShare.ASMDAmmo` is UT's package set answering for Gold's, and the level
   loads with it.
 
+## 640x360 fullscreen, GPU and CPU side by side, 15 Dec 2026
+
+`unrealgold` with nothing set but the map, argv as the process table shows it:
+
+    ./System/ut-bin Unreal.unr -log
+
+the three lines that decide what is drawn, from the run's own stdout:
+
+    Bound to XOpenGLDrv.so
+    XOpenGL::SetRes 640x360 - Fullscreen 1
+    SDLDrv: ResizeWindow(640, 360) succeeded
+
+so the internal size is 640x360 and SDL sizes the window to the desktop rather
+than leaving a small window for weston to place, which is the difference between
+"fills the panel" and "sits in the middle of it". Frames counted from the shim's
+log (`XGL_SHIM_LOG=/tmp/gold-live.log`, one `FRAME kind=swap` per presented frame):
+
+    2494 frames in 100 s           = 24.9 fps
+
+thermal zones were read every 10 s from `/sys/class/thermal/thermal_zone{0,1}/temp`
+(millis), and the run was stopped at the ceiling rather than let to die:
+
+    at 100 s: 60474 / 61940        = 60.5 C / 61.9 C
+
+the same ceiling every earlier GPU run died at, near 62 C, at sizes from 1920x1080
+(1-3 min) and 800x600 (~2 min on the loaded DM-Agony map) to 640x480 (22.7 min).
+
+The CPU comparison, and how it was mistaken for the GPU once. A gold run whose
+stdout is:
+
+    Bound to SoftDrv.so
+    SDLDrv: ResizeWindow(640, 480) succeeded
+
+has no `XOpenGLDrv` line at all: it is SoftDrv, and it drew around 10 fps in the
+same window. It happened because a menu test had rewritten the ini's three
+renderer lines to `SoftDrv.SoftwareRenderDevice` and left them there; the ini
+was set back to `XOpenGLDrv.XOpenGLRenderDevice` in the same pass. The launcher
+now carries `UG_SOFT=1` for that choice, so the ini does not have to be edited
+by hand and one run cannot poison the next one's renderer.
+
+The windowed look, measured at the same moment, from a SoftDrv run with
+`StartupFullscreen=False`:
+
+    SDLDrv: ResizeViewport: 640 x 480 Pixels - RequestFullscreen 0 - IsFullscreen 0 - This is a resize request
+
+`ResizeViewport`, not `ResizeWindow`: the window really is 640x480 then, and
+weston composites it 1:1, which is why the scale looked right and the picture
+looked small.
+
+## Why ESC still shows the engine's menu, from both trees, 15 Dec 2026
+
+Two runs with no map argument, one per tree, SoftDrv so no board was at risk,
+argv `./System/ut-bin -log`, 26 s each, and the lines that say whose content and
+whose chrome the menu carries:
+
+    gold  InitGame: ?Name=Player?Class=UnrealShare.FemaleOne?team=255?skin=?Face=?Voice=BotPack.VoiceMaleTwo
+    gold  StartMusic Uttitle Unreal Tournament Title Music
+    ut99  InitGame: ?Name=Player?Class=Botpack.TMale2?team=255?skin=SoldierSkins.sldr?Face=SoldierSkins.Brock
+    ut99  StartMusic Uttitle Unreal Tournament Title Music
+
+Same title music in both trees, different pawn: the content comes from the tree
+and the ini, the chrome and the music come from 469's own packages and from the
+`Music/` copied from the UT99 CD, which both trees use. The keys the shipped
+gold ini now carries, and what they replace:
+
+| ini key | shipped value | the GOTY value it replaces |
+| --- | --- | --- |
+| `[Engine.Engine] DefaultGame` | `UnrealShare.SinglePlayer` | `Botpack.DeathMatchPlus` |
+| `[Engine.Engine] DefaultServerGame` | `UnrealShare.SinglePlayer` | `Botpack.DeathMatchPlus` |
+| `[UMenu.UMenuMenuBar] GameUMenuDefault` | `UMenu.UMenuGameMenu` | `UTMenu.UTGameMenu` |
+| `[UMenu.UMenuMenuBar] MultiplayerUMenuDefault` | `UMenu.UMenuMultiplayerMenu` | `UTMenu.UTMultiplayerMenu` |
+| `[UMenu.UMenuMenuBar] OptionsUMenuDefault` | `UMenu.UMenuOptionsMenu` | `UTMenu.UTOptionsMenu` |
+| `[URL] Map` | `Unreal.unr` | `Index.unr`, which exists in no tree |
+
+`UnrealShare.SinglePlayer` is real in the tree: `strings System/UnrealShare.u`
+answers `class SinglePlayer extends UnrealGameInfo`, next to `class DeathMatchGame
+extends UnrealGameInfo`, and Gold's own menu classes are also visible there -
+`class UnrealMenu extends Menu;`, `UnrealMainMenu`, `UnrealGameMenu extends
+UnrealLongMenu` - but they belong to the older `Menu` system the 469 binary
+does not drive, and the 469 binary names no console for it either. UMenu's own
+New Game window builds its map list from the filesystem (`LoadMapList`,
+`UMenuMapListWindow` in `UMenu.u`), so Gold's own `Maps/` is what the dialog
+lists. One script error is logged in that window and is not fatal:
+
+    UMenuNewGameClientWindow Transient.UMenuNewGameClientWindow0 (Function UMenu.UMenuNewGameClientWindow.SkillChanged:0006) Accessed None 'SkillLabel'
+
+## Artefacts of this round
+
+| File | Bytes | md5 |
+| --- | --- | --- |
+| `ut99_469f-r0.01_arm64.deb` | 380,376,508 | `45e5c30ef577a79bc535d6e367026215` |
+| `unreal-gold_1.0-r0.01_arm64.deb` | 575,568,400 | `0b0b7c8b12bb3535d06e6eded5aa9a0e` |
+| `usr/bin/ut99` in both payloads | 10,847 | `3eab85e36f283f4ca220f5391dd2657b` |
+| `usr/bin/unrealgold` in both payloads | 10,400 | `b6720853b9ac7a359344f25e4abee2e2` |
+
 ## TODO
 
 - [ ] **`stat fps` still not read.** The GPU path on this tree measured 21.0

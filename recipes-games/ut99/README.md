@@ -31,8 +31,10 @@ from `~/.utpg` side, so weston rather than root has to own it.
     ut99 'DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=5'
     ut99 '<a map URL from Maps/>'   # any of the tree's own maps
 
-    UT99_DIR=/gamedata/ut       # the tree
+    UT99_DIR=/gamedata/ut        # the tree
     UT99_MAP=<map URL>          # default DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=3
+    UT99_RES=640x360            # internal render size, WxH
+    UT99_SOFT=1                 # draw on the CPU instead, SoftDrv
     UT99_ARGS=...               # extra engine arguments
     UT99_SYSTEM_SDL3=0          # put the engine's bundled SDL 3.4.10 back
     XGL_MAX_UNIFORM_BLOCK_SIZE=4096  # the size the shim reports to the driver
@@ -43,22 +45,45 @@ first argument. `-log` is always passed: the run's `UnrealTournament.log` and
 its crash dumps land in `~/.utpg/System` next to the save games.
 
 The renderer is `XOpenGLDrv`, the GPU path, named in the shipped `System/UnrealTournament.ini`
-at 1920x1080, the panel's own size, so weston has nothing to magnify. Two things had
-to be fixed for this card, and the package fixes them: the recipe rewrites the driver's
-own shaders so Vivante's GLSL ES 3.10 accepts them, and the launcher preloads
-`xgl-shim.so` so the driver sizes its per-program uniform block within what the card
-can link quickly. `SoftDrv.SoftwareRenderDevice` stays in the ini as the commented
-fallback; with it the seat draws the same games on the CPU, at the same size, at
-about a third of the frames. The window is
-made fullscreen with weston's own `Ctrl+Shift+F`, because the engine ignores
-`-fullscreen` and asks the compositor for a plain window, and because a viewport
-size change after the first frame crashes it in `USDLViewport::Repaint`.
+at 640x360 with `StartupFullscreen=True`, which makes SDL size the window to the desktop itself,
+so the 3D fills the panel. Two things had to be fixed for this card, and the package fixes them:
+the recipe rewrites the driver's own shaders so Vivante's GLSL ES 3.10 accepts them, and the
+launcher preloads `xgl-shim.so` so the driver sizes its per-program uniform block within what
+the card can link quickly. `SoftDrv.SoftwareRenderDevice` is one variable away, `UT99_SOFT=1
+ut99`, and it is also the commented fallback line in the ini.
+
+640x360 is chosen for its shape, not as a preference: SDL draws at `UT99_RES` and shows it over
+the whole 1920x1080 panel, so a 4:3 buffer such as 640x480 is stretched sideways into the 16:9
+panel and reads as zoomed in, while 640x360 is the same pixel class in the panel's own shape and
+scales evenly. The other look was measured: with `StartupFullscreen=False` SDL answers
+`ResizeViewport: 640 x 480 Pixels - RequestFullscreen 0` and weston composites a real 640x480
+window, correct scale and crisp but small in the middle of the screen, which is why the shipped
+setting is the fullscreen one.
+
+The heat ceiling applies at any size. 1920x1080 froze the board within three minutes, 800x600
+about two minutes in on a loaded map, and 640x480 kept that map alive for 22.7 minutes; every
+death landed near 62 C on the two thermal zones, while the card's `VideoMemory` records and
+`CmaFree` stayed flat, so nothing leaks. At 640x360 the GPU run reached 60.5/61.9 C inside 100 s.
+SoftDrv never freezes, has no ceiling, and draws about 10 fps against the GPU's 25 fps at the
+same size. The viewport is rewritten in the ini before the first frame and never at runtime,
+because a size change after the engine has drawn crashes it in `USDLViewport::Repaint`.
 
 One instance at a time: the launcher holds `flock /tmp/ut99-<uid>.lock` and refuses a
 second one, and a second `ut-bin` started without the script is caught by a
 `ps -e -o args` guard (the seat's busybox has no `pgrep`). That is not cosmetic - with
 two UE1 processes on this seat the player's own weapon and footstep sounds went
 silent.
+
+## The main menu, and what opens a map
+
+Press ESC in a running game for the menu. `New Game` reads the map name out of the ini's
+`[URL]` section, so that line is what the button browses: the shipped ini names
+`CTF-Orbital.unr`, an intact arena in this tree, and `Index.unr`, the name the vendor ini
+carries, exists nowhere, which is why New Game used to answer with nothing at all.
+For a specific map one argument is quicker: `ut99 CTF-Face.unr`. The menu's own skin -
+the blue window set and the `Uttitle` title music - is baked into 469's menu package and is
+the same for both games these recipes run; only what the menu offers comes from the ini and
+from the tree's own `Maps/`.
 
 ## Licence
 
@@ -204,12 +229,23 @@ now draws on it. What was actually in the way, and where each half is fixed:
 * **The seat's SDL 3.4.10 that ships with the engine cannot create the EGL context
   at all**, so the launcher now prefers the seat's SDL 3.5.0 by default;
   `UT99_SYSTEM_SDL3=0` goes back to the bundled one, where only SoftDrv draws.
+* **1920x1080 draws and then freezes the board.** Every long 1080p run ended with
+  the picture stopped, the sound still playing and SSH gone, so the board had to
+  be power-cycled; the two byte-identical screenshots taken 35 s apart in the
+  first of those runs were a frozen display, not a still frame. The 45 s clamp
+  scans at 1080p all completed, so it is not the first frame: it looks like
+  pressure that builds with the bigger surfaces (the card has a 64 MB reserved
+  GPU region) or a power/OPP limit, and it is the first item in `TODO.md`. The
+  shipped size is therefore 800x600, the size the same binary was run at for
+  113 s without a freeze.
 
-Measured on the seat with the launcher as the owner runs it: startup 6.5 s against
-SoftDrv's 4.3 s, first frame at 8.4 s, 2,625 frames in 86.6 s at native 1920x1080,
-about 30 frames a second, against SoftDrv's 199 in 18.6 s - 10.7 fps - at that
-same size, and roughly one core for both. CPU did not get cheaper, the picture
-was never magnified on this tree, and what the GPU path buys is the frame rate.
+Measured on the seat with the launcher as the owner runs it, at the shipped
+800x600: startup 8.6 s against SoftDrv's 4.3 s, first frame at 10.35 s, 3,196
+frames in 112.5 s - 28.4 fps, 31.7 fps over the first 51 s - and about one core
+of CPU, the two thermal zones at 60 °C, audio and music through ALAudio. SoftDrv
+on this tree drew 199 frames in 18.6 s, 10.7 fps, at the ini's old 1920x1080.
+CPU did not get cheaper, so what the GPU path buys is the frame rate at a size
+weston can scale; the 1080p picture that stays up is the open problem.
 `VulkanDrv` still finds no device that meets its minimum and `OpenGLDrv`
 still has no `libGL.so.1` to load, so those two stay out.
 
