@@ -37,20 +37,29 @@
 # Environment:
 #   UG_DIR     the hybrid tree, default /gamedata/ugt
 #   UG_MAP     map URL to open, default Unreal.unr, the game's own intro
-#   UG_RES     internal render size as WxH, default 640x480
+#   UG_RES     internal render size as WxH, default 640x360
 #   UG_ARGS    extra engine arguments, word-split on purpose
 #   UG_SYSTEM_SDL3   1 = prefer the seat's SDL 3.5.0 over the bundled one
 #
 # A map URL may also be the first argument; the rest goes to the engine.
 #
-# UG_RES is the internal size the renderer draws at, and weston scales the
-# window to the 1920x1080 panel. SDLDrv resizes that window to 1920x1080
-# itself ("borderless desktop fullscreen"), so UG_RES only sets the internal
-# render size: 640x480 is the default because that is the size at which this
-# GPU path ran a real map, DM-Agony, for 6.5 minutes at about 18 fps without
-# freezing, where the same map at 800x600 froze the board two minutes in. Size
-# is rewritten in the ini before the first frame, never at runtime: a viewport
-# change after the engine has drawn crashes it in USDLViewport::Repaint.
+# UG_RES is the internal size the renderer draws at. With the ini's
+# StartupFullscreen=True SDLDrv sizes the window to the desktop itself
+# ("borderless desktop fullscreen", ResizeWindow(1920, 1080) succeeded), so
+# UG_RES only sets the internal render size and the picture fills the panel.
+# The shape matters more than the size: a 4:3 buffer such as 640x480 is
+# stretched sideways into the 16:9 panel and reads as zoomed in, so the default
+# is 16:9 at 640x360, which scales up evenly over fewer pixels. StartupFullscreen
+# False is the other look and was measured: SDLDrv answers "ResizeViewport: 640
+# x 480 Pixels - RequestFullscreen 0" and weston composites a real 640x480
+# window, correctly scaled and crisp but small in the middle of the screen.
+# Heat is still the limit at any size: the GPU path ran the loaded DM-Agony map
+# at 640x480 for 22.7 minutes at about 18 fps, where the same map at 800x600
+# froze the board two minutes in and 1920x1080 within three minutes, each
+# death at about 62 C on the two thermal zones.
+# The size is rewritten in the ini before the first frame, never at runtime: a
+# viewport change after the engine has drawn crashes it in
+# USDLViewport::Repaint.
 #
 # XGL_MAX_UNIFORM_BLOCK_SIZE and XGL_SHIM_LOG go to the preloaded shim; see
 # xgl-shim.c in the same tree and README.md for what they do.
@@ -67,16 +76,16 @@ fi
 
 UG_DIR=${UG_DIR:-/gamedata/ugt}
 UG_MAP=${UG_MAP:-Unreal.unr}
-UG_RES=${UG_RES:-640x480}
+UG_RES=${UG_RES:-640x360}
 
 # the internal size the software renderer draws at, and the map to open
 case $UG_RES in
-    *[!0-9x]*|"") echo "unrealgold: UG_RES wants WxH, e.g. 640x480" >&2; exit 1 ;;
+    *[!0-9x]*|"") echo "unrealgold: UG_RES wants WxH, e.g. 640x360" >&2; exit 1 ;;
 esac
 UGX=${UG_RES%x*}
 UGY=${UG_RES#*x}
 if [ -z "$UGX" ] || [ -z "$UGY" ] || [ "$UGX" = "$UG_RES" ]; then
-    echo "unrealgold: UG_RES wants WxH, e.g. 640x480" >&2
+    echo "unrealgold: UG_RES wants WxH, e.g. 640x360" >&2
     exit 1
 fi
 
@@ -160,10 +169,22 @@ fi
 # The size is set here rather than only in the shipped ini so that a change
 # on the seat cannot leave the engine starting at a size it then tries to
 # change at runtime, which is the crash in USDLViewport::Repaint.
-awk -v x="$UGX" -v y="$UGY" '
+# UG_SOFT=1 picks SoftDrv, the CPU software renderer, instead of the GPU: it
+# never freezes the board, which is what the GPU path does once the two thermal
+# zones reach about 62 C, and it draws into the same window at the same UG_RES.
+# The rewrite happens in the same pre-start pass that sets the size, so nothing
+# changes at runtime, and the ini's own comment ;GameRenderDevice=SoftDrv.SoftwareRenderDevice
+# stays there as the manual way to say the same thing.
+UG_SOFT=${UG_SOFT:-0}
+awk -v x="$UGX" -v y="$UGY" -v soft="$UG_SOFT" '
     /^\[/ { sec = $0 }
+    sec == "[SDLDrv.SDLClient]" && /^WindowedViewportX=/ { print "WindowedViewportX=" x; next }
+    sec == "[SDLDrv.SDLClient]" && /^WindowedViewportY=/ { print "WindowedViewportY=" y; next }
     sec == "[SDLDrv.SDLClient]" && /^FullscreenViewportX=/ { print "FullscreenViewportX=" x; next }
     sec == "[SDLDrv.SDLClient]" && /^FullscreenViewportY=/ { print "FullscreenViewportY=" y; next }
+    sec == "[Engine.Engine]" && soft == "1" && /^GameRenderDevice=/ { print "GameRenderDevice=SoftDrv.SoftwareRenderDevice"; next }
+    sec == "[Engine.Engine]" && soft == "1" && /^WindowedRenderDevice=/ { print "WindowedRenderDevice=SoftDrv.SoftwareRenderDevice"; next }
+    sec == "[Engine.Engine]" && soft == "1" && /^RenderDevice=/ { print "RenderDevice=SoftDrv.SoftwareRenderDevice"; next }
     { print }
 ' "$UG_DIR/System/UnrealTournament.ini" > "$UG_DIR/System/UnrealTournament.ini.new" || exit 1
 mv "$UG_DIR/System/UnrealTournament.ini.new" "$UG_DIR/System/UnrealTournament.ini"

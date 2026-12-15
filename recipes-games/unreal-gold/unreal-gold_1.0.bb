@@ -25,16 +25,20 @@ backslash, maps, backslash are rewritten in place to two dots, slash, Maps, slas
 occurrence each in System/UMenu.u and System/UnrealShare.u and none in the .unr maps, which \
 keep their travel targets as plain names: that is what lets Unreal.unr travel to Vortex2.unr \
 on Linux. And the ini names XOpenGLDrv with its internal size, which the shipped copy sets \
-to 640x480, the largest size this GPU path kept the board alive at: 1920x1080 froze it \
-within minutes and 800x600 two minutes in on a loaded map, while 640x480 ran 22.7 minutes \
-at about 18 fps, each death at about 62 C on the two thermal zones, so SoftDrv stays in the \
-ini as the commented fallback that never freezes, and no size may be changed after the \
-first frame, which segfaults the engine in USDLViewport::Repaint. The front-end being UT99's \
-menu rather than Gold's is a settled consequence rather than a bug, and it was tested: \
-swapping the 227k UMenu.u into 469 dies on the class set the 227 packages want, 30 lines of \
-load errors including UWindow.UWindowComboBoxControl, Engine.ObjectShadow and \
-UnrealShare.UnrealUserManager, so the 469 menu is the only one that loads and the seat shows \
-it on ESC. The tree lives on /gamedata rather than under /usr because the seat's 4.2 GB root \
+to 640x360, which is the panel's own 16:9 shape, so SDL's upscale from the render \
+buffer to the 1920x1080 desktop is even and the view is not stretched sideways - heat, \
+not shape, is the limit at every size: 1920x1080 froze it within minutes and 800x600 \
+two minutes in on a loaded map, while 640x480 ran 22.7 minutes at about 18 fps, each \
+death at about 62 C on the two thermal zones, so SoftDrv stays in the ini as the \
+commented fallback that never freezes, and no size may be changed after the first frame, \
+which segfaults the engine in USDLViewport::Repaint. The menu's window skin and its \
+Uttitle title music are 469's own and are shared with ut99 - swapping the 227k UMenu.u \
+into 469 dies on the class set the 227 packages want, 30 lines of load errors including \
+UWindow.UWindowComboBoxControl, Engine.ObjectShadow and UnrealShare.UnrealUserManager, \
+and Gold's own UnrealMainMenu and UnrealGameMenu belong to the older Menu system the \
+469 binary does not drive - while what the menu offers is Unreal's, because the ini \
+carries DefaultGame=UnrealShare.SinglePlayer, the UMenu menu items rather than the UT \
+ladder, and a [URL] Map= that names a real map. The tree lives on /gamedata rather than under /usr because the seat's 4.2 GB root \
 filesystem has 69 MB free and this tree is 882 MB, and it is installed onto that partition \
 with dpkg-deb -x rather than dpkg -i. Local personal build only, no redistribution: the game \
 is Epic's and the terms are Epic's Terms of Service, which OldUnreal's LICENSE.md states, and \
@@ -260,9 +264,11 @@ do_install() {
     install -d ${D}${UG_DIR}
     cp -a ${S}/ugt/. ${D}${UG_DIR}/
 
-    # the measured configuration: XOpenGLDrv at 640x480 internal, the largest
-    # size that kept this board alive for more than a few minutes on the seat,
-    # with SoftDrv left in the ini as the commented fallback that never freezes.
+    # the measured configuration: XOpenGLDrv at 640x360 internal, which is the
+    # panel's own 16:9 shape, so SDL's upscale to the 1920x1080 desktop is even
+    # and the view is not stretched sideways; heat rather than shape is the limit
+    # at every size, and SoftDrv is left in the ini as the commented fallback that
+    # never freezes, which the launcher also reaches with UG_SOFT=1.
     install -m 0644 ${UNPACKDIR}/UnrealTournament.ini ${D}${UG_DIR}/System/UnrealTournament.ini
 
     # the engine wants a User.ini next to its ini and writes its defaults there on

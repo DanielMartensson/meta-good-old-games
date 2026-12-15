@@ -29,8 +29,10 @@ picture stopped and the sound still playing, an 800x600 run with a map loaded fr
 and 640x480 lived 22.7 minutes, each death at about 62 C on the two thermal zones. OpenGLDrv still \
 cannot load, the seat's filesystem carries no libGL.so.1 at all, and VulkanDrv still finds no device \
 that meets its minimum, so SoftDrv stays in the package and in the ini as the commented fallback \
-that never freezes, and the shipped size is 640x480, which weston magnifies onto the 1920x1080 \
-panel because nothing larger kept the board alive: 1280x720 also draws, and changing size after the \
+that never freezes, and the shipped size is 640x360, which is the 1920x1080 panel's \
+own 16:9 shape: with StartupFullscreen=True SDL sizes the window to the desktop, so a \
+4:3 buffer such as 640x480 is stretched sideways into the panel and reads as zoomed in, \
+while 640x360 scales evenly over fewer pixels than 640x480 did, and changing size after the \
 first frame crashes the engine in USDLViewport::Repaint. The tree lives on /gamedata/ut rather than in /usr/share \
 because the seat's root filesystem has 224 MB free and the game is 686 MB; /gamedata is the \
 8 GB data partition, and the package is installed onto it with dpkg-deb -x rather than dpkg \
@@ -211,11 +213,12 @@ do_install() {
     cp -a ${S}/ut/. ${D}${UT99_DIR}/
 
     # The shipped configuration is the one measured on the seat: XOpenGLDrv at
-    # 640x480, the largest size that kept this board alive for more than a few
-    # minutes, with SoftDrv left in the ini as the commented fallback that never
-    # freezes. It replaces the ISO's
-    # and the engine's defaults; the engine reads System/UnrealTournament.ini
-    # when it exists and only writes a new one when it does not.
+    # 640x360, the panel's own 16:9 shape so the upscale to the desktop is even
+    # and the view is not stretched sideways, with SoftDrv left in the ini as the
+    # commented fallback that never freezes and reached from the launcher with
+    # UT99_SOFT=1. It replaces the ISO's and the engine's defaults; the engine
+    # reads System/UnrealTournament.ini when it exists and only writes a new one
+    # when it does not.
     install -m 0644 ${UNPACKDIR}/UnrealTournament.ini ${D}${UT99_DIR}/System/UnrealTournament.ini
 
     # The engine wants a User.ini next to it and writes its defaults there on
