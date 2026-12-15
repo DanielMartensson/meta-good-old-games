@@ -30,7 +30,7 @@ These are the tested games on STM32MP25x processor. They work very well.
 | Game | Engine | Licence | Branches |
 | --- | --- | --- | --- |
 | DOOM shareware 1.9 | chocolate-doom | ID Software shareware license | `scarthgap`, `wrynose` |
-| Freedoom Phase 2 | chocoalte-doom | Freedoom's own licence | `scarthgap`, `wrynose` |
+| Freedoom Phase 2 | chocolate-doom | Freedoom's own licence | `scarthgap`, `wrynose` |
 | Heretic shareware episode | chocolate-doom | ID Software shareware license | `scarthgap`, `wrynose` |
 | Hexen demo | chocolate-doom | ID Software demo license | `scarthgap`, `wrynose` |
 | Hexen II shareware | fteqw | ID Software shareware license | `scarthgap`, `wrynose` |
