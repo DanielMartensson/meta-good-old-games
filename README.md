@@ -27,33 +27,33 @@ No licensed game data assets are redistributed in this repo. This repo only cont
 
 These are the tested games on STM32MP25x processor. They work very well.
 
-| Game | Licence | Branch |
-| --- | --- | --- |
-| DOOM shareware 1.9 | free: shareware release | `scarthgap`, `wrynose` |
-| Freedoom Phase 2 | free, Freedoom's own licence | `scarthgap`, `wrynose` |
-| Heretic shareware episode | free: shareware release | `scarthgap`, `wrynose` |
-| Hexen demo | free: demo release | `scarthgap`, `wrynose` |
-| Hexen II shareware | free: shareware release | `scarthgap`, `wrynose` |
-| Quake 1 shareware | free: shareware release | `scarthgap`, `wrynose` |
-| QuakeWorld (2.30) | free: shareware plus GPL-2 code | `scarthgap`, `wrynose` |
-| Quake II demo (3.14) | free: demo release | `scarthgap`, `wrynose` |
-| Quake III Arena demo (1.11) | free: demo release | `scarthgap`, `wrynose` |
-| Quake III: Team Arena | the owner's own copy | `scarthgap`, `wrynose` |
-| Duke Nukem 3D Episode One (v1.3d) | free: shareware release | `scarthgap`, `wrynose` |
-| Jazz Jackrabbit 1, Holiday Hare '94 | free: shareware release | `scarthgap`, `wrynose` |
-| Descent 1 shareware (v1.4) | free: shareware release | `scarthgap`, `wrynose` |
-| Descent 2 Interactive Demo (v1.0) | free: demo release | `scarthgap`, `wrynose` |
-| Half-Life: Up-link | free: demo release | `scarthgap`, `wrynose` |
-| Sven Co-op 4.8 | free, the mod's own release | `scarthgap`, `wrynose` |
-| LibreQuake v0.09-beta | free, BSD-3 plus GPL-2 | `scarthgap`, `wrynose` |
-| OpenArena 0.8.8 | free, GPL-2 | `scarthgap`, `wrynose` |
-| Unreal Tournament 99 | free: OldUnreal's own release from Epic | `scarthgap`, `wrynose` |
-| Unreal / Unreal Gold | free: OldUnreal's own release from Epic | `scarthgap`, `wrynose` |
-| DevilutionX | free: Diablo 1 game engine | `wrynose` |
-| OpenDiablo2 | free, GPL-3 | `wrynose` |
-| Jazz² Resurrection | free, GPL-3 | `wrynose` |
-| Dark and Darker | free to play, streamed in 1080p only from `OpenNOWLite` | `scarthgap`, `wrynose` |
-| Destiny 2 | free to play, streamed in 1080p only from `OpenNOWLite` | `scarthgap`, `wrynose` |
+| Game | Engine | Licence | Branches |
+| --- | --- | --- | --- |
+| DOOM shareware 1.9 | chocolate-doom | ID Software shareware license | `scarthgap`, `wrynose` |
+| Freedoom Phase 2 | chocoalte-doom | Freedoom's own licence | `scarthgap`, `wrynose` |
+| Heretic shareware episode | chocolate-doom | ID Software shareware license | `scarthgap`, `wrynose` |
+| Hexen demo | chocolate-doom | ID Software demo license | `scarthgap`, `wrynose` |
+| Hexen II shareware | fteqw | ID Software shareware license | `scarthgap`, `wrynose` |
+| Quake 1 shareware | fteqw | ID Software shareware license | `scarthgap`, `wrynose` |
+| QuakeWorld (2.30) | fteqw | ID Software shareware license | `scarthgap`, `wrynose` |
+| Quake II demo (3.14) | fteqw | ID Software demo license | `scarthgap`, `wrynose` |
+| Quake III Arena demo (1.11) | ioquake3 | ID Software demo license | `scarthgap`, `wrynose` |
+| Quake III: Team Arena | ioquake3 | ID Software demo license | `scarthgap`, `wrynose` |
+| Duke Nukem 3D Episode One (v1.3d) | eduke32 | 3D Realms shareware license | `scarthgap`, `wrynose` |
+| Jazz Jackrabbit 1, Holiday Hare '94 | openjazz | Epic shareware license | `scarthgap`, `wrynose` |
+| Descent 1 shareware (v1.4) | dosbox-x| Parallax shareware license | `scarthgap`, `wrynose` |
+| Descent 2 Interactive Demo (v1.0) | dosbox-x | Parallax demo license | `scarthgap`, `wrynose` |
+| Half-Life: Up-link | xash3d | Valve demo release | `scarthgap`, `wrynose` |
+| Sven Co-op 4.8 | xash3d | free, the mod's own release | `scarthgap`, `wrynose` |
+| LibreQuake v0.09-beta | own game engine and data assets | free, BSD-3 plus GPL-2 | `scarthgap`, `wrynose` |
+| OpenArena 0.8.8 | own game engine and data assets | free, GPL-2 | `scarthgap`, `wrynose` |
+| Unreal Tournament 1999 | Unreal engine 1 | OldUnreal's own release from Epic | `scarthgap`, `wrynose` |
+| Unreal Gold | Unreal engine 1 | OldUnreal's own release from Epic | `scarthgap`, `wrynose` |
+| Diablo 1 shareware | devilutionx | Blizzard free demo license | `wrynose` |
+| Diablo 2 shareware | opendiablo2 | Blizzard free demo license | `wrynose` |
+| Jazz Jackrabbit 2 shareware | Jazz² Resurrection | Epic shareware license | `wrynose` |
+| Dark and Darker | N/A |  free to play, streamed in 1080p only from `OpenNOWLite` | `scarthgap`, `wrynose` |
+| Destiny 2 | N/A | free to play, streamed in 1080p only from `OpenNOWLite` | `scarthgap`, `wrynose` |
 
 ## Where the instructions are
 
