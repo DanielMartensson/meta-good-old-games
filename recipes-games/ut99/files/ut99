@@ -45,7 +45,7 @@
 #   UT99_DIR           data+engine tree, default /gamedata/ut
 #   UT99_MAP           map URL to open, default DM-Deck16][ bot deathmatch
 #   UT99_ARGS          extra engine arguments, word-split on purpose
-#   UT99_RES           internal render size as WxH, default 640x480
+#   UT99_RES           internal render size as WxH, default 640x360
 #   UT99_SYSTEM_SDL3   1 = prefer the seat's SDL 3.5.0 over the bundled one
 #   XGL_MAX_UNIFORM_BLOCK_SIZE  the block size the shim reports to the driver,
 #                      default 4096; 1024 and 32768 both fail, see PROOF.md
@@ -147,28 +147,47 @@ if [ -f "$UT99_DIR/System/xgl-shim.so" ]; then
     export LD_PRELOAD XGL_MAX_UNIFORM_BLOCK_SIZE
 fi
 
-# UT99_RES is the internal size the renderer draws at, and weston scales the
-# window to the 1920x1080 panel; SDLDrv then resizes that window to 1920x1080
-# itself ("borderless desktop fullscreen"), so this only sets the internal size.
-# It is written into the [SDLDrv.SDLClient] section before the engine starts,
-# never at runtime: a size change after the first frame crashes the engine in
-# USDLViewport::Repaint.
-UT99_RES=${UT99_RES:-640x480}
+# UT99_RES is the internal size the renderer draws at. With the ini's
+# StartupFullscreen=True SDLDrv sizes the window to the desktop itself
+# ("borderless desktop fullscreen", ResizeWindow(1920, 1080) succeeded), so
+# UT99_RES only sets the internal size and the picture fills the panel. That
+# makes the shape of UT99_RES matter more than its size: a 4:3 buffer such as
+# 640x480 is stretched sideways into the 16:9 panel and reads as zoomed in,
+# so the default is 16:9 at 640x360, which scales up evenly and covers fewer
+# pixels than 640x480 did. StartupFullscreen=False is the other look and was
+# measured: SDLDrv then answers "ResizeViewport: 640 x 480 Pixels -
+# RequestFullscreen 0" and weston composites a real 640x480 window, correct
+# scale and crisp, but small and in the middle of the screen.
+# The size is written into the [SDLDrv.SDLClient] section before the engine
+# starts, never at runtime: a size change after the first frame crashes the
+# engine in USDLViewport::Repaint.
+UT99_RES=${UT99_RES:-640x360}
 case $UT99_RES in
-    *[!0-9x]*|"") echo "ut99: UT99_RES wants WxH, e.g. 640x480" >&2; exit 1 ;;
+    *[!0-9x]*|"") echo "ut99: UT99_RES wants WxH, e.g. 640x360" >&2; exit 1 ;;
 esac
 UT99_X=${UT99_RES%x*}
 UT99_Y=${UT99_RES#*x}
 if [ -z "$UT99_X" ] || [ -z "$UT99_Y" ] || [ "$UT99_X" = "$UT99_RES" ]; then
-    echo "ut99: UT99_RES wants WxH, e.g. 640x480" >&2
+    echo "ut99: UT99_RES wants WxH, e.g. 640x360" >&2
     exit 1
 fi
-awk -v x="$UT99_X" -v y="$UT99_Y" '
+# UT99_SOFT=1 picks the CPU software renderer instead of the GPU: SoftDrv
+# never freezes the board, which is what the GPU path does once the two
+# thermal zones reach about 62 C, and it draws into the same window at the
+# same UT99_RES. It rewrites the three [Engine.Engine] renderer lines in the
+# same pre-start pass that sets the size, so nothing changes at runtime, and
+# the ini's own comment ;GameRenderDevice=SoftDrv.SoftwareRenderDevice stays
+# there as the manual way to say the same thing.
+UT99_SOFT=${UT99_SOFT:-0}
+awk -v x="$UT99_X" -v y="$UT99_Y" -v soft="$UT99_SOFT" '
     /^\[/ { sec = $0 }
     sec == "[SDLDrv.SDLClient]" && /^WindowedViewportX=/ { print "WindowedViewportX=" x; next }
     sec == "[SDLDrv.SDLClient]" && /^WindowedViewportY=/ { print "WindowedViewportY=" y; next }
     sec == "[SDLDrv.SDLClient]" && /^FullscreenViewportX=/ { print "FullscreenViewportX=" x; next }
     sec == "[SDLDrv.SDLClient]" && /^FullscreenViewportY=/ { print "FullscreenViewportY=" y; next }
+    sec == "[Engine.Engine]" && soft == "1" && /^GameRenderDevice=/ { print "GameRenderDevice=SoftDrv.SoftwareRenderDevice"; next }
+    sec == "[Engine.Engine]" && soft == "1" && /^WindowedRenderDevice=/ { print "WindowedRenderDevice=SoftDrv.SoftwareRenderDevice"; next }
+    sec == "[Engine.Engine]" && soft == "1" && /^RenderDevice=/ { print "RenderDevice=SoftDrv.SoftwareRenderDevice"; next }
     { print }
 ' "$UT99_DIR/System/UnrealTournament.ini" > "$UT99_DIR/System/UnrealTournament.ini.new" || exit 1
 mv "$UT99_DIR/System/UnrealTournament.ini.new" "$UT99_DIR/System/UnrealTournament.ini"
