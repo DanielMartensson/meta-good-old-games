@@ -27,6 +27,7 @@ No game data is included
 | DevilutionX | Diablo 1 game engine with the shareware `spawn.mpq` (not included), opened with `--data-dir` | Diablo (1996) shareware demo |
 | Xash3D FWGS | GoldSrc game engine  plus its two aarch64 game libraries | Half-Life: Up-link (not included), Sven Co-op 4.8 (not included) |
 | Jazz2 Resurrection | Jazz Jackrabbit 2 game engine | Jazz Jackrabbit 2 Demo |
+| OpenDiablo2 | Diablo 2 game engine, `MpqPath` plus `MpqLoadOrder` in `~/.config/OpenDiablo2/config.json` (the retail MPQ set, not included) | nothing playable from this repo: the eleven archives are the retail game's own files - the engine itself is proved as far as its Wayland window and its first archive lookup, see the sheet |
 
 ## The games that ship as payloads
 
@@ -51,7 +52,7 @@ engine's own `LICENSE.md` is the licence pin.
 ## Building
 
 ```bash
-bitbake chocolate-doom devilutionx fteqw ioquake3 eduke32 openjazz dosbox-x xash3d-fwgs
+bitbake chocolate-doom devilutionx fteqw ioquake3 eduke32 openjazz dosbox-x xash3d-fwgs opendiablo2
 bitbake librequake openarena ut99 unreal-gold opennow opennowlite
 ```
 
