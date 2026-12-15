@@ -1,5 +1,5 @@
 SUMMARY = "Unreal / Unreal Gold on the seat: Gold's data off the 2000 CD, run by OldUnreal's \
-469f arm64 engine, with SoftDrv"
+469f arm64 engine on XOpenGLDrv, in /gamedata/ugt"
 DESCRIPTION = "Unreal is Epic's 1998 first-person game, and this recipe is the way the seat \
 plays it, which is a hybrid rather than a port: the content is Unreal Gold's, the campaign's \
 maps, textures, sounds and music as they sit on the Gold CD of August 2000, and the binary \
@@ -10,9 +10,12 @@ ships OpenGLDrv.so and XOpenGLDrv.so and nothing else, its log walks through Ope
 failing on the undefined symbol NvOptimusEnablement, SDLDrv.Errors.Failed3D and death by \
 the assertion 'RenDev [SDLViewport.cpp] [Line: 1068]', XOpenGLDrv answers 'XOpenGL: No \
 Window found!', and the seat's filesystem carries no libGL.so.1 anywhere at all - only \
-libEGL.so, libGLESv2.so and Vivante's libGLSLC.so. What does draw is SoftDrv, and SoftDrv \
-is an accepted renderer for these UE1 games by the seat's owner, so the engine is the 469 \
-line, the only arm64 UE1 binary on this seat that ships that renderer. The 469f tarball has \
+libEGL.so, libGLESv2.so and Vivante's libGLSLC.so. What does draw is the 469 line's own \
+XOpenGLDrv, after this recipe fixes the two things that stop it on this Vivante, its \
+interface-block shaders and the size it sizes its per-program uniform block with, so \
+the engine is the 469 line, the only arm64 UE1 binary on this seat that ships a GL \
+renderer which can draw at all; SoftDrv stays packaged as the fallback renderer it \
+always was. The 469f tarball has \
 no Unreal 1 game in it - ut-bin and ucc-bin only - so the game comes off the Gold CD, and \
 the Unreal 1 classes 469 wants come from the UnrealShare.u and UnrealI.u that ship inside \
 469 rather than from Gold's own packages, whose 2000-era class layout the 469 linker \
@@ -21,10 +24,11 @@ measured. Gold's travel and restart URLs are Windows paths, so the eight bytes t
 backslash, maps, backslash are rewritten in place to two dots, slash, Maps, slash, one \
 occurrence each in System/UMenu.u and System/UnrealShare.u and none in the .unr maps, which \
 keep their travel targets as plain names: that is what lets Unreal.unr travel to Vortex2.unr \
-on Linux. And the ini names SoftDrv with its internal size, which the shipped copy sets to \
-800x600, the internal render size the seat's owner plays at, drawn by SoftDrv and scaled by \
-weston onto the 1920x1080 panel; 1920x1080 internal also draws and was measured, 1280x720 \
-and 960x540 draw too but looked worse on this panel, and no size may be changed after the \
+on Linux. And the ini names XOpenGLDrv with its internal size, which the shipped copy sets \
+to 640x480, the largest size this GPU path kept the board alive at: 1920x1080 froze it \
+within minutes and 800x600 two minutes in on a loaded map, while 640x480 ran 22.7 minutes \
+at about 18 fps, each death at about 62 C on the two thermal zones, so SoftDrv stays in the \
+ini as the commented fallback that never freezes, and no size may be changed after the \
 first frame, which segfaults the engine in USDLViewport::Repaint. The front-end being UT99's \
 menu rather than Gold's is a settled consequence rather than a bug, and it was tested: \
 swapping the 227k UMenu.u into 469 dies on the class set the 227 packages want, 30 lines of \
@@ -77,7 +81,9 @@ SRC_URI = " \
     https://files.oldunreal.net/UNREAL_GOLD.ISO;unpack=false;sha256sum=7e360d0cc9e5533f38859819fd3cbfea7c475ecd428f9f433b5f8e1d5742cbca \
     https://github.com/OldUnreal/Unreal-testing/releases/download/v227k_15/OldUnreal-UnrealPatch227k-Linux.tar.bz2;unpack=false;sha256sum=b04eba6d5c885c98bd9da8279840b15cd8fa06ed2b750235e7ad7aa26ef3f7a1 \
     file://UnrealTournament.ini \
-    file://unreal-gold \
+    file://unrealgold \
+    file://xgl-flatten.py \
+    file://xgl-shim.c \
 "
 
 # the payload's own version; the engine inside it is OldUnreal's 469f.
@@ -94,8 +100,9 @@ S = "${UNPACKDIR}"
 # bsdtar takes the data off the two CDs; it is libarchive's ISO9660 reader, Rock Ridge
 # included, which is the only unpacker in oe-core that reads these discs at all (7za
 # answers "Can not open the file as archive" on the UT ISO). The build host's own tools
-# are not used.
-DEPENDS = "libarchive-native"
+# are not used. python3-native is named for do_compile's xgl-flatten.py: a recipe's
+# tasks run inside its own sysroot, so the dev machine's python3 is not on that PATH.
+DEPENDS = "libarchive-native python3-native"
 
 # The four halves are put together in a task of their own rather than by bitbake's
 # unpacker, so the order is explicit: the UT99 ISO's data dirs first, the 469f release
@@ -213,8 +220,36 @@ python do_extract_gamedata() {
 # do_populate_lic is in the list because LIC_FILES_CHKSUM and NO_GENERIC_LICENSE both
 # point at ugt/LICENSE.md, the engine tarball's terms file, and that file only exists
 # once this task has unpacked the tarball.
-addtask extract_gamedata after do_prepare_recipe_sysroot before do_compile do_populate_lic
+addtask extract_gamedata after do_unpack do_prepare_recipe_sysroot before do_compile do_populate_lic
 do_extract_gamedata[depends] += "libarchive-native:do_populate_sysroot"
+
+# Two things are built here so the GPU renderer draws, and they are the same two
+# the ut99 recipe builds, because both recipes put the same 469f System/ tree
+# on the seat:
+#
+# 1. xgl-flatten.py byte-patches the driver's GLSL. Vivante's GLSL ES 3.10 has
+#    no interface blocks, so the stock XOpenGLDrv.so answers "(40:0) : error :
+#    Unrecognizable interface block qualifier" for its out/in VertexData blocks
+#    and draws nothing; the script rewrites the driver's own GLSL literals at
+#    identical length and asserts the stock md5 going in and the flattened md5
+#    (36af63a1e13ead0ac2ab2fb10ce9e4f8, the file the seat was measured with)
+#    coming out, so a different engine tarball fails do_compile.
+#
+# 2. xgl-shim.so is the clamp this launcher preloads: the card answers
+#    GL_MAX_UNIFORM_BLOCK_SIZE 65536, the driver batches 1024 DrawTile structs
+#    into one 114,688-byte program block, and Vivante's linker then spends 33.7
+#    s on the first link and 72.6 s over the set. Reported as 4096, every link
+#    costs 0.1-0.2 s; through this launcher the campaign started in 9.3 s at
+#    640x480 and ran 22.7 minutes at about 18 fps before this board's heat
+#    related death, measured with this recipe's own tree on the seat.
+do_compile() {
+    install -d ${B}
+    if [ ! -f "${S}/ugt/System/XOpenGLDrv.so" ]; then
+        bbfatal "unreal-gold: no System/XOpenGLDrv.so in the extracted tree to flatten"
+    fi
+    python3 ${UNPACKDIR}/xgl-flatten.py "${S}/ugt/System/XOpenGLDrv.so"
+    ${CC} ${CFLAGS} ${LDFLAGS} -shared -fPIC -o ${B}/xgl-shim.so ${UNPACKDIR}/xgl-shim.c -ldl
+}
 
 # Where the tree is installed. /gamedata is the seat's data partition: the 4.2 GB
 # root filesystem has 69 MB free and this tree is 882 MB, so it cannot live under
@@ -225,8 +260,9 @@ do_install() {
     install -d ${D}${UG_DIR}
     cp -a ${S}/ugt/. ${D}${UG_DIR}/
 
-    # the measured configuration: SoftDrv, the renderer that draws, at 800x600
-    # internal, which is the size the seat's owner plays at on this 1920x1080 panel.
+    # the measured configuration: XOpenGLDrv at 640x480 internal, the largest
+    # size that kept this board alive for more than a few minutes on the seat,
+    # with SoftDrv left in the ini as the commented fallback that never freezes.
     install -m 0644 ${UNPACKDIR}/UnrealTournament.ini ${D}${UG_DIR}/System/UnrealTournament.ini
 
     # the engine wants a User.ini next to its ini and writes its defaults there on
@@ -234,8 +270,14 @@ do_install() {
     # depend on the write succeeding in a package-owned tree.
     install -m 0644 ${D}${UG_DIR}/System/DefUser.ini ${D}${UG_DIR}/System/User.ini
 
+    # the clamp shim this launcher preloads, built in do_compile above; in the
+    # game's System/ so it travels with the tree and follows UG_DIR.
+    install -m 0755 ${B}/xgl-shim.so ${D}${UG_DIR}/System/xgl-shim.so
+
     install -d ${D}${bindir}
-    install -m 0755 ${UNPACKDIR}/unreal-gold ${D}${bindir}/unreal-gold
+    # the command the seat's owner types is "unrealgold"; the recipe and the
+    # package keep the hyphenated name, the script answers as "unrealgold:".
+    install -m 0755 ${UNPACKDIR}/unrealgold ${D}${bindir}/unrealgold
 
     # the tree is data weston, not root, has to read and write (logs, Cache/, save
     # games), and the extracted files otherwise keep the uid of the bitbake run.
@@ -251,7 +293,7 @@ INHIBIT_SYSROOT_STRIP = "1"
 EXCLUDE_FROM_SHLIBS = "1"
 INSANE_SKIP:${PN} += "already-stripped ldflags buildpaths dev-so file-rdeps textrel"
 
-FILES:${PN} += "${UG_DIR} ${bindir}/unreal-gold"
+FILES:${PN} += "${UG_DIR} ${bindir}/unrealgold"
 
 # The launcher runs OldUnreal's ut-bin with the tree next to it and the seat's own
 # ALSA/OpenAL stack underneath; the engine carries its own SDL 3, OpenAL Soft,

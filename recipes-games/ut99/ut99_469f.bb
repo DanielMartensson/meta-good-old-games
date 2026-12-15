@@ -13,16 +13,25 @@ byte tar.bz2 whose System/ carries ut-bin (a 214,424-byte aarch64 PIE whose RUNP
 $ORIGIN), the Engine/Core/Render game libraries, the renderers OpenGLDrv, XOpenGLDrv, \
 VulkanDrv and SoftDrv, ALAudio with its bundled OpenAL Soft, SDL 3.4.10 and the .u packages \
 that bring the data tree up to 469. It is installed over the ISO's System/ so the 469 engine \
-and packages win over the 436 ones on the disc. The renderer this seat actually draws with is \
-SoftDrv: the seat's filesystem carries no libGL.so.1 at all for OpenGLDrv, XOpenGLDrv reaches \
-a GLES 3.1 context but Vivante's GLSL ES 3.10 compiler rejects its shaders outright (its own \
-error log answers "Unrecognizable interface block qualifier" for the driver's out/in blocks, in \
-either the OES or the EXT spelling, and the DrawTile uniform block is over GL ES 3.1's per-stage \
-budget), and \
-VulkanDrv finds no device that meets its minimum. The shipped UnrealTournament.ini therefore \
-names SoftDrv explicitly at 1920x1080, the panel's own size, so nothing is upscaled: 1280x720 \
-still draws but weston magnifies it, and changing size after the first frame crashes the \
-engine in USDLViewport::Repaint. The tree lives on /gamedata/ut rather than in /usr/share \
+and packages win over the 436 ones on the disc. The renderer the shipped ini names is XOpenGLDrv, \
+and the recipe is what makes it draw here, because two things about this card were measured and \
+both had to be fixed: Vivante's GLSL ES 3.10 has no interface blocks at all, so the driver's own \
+out/in VertexData blocks make every shader it writes fail to compile - "(40:0) : error : Unrecognizable \
+interface block qualifier", in either the OES or the EXT spelling - so do_compile flattens those \
+blocks inside the shipped XOpenGLDrv.so with xgl-flatten.py, at identical byte length; and the \
+card answers GL_MAX_UNIFORM_BLOCK_SIZE 65536, which makes the driver batch 1024 DrawTile structs \
+into one 114,688-byte program block, and Vivante's program linker then spends 33.7 s on the first \
+link and 72.6 s over the whole set, which reads as a hang, so the launcher preloads the xgl-shim.so \
+this recipe builds to report 4096 instead and every link costs 0.1-0.2 s. On the seat that is \
+8.6 s startup and 28 fps at 800x600, against SoftDrv's 10.7 fps at 1920x1080, and what the GPU \
+path does not survive is heat: every 1920x1080 run froze the board within a few minutes with the \
+picture stopped and the sound still playing, an 800x600 run with a map loaded froze two minutes in, \
+and 640x480 lived 22.7 minutes, each death at about 62 C on the two thermal zones. OpenGLDrv still \
+cannot load, the seat's filesystem carries no libGL.so.1 at all, and VulkanDrv still finds no device \
+that meets its minimum, so SoftDrv stays in the package and in the ini as the commented fallback \
+that never freezes, and the shipped size is 640x480, which weston magnifies onto the 1920x1080 \
+panel because nothing larger kept the board alive: 1280x720 also draws, and changing size after the \
+first frame crashes the engine in USDLViewport::Repaint. The tree lives on /gamedata/ut rather than in /usr/share \
 because the seat's root filesystem has 224 MB free and the game is 686 MB; /gamedata is the \
 8 GB data partition, and the package is installed onto it with dpkg-deb -x rather than dpkg \
 -i. Local personal build only, no redistribution: the game is Epic's, the terms are Epic's \
@@ -43,8 +52,8 @@ LICENSE = "LicenseRef-Epic-Games-Unreal-Tournament-ToS"
 NO_GENERIC_LICENSE[LicenseRef-Epic-Games-Unreal-Tournament-ToS] = "ut/LICENSE.md"
 LIC_FILES_CHKSUM = "file://ut/LICENSE.md;md5=53f0740816ff9701ae6592cb7dafb07c"
 
-# Two prebuilt sources, both pinned by sha256 so changed bytes under these
-# addresses fail do_fetch instead of being installed:
+# Two prebuilt sources and two local ones, all pinned or patched so that changed
+# bytes fail do_fetch or do_compile rather than ship a different game:
 #
 #  - the GOTY CD1 ISO from OldUnreal's file mirror. files.oldunreal.net serves
 #    it with Content-Length 649633792 and Content-Type application/x-iso9660-
@@ -57,11 +66,22 @@ LIC_FILES_CHKSUM = "file://ut/LICENSE.md;md5=53f0740816ff9701ae6592cb7dafb07c"
 #    unpack=false as well, because it is not the release alone: the same
 #    do_extract_gamedata lays it over the ISO tree, so the order of the two
 #    unpacks is explicit rather than bitbake's SRC_URI order.
+#
+# The two local files are the GPU path, and both are measured rather than
+# optional: xgl-flatten.py byte-patches the driver's GLSL interface blocks in
+# do_compile (see its docstring: it asserts the stock hash going in and the
+# flattened hash coming out, so a different engine tarball fails the build), and
+# xgl-shim.c is compiled here and preloaded by the launcher so the driver is
+# told a uniform-block maximum it can batch into. They are copies of the same
+# files the unreal-gold recipe ships, because the two recipes run the same
+# 469f binary.
 SRC_URI = " \
     https://files.oldunreal.net/UT_GOTY_CD1.ISO;unpack=false;sha256sum=e184984ca88f001c5ddd52035d76cd64e266e26c74975161b5ed72366c74704f \
     https://github.com/OldUnreal/UnrealTournamentPatches/releases/download/v469f-rc6/OldUnreal-UTPatch469f-Linux-arm64.tar.bz2;unpack=false;sha256sum=56c09d3f7f1889f01acf21638c71952c5e2dfbd737b075ffaea3b94bfe52ef46 \
     file://UnrealTournament.ini \
     file://ut99 \
+    file://xgl-flatten.py \
+    file://xgl-shim.c \
 "
 
 # The engine's own build of the 469 patch, which is what the release notes of
@@ -82,7 +102,9 @@ S = "${UNPACKDIR}"
 # ...) and is the only unpacker in oe-core that reads this disc at all: p7zip-
 # native's 7z is a symlink to 7za, and 7za answers "Can not open the file as
 # archive" on this ISO and exits 2. The build host's own tools are not used.
-DEPENDS = "libarchive-native"
+# python3-native is named for do_compile's xgl-flatten.py: a recipe's tasks run
+# inside its own sysroot, so the dev machine's python3 is not on that PATH.
+DEPENDS = "libarchive-native python3-native"
 
 # The two halves are put together in a task of their own rather than by
 # bitbake's unpacker: the ISO's System/Maps/Music/Sounds/Textures and its
@@ -139,8 +161,45 @@ python do_extract_gamedata() {
 # both point at ut/LICENSE.md, the engine tarball's terms file, and that file only
 # exists once this task has unpacked the tarball: populate_lic would otherwise run
 # straight after do_unpack and answer "LIC_FILES_CHKSUM points to an invalid file".
-addtask extract_gamedata after do_prepare_recipe_sysroot before do_compile do_populate_lic
+addtask extract_gamedata after do_unpack do_prepare_recipe_sysroot before do_compile do_populate_lic
 do_extract_gamedata[depends] += "libarchive-native:do_populate_sysroot"
+
+# Two things are built here, and both are what makes the GPU renderer draw on
+# this card. The measurements that forced them are in PROOF.md.
+#
+# 1. The driver's shaders. Vivante's GLSL ES 3.10 has no interface blocks at
+#    all, so the stock XOpenGLDrv.so compiles nothing: its own error log answers
+#    "(40:0) : error : Unrecognizable interface block qualifier" for the driver's
+#    out/in VertexData blocks, in either the OES or the EXT spelling, so every
+#    program it writes fails and the driver draws nothing. The driver is a
+#    closed-source prebuilt from a tarball this recipe pins, so the fix is a
+#    byte patch rather than a recompile: xgl-flatten.py rewrites the driver's
+#    own GLSL string literals at identical length - blocks to "#define V out",
+#    members to V-declared globals, "Out."/"In." uses to the renamed globals,
+#    closers blanked - and asserts the stock md5 going in and the flattened
+#    md5 coming out, so an engine tarball whose driver differs fails do_compile
+#    instead of installing a corrupt renderer. The result is the .so the seat
+#    was measured with: 636,952 bytes, md5 36af63a1e13ead0ac2ab2fb10ce9e4f8.
+#
+# 2. xgl-shim.so, the clamp the launcher preloads. The card answers
+#    GL_MAX_UNIFORM_BLOCK_SIZE 65536, so the driver's own clamp sizes the DrawTile
+#    parameter block 1024 structs deep, 114,688 bytes per program, and Vivante's
+#    linker (libVSC.so) costs far more than linearly in that: 33.7 s for the first
+#    DrawTile link, 72.6 s over the set, which reads as a hang. Reporting a
+#    smaller maximum puts the driver back on its own clamp path, so the C++ and
+#    GLSL sides stay consistent. 4096 was measured as the sweet spot: 1024 and
+#    32768 both die in the linker, 2048 and 4096 both draw at 21 fps, and 4096
+#    starts up fastest (7.7 s against SoftDrv's 4.3 s). It is preloaded rather
+#    than linked because the driver is a glad build and resolves every GL entry
+#    point by name through SDL_GL_GetProcAddress, which this shim interposes.
+do_compile() {
+    install -d ${B}
+    if [ ! -f "${S}/ut/System/XOpenGLDrv.so" ]; then
+        bbfatal "ut99: no System/XOpenGLDrv.so in the extracted tree to flatten"
+    fi
+    python3 ${UNPACKDIR}/xgl-flatten.py "${S}/ut/System/XOpenGLDrv.so"
+    ${CC} ${CFLAGS} ${LDFLAGS} -shared -fPIC -o ${B}/xgl-shim.so ${UNPACKDIR}/xgl-shim.c -ldl
+}
 
 # Where the tree is installed. /gamedata is the seat's data partition: the
 # 4.2 GB root filesystem has 224 MB free and this tree is 686 MB, so it cannot
@@ -151,11 +210,12 @@ do_install() {
     install -d ${D}${UT99_DIR}
     cp -a ${S}/ut/. ${D}${UT99_DIR}/
 
-    # The shipped configuration is the one measured on the seat: SoftDrv, the
-    # renderer that draws, at 1920x1080, the panel's own size, so weston has
-    # nothing to magnify. It replaces the ISO's and the engine's defaults; the
-    # engine reads System/UnrealTournament.ini when it exists and only writes
-    # a new one when it does not.
+    # The shipped configuration is the one measured on the seat: XOpenGLDrv at
+    # 640x480, the largest size that kept this board alive for more than a few
+    # minutes, with SoftDrv left in the ini as the commented fallback that never
+    # freezes. It replaces the ISO's
+    # and the engine's defaults; the engine reads System/UnrealTournament.ini
+    # when it exists and only writes a new one when it does not.
     install -m 0644 ${UNPACKDIR}/UnrealTournament.ini ${D}${UT99_DIR}/System/UnrealTournament.ini
 
     # The engine wants a User.ini next to it and writes its defaults there on
@@ -163,6 +223,12 @@ do_install() {
     # takes it over (see README.md); shipping the engine's DefUser.ini as
     # User.ini means the first run does not depend on that write succeeding.
     install -m 0644 ${D}${UT99_DIR}/System/DefUser.ini ${D}${UT99_DIR}/System/User.ini
+
+    # the clamp shim the launcher preloads, built in do_compile above. It sits
+    # in the game's System/ rather than in /usr/lib so that it travels with the
+    # tree, follows UT99_DIR when that is overridden, and cannot shadow anything
+    # a running seat links against by name.
+    install -m 0755 ${B}/xgl-shim.so ${D}${UT99_DIR}/System/xgl-shim.so
 
     install -d ${D}${bindir}
     install -m 0755 ${UNPACKDIR}/ut99 ${D}${bindir}/ut99
