@@ -6,6 +6,7 @@
                             under OldUnreal's 469f arm64 engine in System/
     /gamedata/ut/System/ut-bin   the engine: an aarch64 PIE, the same binary the
                                  ut99 and unreal-gold recipes both ship
+    /gamedata/ut/System/xgl-shim.so  the clamp the launcher preloads for XOpenGLDrv
     /usr/bin/ut99           the launcher
 
 The tree is 686 MB, so it does not go under `/usr`: the seat's 4.2 GB root
@@ -17,7 +18,7 @@ The deb is built on the build host and relayed host → local → seat. Because 
 game lives on the `/gamedata` mount rather than in `/usr`, it is unpacked there
 rather than installed with `dpkg -i`:
 
-    dpkg-deb -x ut99_469f-r0.01.deb /
+    dpkg-deb --fsys-tarfile ut99_469f-r0.01.deb | tar x -C /
     chown -R weston:weston /gamedata/ut
 
 The `chown` is what makes the game playable: the package puts the tree up as
@@ -33,22 +34,31 @@ from `~/.utpg` side, so weston rather than root has to own it.
     UT99_DIR=/gamedata/ut       # the tree
     UT99_MAP=<map URL>          # default DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=3
     UT99_ARGS=...               # extra engine arguments
-    UT99_SYSTEM_SDL3=1          # put the seat's SDL 3.5.0 over the bundled 3.4.10
+    UT99_SYSTEM_SDL3=0          # put the engine's bundled SDL 3.4.10 back
+    XGL_MAX_UNIFORM_BLOCK_SIZE=4096  # the size the shim reports to the driver
+    XGL_SHIM_LOG=/tmp/xgl.log   # optional: link timings, one line per frame
 
 The engine is started from inside its own tree, so the map URL may also be the
 first argument. `-log` is always passed: the run's `UnrealTournament.log` and
 its crash dumps land in `~/.utpg/System` next to the save games.
 
-The renderer is `SoftDrv`, named in the shipped `System/UnrealTournament.ini` at
-1920x1080, the panel's own size, so weston has nothing to magnify. The window is
+The renderer is `XOpenGLDrv`, the GPU path, named in the shipped `System/UnrealTournament.ini`
+at 1920x1080, the panel's own size, so weston has nothing to magnify. Two things had
+to be fixed for this card, and the package fixes them: the recipe rewrites the driver's
+own shaders so Vivante's GLSL ES 3.10 accepts them, and the launcher preloads
+`xgl-shim.so` so the driver sizes its per-program uniform block within what the card
+can link quickly. `SoftDrv.SoftwareRenderDevice` stays in the ini as the commented
+fallback; with it the seat draws the same games on the CPU, at the same size, at
+about a third of the frames. The window is
 made fullscreen with weston's own `Ctrl+Shift+F`, because the engine ignores
 `-fullscreen` and asks the compositor for a plain window, and because a viewport
 size change after the first frame crashes it in `USDLViewport::Repaint`.
 
-One instance at a time: the launcher holds `flock /tmp/ut99.lock` and refuses a
-second one, and a second `ut-bin` started without the script is caught by the
-`pgrep` guard. That is not cosmetic - with two UE1 processes on this seat the
-player's own weapon and footstep sounds went silent.
+One instance at a time: the launcher holds `flock /tmp/ut99-<uid>.lock` and refuses a
+second one, and a second `ut-bin` started without the script is caught by a
+`ps -e -o args` guard (the seat's busybox has no `pgrep`). That is not cosmetic - with
+two UE1 processes on this seat the player's own weapon and footstep sounds went
+silent.
 
 ## Licence
 
@@ -80,6 +90,10 @@ unreal-gold           -> ut-bin alive, 142 MB, and its own flyby starts:
 ut99 CTF-Orbital.unr  -> ut-bin alive, 159 MB, SoftDrv at ~100 % of one core,
           StartMusic SaveMe / ALAudio: playing SaveMe (Impulse Tracker 2.14v3 IT 1.00)
 ```
+
+That gallery round ran before the GPU round, when the ini still said SoftDrv;
+run the same way now, the launcher draws on the card, at the same CPU and about
+three times the frames, with the audio and the music identical.
 
 The iconv probe these two engines run at startup names `WINDOWS-1252`, and the
 image now carries `glibc-gconv-cp1252` for it; without that package both stop
@@ -157,10 +171,45 @@ device class, so the engine's `Engine.Engine.GameRenderDevice` mapping lands on
 SoftDrv and the request vanishes silently. There is no shader log and no
 "Found 0 devices that meet minimum requirements" line at all this round,
 because the driver code is never reached, and no `libGL.so.1` exists on the
-seat for the stock `OpenGLDrv.so` to load either. So the seat plays UT99 and
-Unreal through SoftDrv, and the OldUnreal forks worth watching for a later
-round are [XOpenGLDrv](https://github.com/OldUnreal/XOpenGLDrv),
+seat for the stock `OpenGLDrv.so` to load either. That was the state of play
+before the GPU round below: `XOpenGLDrv` had never been asked for with the
+system SDL in front of it, and the two OldUnreal forks worth watching are
+[XOpenGLDrv](https://github.com/OldUnreal/XOpenGLDrv),
 [UT99VulkanDrv](https://github.com/OldUnreal/UT99VulkanDrv) and
 [UnrealTournamentPatches](https://github.com/OldUnreal/UnrealTournamentPatches)
 - the patch levels they publish decide which `XOpenGLDrv.so`/`VulkanDrv.so`
-this experiment even runs.
+this experiment runs against.
+
+## The GPU renderer, and what the package does about it
+
+The seat's card turned out to be the least of the three problems, and `XOpenGLDrv`
+now draws on it. What was actually in the way, and where each half is fixed:
+
+* **The driver's shaders are written with interface blocks** (`out VertexData {
+  ... } Out;`), and this Vivante's GLSL ES 3.10 compiler has no interface blocks
+  at all, in either the OES or the EXT spelling, so every program the driver
+  writes failed to compile and it drew nothing. `xgl-flatten.py` rewrites those
+  blocks - and only those - inside the shipped `XOpenGLDrv.so`, at identical
+  byte length, so the driver keeps its offsets and its size. The script pins the
+  hash of the driver going in and the hash of the flattened driver coming out:
+  a different engine tarball fails the build rather than installing a driver
+  nobody measured.
+* **The driver batches too deeply for this card's linker.** The card reports a
+  uniform block limit of 65536, the driver then puts 1024 draw-call structs in
+  one program's block, and Vivante's linker takes 33.7 s for the first such program
+  and 72.6 s for the set - which is why an unpatched run looked like a hang.
+  `xgl-shim.so` reports a smaller limit (4096), so the driver batches 36 deep and
+  each link costs 0.1-0.2 s. It is `LD_PRELOAD`ed because the driver looks its
+  GL functions up by name through `SDL_GL_GetProcAddress`.
+* **The seat's SDL 3.4.10 that ships with the engine cannot create the EGL context
+  at all**, so the launcher now prefers the seat's SDL 3.5.0 by default;
+  `UT99_SYSTEM_SDL3=0` goes back to the bundled one, where only SoftDrv draws.
+
+Measured on the seat with the launcher as the owner runs it: startup 6.5 s against
+SoftDrv's 4.3 s, first frame at 8.4 s, 2,625 frames in 86.6 s at native 1920x1080,
+about 30 frames a second, against SoftDrv's 199 in 18.6 s - 10.7 fps - at that
+same size, and roughly one core for both. CPU did not get cheaper, the picture
+was never magnified on this tree, and what the GPU path buys is the frame rate.
+`VulkanDrv` still finds no device that meets its minimum and `OpenGLDrv`
+still has no `libGL.so.1` to load, so those two stay out.
+

@@ -36,12 +36,20 @@ before any of this was written down:
   before any conclusion was drawn.
 - The seat's filesystem carries no `libGL.so.1` at all, in any arch directory:
   only `libEGL.so`, `libGLESv2.so`, `libGLESv1_CM.so` and Vivante's `libGLSLC.so`.
-  So `OpenGLDrv` has nothing to dlopen, and `XOpenGLDrv` reaches a GLES 3.1
-  context (`Vivante GCNANOULTRA31_VIP2`, GLSL ES 3.10) whose compiler rejects its
-  shaders: `Unrecognizable interface block qualifier` for its `out`/`in` blocks
-  (in the OES and in the EXT spelling, which was tested by patching the driver's
-  own GLSL string) and a 2.8 kB-per-stage `DrawTile` uniform block over GL ES 3.1's
-  budget.
+  So `OpenGLDrv` has nothing to dlopen, and 227k's own `XOpenGLDrv` reaches a
+  GLES 3.1 context (`Vivante GCNANOULTRA31_VIP2`, GLSL ES 3.10) and answers
+  `XOpenGL: No Window found!` before it can draw anything either.
+- 227k's shaders are written with interface blocks too, and that part did turn
+  out to be fixable - on the 469f driver, which is the one this recipe runs:
+  the Vivante GLSL ES 3.10 compiler answers `Unrecognizable interface block
+  qualifier` for `out`/`in` blocks in the OES and in the EXT spelling, and
+  `files/xgl-flatten.py` rewrites those blocks inside the driver at identical
+  byte length. The second half of that verdict - "a 2.8 kB-per-stage `DrawTile`
+  uniform block over GL ES 3.1's budget" - was not a compiler limit at all:
+  the driver batches 1024 draw-call structs when the card reports a 65536
+  uniform-block maximum, and Vivante's program linker then takes 33.7 s for
+  the first link, which is what made it look impossible. See the renderer
+  section below and `../ut99/PROOF.md`, where the clamp was scanned.
 - 469f's `SoftDrv.so` cannot be carried over to the 227k engine: it needs `Render.so`,
   `Engine.so`, `Core.so` and `libSDL3.so.0` by soname, and the symbols it asks those
   for (`appPowdd`, `appSqrtd`, `FMemStack::GetThreadMem()`, `GMemThreaded`,
@@ -49,16 +57,19 @@ before any of this was written down:
   `appFailAssert(char const *, int)` overload) are not in 227k's, and `GMemThreaded`
   plus the `UnGuardBlockTLS` guard are TLS/data relocations that must resolve at
   `dlopen`. 39 missing symbols in total, so the module dies before it can draw.
-- SoftDrv being the renderer is an accepted choice, not an open compromise: the
-  owner said on 14 Nov that a game which only works through SoftDrv is fine.
+- SoftDrv being acceptable was settled with the owner on 14 Nov - a game that
+  only works through SoftDrv is fine - and it is still packaged as the fallback
+  here, but the shipped renderer is now XOpenGLDrv, so SoftDrv is not what
+  runs by default any more.
 
 So the engine is the 469 line, the only arm64 UE1 binary on this seat that ships
-a renderer which draws. Its `System/` is what the seat runs - `ut-bin`, `SoftDrv.so`,
-`ALAudio.so`, SDL 3, OpenAL Soft, and the `.u` packages - and the game is Gold's
-`Maps/`, `Textures/`, `Sounds/` and `Music/`. The Unreal 1 classes 469 needs come
-from the `UnrealShare.u` and `UnrealI.u` that ship inside 469: 469's linker
-SIGSEGVs on Gold's own 2000-era packages, so those two are UT99's and Gold's `UPak.u`
-is not used at all (UT99 has no such package).
+a renderer which draws on this card. Its `System/` is what the seat runs - `ut-bin`,
+`XOpenGLDrv.so` flattened, `xgl-shim.so`, `SoftDrv.so`, `ALAudio.so`, SDL 3, OpenAL
+Soft, and the `.u` packages - and the game is Gold's `Maps/`, `Textures/`, `Sounds/`
+and `Music/`. The Unreal 1 classes 469 needs come from the `UnrealShare.u` and
+`UnrealI.u` that ship inside 469: 469's linker SIGSEGVs on Gold's own 2000-era
+packages, so those two are UT99's and Gold's `UPak.u` is not used at all (UT99
+has no such package).
 
 ## What the recipe installs
 
@@ -68,8 +79,10 @@ is not used at all (UT99 has no such package).
 | Engine | OldUnreal `v469f-rc6`, asset `OldUnreal-UTPatch469f-Linux-arm64.tar.bz2`, sha256 `56c09d3f…52ef46` | 75,147,582 B |
 | Gold content | `https://files.oldunreal.net/UNREAL_GOLD.ISO`, sha256 `7e360d0c…42cbca` | 676,734,976 B ISO; its `MAPS/`, `MUSIC/`, `SOUNDS/`, `TEXTURES/` |
 | Gold additions | OldUnreal `v227k_15`, asset `OldUnreal-UnrealPatch227k-Linux.tar.bz2`, sha256 `b04eba6d…3f7a1` | 131,414,620 B; only its `Maps/`, `Music/`, `Sounds/`, `Textures/` |
-| Configuration | `files/UnrealTournament.ini` | SoftDrv, 800x600 internal |
-| Launcher | `files/unreal-gold` | one instance, wayland + alsa, 800x600 |
+| Configuration | `files/UnrealTournament.ini` | XOpenGLDrv, 800x600 internal, SoftDrv as the commented fallback |
+| Launcher | `files/unreal-gold` | one instance, wayland + alsa, system SDL by default, preloads the shim |
+| Shader patch | `files/xgl-flatten.py` | the same patch the ut99 recipe runs, on the same driver |
+| Limit shim | `files/xgl-shim.c` | compiled to `/gamedata/ugt/System/xgl-shim.so` |
 
 The engine is the one binary both UE1 recipes ship: `/gamedata/ugt/System/ut-bin` at 214,424 B, an
 aarch64 PIE, identical to the ut99 recipe's `/gamedata/ut/System/ut-bin`.
@@ -106,10 +119,13 @@ their travel targets as plain relative names. With the patch, `Unreal.unr` trave
 
 The tree is 882 MB, so it lives on `/gamedata` and not under `/usr`: the seat's
 4.2 GB root filesystem has 69 MB free. Install it the way `ut99` is installed,
-by extracting the deb onto `/` with `dpkg-deb -x` - the package's own paths already
-start with `/gamedata/ugt` - and not with `dpkg -i`, which would first copy a
-~900 MB deb onto the root filesystem. Only one big payload at a time fits: with
-`ut99`'s tree and this one installed, `/gamedata` holds 2 of its 7.8 GB, and
+by expanding the deb's payload onto `/` (`dpkg-deb --fsys-tarfile … | tar x -C /`
+- the package's own paths already start with `/gamedata/ugt`) and not with
+`dpkg -i`, which would first copy a ~900 MB deb onto the root filesystem. The
+pipe form is not decoration: the seat's own `dpkg-deb -x` refuses this payload
+after 119 entries, the measurement is written up in `../ut99/PROOF.md`. Only
+one big payload at a time fits: with `ut99`'s tree and this one installed, `/gamedata`
+holds 2 of its 7.8 GB, and
 `/gamedata/ug`, the stock 227k tree the seat tried Unreal Gold with first, is
 815 MB more that nothing needs any more.
 
@@ -120,16 +136,20 @@ screen is the flyby with `PRESS ESC TO BEGIN`.
 
 ```
 unreal-gold                     # Gold's intro, 800x600 internal
-UG_MAP=Vortex2.unr unreal-gold  # a named Gold map
-unreal-gold Vortex2.unr         # same, as an argument
-UG_RES=1920x1080 unreal-gold    # internal size, drawn by SoftDrv
+UG_MAP=Vortex2.unr unreal-gold   # a named Gold map
+unreal-gold Vortex2.unr          # same, as an argument
+UG_RES=1920x1080 unreal-gold    # internal size, native to the panel
+UG_RES=1280x720 unreal-gold     # what the seat used before the GPU round
+XGL_SHIM_LOG=/tmp/ugt.log unreal-gold  # link timings + one line per frame
 ```
 
-The launcher holds one instance (flock on `/tmp/unreal-gold.lock` plus a
-`pgrep -x ut-bin` guard): two UE1 processes on this seat played music and other
-players' sounds while the player's own weapon and footsteps went silent. It also
-writes the internal size into `[SDLDrv.SDLClient]` before the engine starts,
-because a viewport change after the first frame crashes the engine in
+The launcher holds one instance: `flock /tmp/unreal-gold-<uid>.lock`, plus a
+process guard that reads `ps -e -o args` (the seat's busybox has no `pgrep`, and
+the tree's `ut-bin` is a symlink to `ut-bin-arm64`, so the process is named after
+the target). Two UE1 processes on this seat played music and other players'
+sounds while the player's own weapon and footsteps went silent. It also writes
+the internal size into `[SDLDrv.SDLClient]` before the engine starts, because a
+viewport change after the first frame crashes the engine in
 `USDLViewport::Repaint`.
 
 To open a Gold map from inside a running game, use the console: press `~` and
@@ -139,7 +159,9 @@ what UT99's menu can and cannot start.
 ## What was measured on the seat
 
 The hybrid draws, with audio and mouselook, at SoftDrv, at 800x600 internal,
-inside a 1920x1080 window, and the log says so in the same run:
+inside a 1920x1080 window, and the log says so in the same run. That was the
+renderer of the first rounds; the GPU round below supersedes it as the shipped
+configuration. Its own log line for it:
 
 ```
 Bound to SoftDrv.so
@@ -177,6 +199,40 @@ owner prefers and is what the shipped ini sets; 1920x1080 internal draws with no
 weston scaling, 1280x720 and 960x540 draw as well but looked worse on this panel,
 and no size may be asked for after the first frame.
 
+## The GPU renderer on this tree, 15 Dec 2026
+
+The same flattened driver and the same clamp the ut99 package ships, run against
+the Gold tree with the campaign's own intro map. Environment as the launcher
+will set it (system SDL 3.5.0, `LD_PRELOAD` of `System/xgl-shim.so`,
+`XGL_MAX_UNIFORM_BLOCK_SIZE=4096`), driver as `do_compile` writes it:
+
+```
+Unreal engine initialized
+Log: Bound to XOpenGLDrv.so
+XOpenGL: GL_RENDERER   : Vivante GCNANOULTRA31_VIP2
+XOpenGL: GL_VERSION    : OpenGL ES 3.1 V6.4.21.1.1058597
+XOpenGL: GL_ARB_cull_distance / GL_EXT_clip_cull_distance not found.
+Init: Startup time: 6.606543 seconds.
+Init: Entering main loop.
+```
+
+| Measure | Value |
+| --- | --- |
+| Presented frames | 1,245 `SDL_GL_SwapWindow` calls, first at 9.917 s, last at 69.199 s: 1,244 gaps over 59.28 s = 21.0 fps at 800x600 internal |
+| Shader links | 34 programs, every one between 0.1 and 0.6 s at the 4096 clamp |
+| Screenshots | 2,631,294 B md5 `e47e8ae253f44071753af768790e8e38` at 36 s and 2,478,330 B md5 `8d8512a870bc7169a3d005768811a933` at 68 s, both full-panel game frames, not the 184,456 B desktop |
+| Shutdown | `Exiting.` after the run's timeout, with the `UTexture::Lock` GP fault only after `appRequestExit`, so it is a shutdown artefact and not a play-time fault |
+
+What that does not settle: no SoftDrv frame count exists for this tree. The
+SoftDrv rounds above measured CPU, not presented frames, and the nearest software
+number anywhere in these two recipes is the UT99 tree's 199 frames in 18.6 s at
+1920x1080, a different tree at a different size, so it is a comparison in kind
+and not a divisor. The GPU path's 21.0 fps at 800x600 on Gold therefore stands
+alone, CPU still about one core. `stat fps` from the engine's own console is
+still not read on this tree, and this round was hand-driven rather than started
+by `/usr/bin/unreal-gold`: the launcher run is the one open item in the TODO
+below.
+
 ## The front-end, which is why ESC shows UT99
 
 Pressing ESC shows UT99's Game menu with UT99's title plate, and that is
@@ -213,11 +269,18 @@ What the UT99 menu can and cannot start, as measured:
 
 ## TODO
 
-- [ ] **No fps number yet.** `stat fps` did not appear in the captured shots, so
-      the SoftDrv cost is unquantified. Put `stat fps` on the console before the
-      shot, or start with `-log` and read the run's `stat` output, and record
-      800x600, 1280x720 and 1920x1080 against RSS and CPU, so the shipped
-      default can be argued from numbers as well as from how the panel looked.
+- [ ] **`stat fps` still not read.** The GPU path on this tree measured 21.0
+      fps by counting `SDL_GL_SwapWindow` calls at 800x600 internal; the only
+      SoftDrv frame count in either recipe is the UT99 tree's 199 in 18.6 s at
+      1920x1080, a different tree at a different size, so this number has no
+      software partner of its own. Put `stat fps` on the console before the
+      shot, and record 800x600, 1280x720 and 1920x1080 against RSS and CPU, so
+      the shipped default can be argued from numbers as well as from how the
+      panel looked.
+- [ ] **No run through `/usr/bin/unreal-gold` yet.** Every number above was
+      produced with a hand-set environment (flattened driver, clamp, system
+      SDL). The launcher now sets exactly those defaults, so one run of it on
+      the seat closes the loop and is the measurement to quote.
 - [ ] **Single-player from the menu is UT99's shape, not Gold's.** The menu is
       469's, so `New` gives a botmatch, not the campaign with a difficulty
       choice. A `+igame UnrealI.UnrealGameInfo`-style start or a small ini/User
