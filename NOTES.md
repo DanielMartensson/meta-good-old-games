@@ -11,7 +11,7 @@ here is a Yocto branch of its own until it is on `BBLAYERS` from a release branc
 | --- | --- | --- |
 | `main` | Index only | This landing page |
 | `scarthgap` | Active | The whole layer for Yocto `scarthgap`: every game recipe, every engine, every payload, the layer's `README.md` and its `conf/layer.conf`, and the `shots/` screen dumps below |
-| `wrynose` | the whole layer for Yocto `wrynose`: the same engines and payloads, plus the OpenDiablo2 and Jazz² Resurrection engines and the GPU round on the two Unreal trees |
+| `wrynose` | the whole layer for Yocto `wrynose`: the same engines and payloads, plus the DevilutionX, OpenDiablo2 and Jazz² Resurrection engines and the GPU round on the two Unreal trees |
 
 No other release branch exists yet. A new Yocto release gets a branch of its own
 under its release name, carrying the layer for that series, and a row here.
