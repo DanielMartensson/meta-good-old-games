@@ -66,6 +66,16 @@ in `../opennowlite/README.md`.
 For the whole browser: run `nanobrowser`, and as root disable its Chromium
 sandbox with `QTWEBENGINE_DISABLE_SANDBOX=1`.
 
+## The sign-in store, and why a closed client used to lose it
+
+Sign-in belongs to the core, and the account lives in `~/.config/OpenNOW/`: `fallback-sessions/`, `accounts.json`, `auth-state.json`. That path is per-user, and the seat's serial console logs in as **root**, so a run started there reads `/root/.config/OpenNOW`, finds nothing, and prints `No saved session found` while weston's own store still holds a live session. Such a run also leaves root-owned `0600` files, which a later weston run cannot read, so the loss repeats after every close. The launcher now pins it: started as root it re-execs under `runuser -u weston`, which brings the uid and `HOME` along, so one store serves every run. A store already written by a root run needs one repair by hand:
+
+```bash
+chown -R weston:weston /home/weston/.config/OpenNOW
+```
+
+Two things about a session started from a script rather than typed: the core reads its RPC over standard input, so a launch with `</dev/null` closes at once (`[app] stop: core input closed`) and stdin must be held open with `tail -f /dev/null | opennow`; and the core holds an exclusive lock over the data directory, so a client left alive answers `The OpenNOW data directory is already in use` until it is killed by the pids read from `ps` (busybox `pkill -f` is unreliable here).
+
 ## Measured, troubleshooting, audit
 
 Pins, configuration notes, the measured rounds, the layer-wide troubleshooting

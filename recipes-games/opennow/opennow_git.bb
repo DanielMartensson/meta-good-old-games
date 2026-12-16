@@ -649,6 +649,15 @@ do_install:append() {
 #   initialized.
 # Keep whatever runtime dir the session provides (a shell started from weston
 # has the right one) and only fall back to the user runtime dir when unset.
+# The seat's serial console logs in as root. The sign-in store is per-user:
+# a run started there looks in /root/.config/OpenNOW, finds no saved session and
+# asks for a fresh sign-in even when weston's own store still holds a live one, and
+# it leaves root-owned 0600 files that a later weston run cannot read. Pin the uid
+# and HOME the compositor's own user gets, as the game launchers do.
+if [ "\$(id -u)" = "0" ]; then
+    exec runuser -u weston -- "\$0" "\$@"
+fi
+
 if [ -z "\${XDG_RUNTIME_DIR}" ] && [ -d /run/user/1000 ]; then
     export XDG_RUNTIME_DIR=/run/user/1000
 fi

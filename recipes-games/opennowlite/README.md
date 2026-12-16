@@ -102,6 +102,16 @@ this client are in [PROOF.md](PROOF.md); the numbered rounds that changed this
 client are recorded in the layer's shared running log, in
 `../opennow/PROOF.md`, whose items 66-69 and 81 are quoted by number here.
 
+## Started as root, and with stdin held open
+
+The lite client shares that per-user store, so its launcher re-execs under `runuser -u weston` when started from the seat's root console: without the pin it reports the sign-in as lost even while weston's store holds a live session. The core's RPC is read over standard input, which is why a scripted launch holds stdin open - the line that reaches the game on the panel is:
+
+```bash
+tail -f /dev/null | opennowlite --launch-game-name="dark and darker"
+```
+
+Measured with that line: `library read pages=2 items=172 complete=1: the name "dark and darker" matched 1 title(s)`, then `queue wait=183s attempts=79 queues left at the last poll=1`, `phase=ready`, `audio first frame got=240`, and media arriving as `video units=3600 queued=1942` with `NVST rx-stats frames=3523 auth=12710`. The two thermal zones sat at 58.5/59.4 C after 4 minutes of that stream, so a long session still ends at this board's heat ceiling.
+
 ## Files
 
 ```
