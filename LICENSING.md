@@ -14,30 +14,30 @@ this build's own `downloads/` and the seat's partitions.
 | --- | --- | --- | --- |
 | `chocolate-doom` | `github.com/chocolate-doom/chocolate-doom` | GPL-2.0-or-later | yes - and the WAD stays yours |
 | `dosbox-x` | `github.com/joncampbell123/dosbox-x`, branch `master` | GPL-2.0-or-later | yes - the DOS tree stays yours |
-| `eduke32` | `dukeworld.com/eduke32/synthesis/latest/eduke32_src_20261211-10676-1ca05156a.tar.xz` | GPL-2.0-or-later | yes, source - `DUKE3D.GRP` stays yours |
+| `eduke32` | `dukeworld.com/eduke32/synthesis/latest/eduke32_src_20261211-10676.tar.xz` | GPL-2.0-or-later | yes, source - `DUKE3D.GRP` stays yours |
 | `fteqw` | `github.com/fte-team/fteqw` | GPL-2.0-or-later | yes |
 | `ioquake3` | `github.com/ioquake/ioq3` | GPL-2.0-or-later | yes - the paks stay yours |
 | `openjazz` | `github.com/AlisterT/openjazz` | GPL-2.0-or-later | yes, code only - the Jazz data stays yours |
 | `xash3d-fwgs` | `github.com/FWGS/xash3d-fwgs`, submodules | GPL-3.0-or-later | yes - the Quake data stays yours |
-| `opennow`, `opennowlite` | `github.com/OpenCloudGaming/OpenNOW`, at the released v1.0.6 pin (`SRCREV = f9f59c83fee5919725d3b57e1e556502853cce89`), plus `ffmpeg.org/releases/ffmpeg-9.0.tar.xz` | MIT | yes - the FFmpeg tarball is in `SRC_URI` so the bundled build does not clone github.com during configure |
-| `openarena` | `download.tuxfamily.org/openarena/rel/088/openarena-0.8.8.zip` | GPL-2.0-or-later, pinned as `file://COPYING;md5=94d55d512a9ba36caa9b7df079bae19f` | yes, and this row is now **verified from the payload**: the 425 189 255 B zip this build already holds carries `openarena-0.8.8/COPYING`, 17 992 B, whose text opens `GNU GENERAL PUBLIC LICENSE / Version 2, June 1991` and whose md5 is the pinned `94d55d51…` - the licence inside the game's own zip is the one the recipe claims, art and all |
-| `librequake` | `github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip` | BSD-3-Clause & GPL-2.0-only | yes, and **verified**: the 115 678 161 B zip carries `full/id1/docs/README-IMPORTANT-LICENCE-INFO`, which says the split in the recipe's own words - "bsd3 is permissive and is what all the models textures and sounds are under", "gpl2 … just applies to the quakec, progs.dat and pop.lmp" - and the recipe pins both texts, `file://id1/docs/COPYING;md5=da773883…` (the BSD clause) and `file://id1/docs/misc-docs/COPYING;md5=94d55d51…` (GNU's v2) |
-| `devilutionx` | `github.com/diasurgical/devilutionX` at `080011e4c8`, plus nine FetchContent dependencies pinned as archives: sol2, SDL_audiolib, Lua, SheenBidi, magic_enum, unordered_dense, asio, libsmackerdec, mpqfs | `LicenseRef-Sustainable-Use` (the repository's `LICENSE.md`) | yes - engine source only, no game data; the Sustainable Use License permits personal use and free non-commercial distribution, and `spawn.mpq` stays a hand install on the card |
+| `opennow`, `opennowlite` | `github.com/OpenCloudGaming/OpenNOW`, at the released v1.0.6 pin, plus `ffmpeg.org/releases/ffmpeg-9.0.tar.xz` | MIT | yes - the FFmpeg tarball is in `SRC_URI` so the bundled build does not clone github.com during configure |
+| `openarena` | `download.tuxfamily.org/openarena/rel/088/openarena-0.8.8.zip` | GPL-2.0-or-later, pinned as `file://COPYING` | yes, and this row is now **verified from the payload**: the 430 MB zip this build already holds carries `openarena-0.8.8/COPYING`, 18 kB, whose text opens `GNU GENERAL PUBLIC LICENSE / Version 2, June 1991` and whose check is the pinned value - the licence inside the game's own zip is the one the recipe claims, art and all |
+| `librequake` | `github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip` | BSD-3-Clause & GPL-2.0-only | yes, and **verified**: the 120 MB zip carries `full/id1/docs/README-IMPORTANT-LICENCE-INFO`, which says the split in the recipe's own words - "bsd3 is permissive and is what all the models textures and sounds are under", "gpl2 … just applies to the quakec, progs.dat and pop.lmp" - and the recipe pins both texts, `file://id1/docs/COPYING` (the BSD clause) and `file://id1/docs/misc-docs/COPYING` (GNU's v2) |
+| `devilutionx` | `github.com/diasurgical/devilutionX` at the pin, plus nine FetchContent dependencies pinned as archives: sol2, SDL_audiolib, Lua, SheenBidi, magic_enum, unordered_dense, asio, libsmackerdec, mpqfs | `LicenseRef-Sustainable-Use` (the repository's `LICENSE.md`) | yes - engine source only, no game data; the Sustainable Use License permits personal use and free non-commercial distribution, and `spawn.mpq` stays a hand install on the card |
 | `ut99`, `unreal-gold` | `files.oldunreal.net/UT_GOTY_CD1.ISO`, `files.oldunreal.net/UNREAL_GOLD.ISO`, and OldUnreal's `OldUnreal-*Patch*-Linux(-arm64).tar.bz2` release binaries | `LicenseRef-Epic-Games-Unreal-ToS` | **no** |
 
 ## How each row above was checked
 
 A recipe's `LICENSE` line is only a claim; what makes it true is `LIC_FILES_CHKSUM`,
-because BitBake fails the build when the pinned file's md5 moves. So every row
+because BitBake fails the build when the pinned file's check moves. So every row
 above was read at that level: the licence file named by the recipe, and where the
 payload is a zip this build already holds, the licence file *inside* that zip and
-its md5 - OpenArena's `COPYING` matching `94d55d512a9ba36caa9b7df079bae19f`, and
-LibreQuake pinning both `da773883bf8745d2637b3a191dd24fa5` (the BSD clause) and
-`94d55d512a9ba36caa9b7df079bae19f` (GNU's v2) exactly as its
+its check - OpenArena's `COPYING` matching the pin, and
+LibreQuake pinning both (the BSD clause) and
+ (GNU's v2) exactly as its
 `BSD-3-Clause & GPL-2.0-only` says.
 
 `devilutionx` is the same kind of pin: its `LIC_FILES_CHKSUM` names
-`file://LICENSE.md;md5=47c8990046a6b617fc6348ca69440715`, the Sustainable Use
+`file://LICENSE.md`, the Sustainable Use
 License at the engine's root (not a GPL text), and its `SRC_URI` carries only
 engine and dependency source. The shareware `spawn.mpq` and the retail
 `DIABDAT.MPQ` are not in `SRC_URI`; the recipe's README says where the free
@@ -45,8 +45,8 @@ file goes on the card.
 
 One row has no licence file for its payload at all, and that is the difference
 between a licence and a permission slip: `ut99` and `unreal-gold` pin
-`file://ut/LICENSE.md;md5=53f0740816ff9701ae6592cb7dafb07c` and
-`file://ugt/LICENSE.md` with the same md5, which is **OldUnreal's** note on their
+`file://ut/LICENSE.md` and
+`file://ugt/LICENSE.md` with the same check, which is **OldUnreal's** note on their
 own patch trees. Nothing inside `UT_GOTY_CD1.ISO` or `UNREAL_GOLD.ISO` states
 Epic's terms for the game data. Those two rows are the ones the section below
 is about.
@@ -56,10 +56,10 @@ is about.
 `ut99` and `unreal-gold` pull Epic's game data straight into the build. Measured
 in this build's `downloads/`, with their `.done` stamps beside them:
 
-    UT_GOTY_CD1.ISO    649 633 792 B
-    UNREAL_GOLD.ISO    676 734 976 B
+    UT_GOTY_CD1.ISO    650 MB
+    UNREAL_GOLD.ISO    680 MB
 
-1.33 GB of it. The licence the recipes carry is Epic's Terms of Service, pinned
+1.3 GB of it. The licence the recipes carry is Epic's Terms of Service, pinned
 as a `LicenseRef`, which is the honest name for "you may install your own copy,
 you may not redistribute ours". So the *name* is right and the *fetch* is wrong:
 every other payload of this shelf - Doom's WAD, Duke's `DUKE3D.GRP`, Jazz's data,
@@ -101,7 +101,7 @@ The shape such an addition would take, held to the rule:
   from memory. Emulator cores often ship with no licence file at all; a core like
   that is unlicenced rather than "probably GPL", and it does not enter this layer.
 - a console's game data is never in `SRC_URI`, for any console, ever. The seat
-  already keeps its own data area - `/gamedata/games`, 350 M, holding
+  already keeps its own data area - `/gamedata/games`, 350 MB, holding
   `doom`, `freedoom`, `duke3d`, `jazz1`, `quake1`, `descent1`, `descent2`,
   `heretic`, `hexen`, `hexen2`, `half-life-uplink` - and a cart, a cartridge
   directory or a PS1 image belongs there, placed by you, exactly as `doom1.wad`
@@ -109,28 +109,27 @@ The shape such an addition would take, held to the rule:
 
 No candidate list is written out here with licence fields, and that is deliberate:
 nothing can be fetched or verified in this window - measured, `api.github.com`
-and `youtube.com` both end in `Resolving timed out after 12000 ms` on the build
+and `youtube.com` both end in `Resolving timed out after 12 s` on the build
 host, and the seat resolves no public name at all. An invented `LICENSE` line is
 the one thing this table cannot survive, so the cores wait for a round in which
 the source can be read.
 
 ## Space, measured, for when something does go in
 
-The root partition is the tight one. `df -k` on the seat: 4 373 308 K total, 4
-058 560 K used, **97 184 K free at 98 %** - and it stood at 123 MB free before
-the Kodi r0.87 install went in. On `/` now, biggest first: `/usr/share/kodi` 47
-M, `/usr/lib/kodi` 35 M, `/var/cache/netdata` 13 M, `/usr/share/abiword-3.0` 11
-M, `/usr/lib/libabiword-3.0.so` 8 151 032 B, `/usr/share/fonts` 4.2 M.
+The root partition is the tight one. `df -k` on the seat: 4.4 GB total, 4.1 GB used, **97 MB free at 98 %** - and it stood at 120 MB free before
+the Kodi r0.87 install went in. On `/` now, biggest first: `/usr/share/kodi` 47 MB
+47, `/usr/lib/kodi` 35 MB, `/var/cache/netdata` 13 MB, `/usr/share/abiword-3.0` 11 MB
+11, `/usr/lib/libabiword-3.0.so` 8.2 MB, `/usr/share/fonts` 4.2 MB.
 
 The games are not what presses on `/`: `dpkg -l` shows `chocolate-doom`,
 `eduke32`, `ioquake3`, `openjazz`, `opennow`, `opennowlite` and `vkquake`
-installed (plus their `-dbg` twins), and `/usr/games` is 4.0 K - the engines are
+installed (plus their `-dbg` twins), and `/usr/games` is 4 kB - the engines are
 small, and their payloads live on the data partition.
 
-That partition, `/dev/mmcblk0p11`, is at 84 % with 1.3 G free, and holds the
-reclaimable mass: `/gamedata/logs` 2.3 G, `/gamedata/ugt` 1.2 G, `/gamedata/media`
-890 M, `/gamedata/ut` 693 M, `/gamedata/installs` 607 M, `/gamedata/tmp` 279 M,
-`/gamedata/games` 350 M. The cheap order is `/gamedata/tmp` then `/gamedata/logs`,
-then the install tree of any game you are done with. The 350 M under
+That partition, `/dev/mmcblk0p11`, is at 84 % with 1.3 GB free, and holds the
+reclaimable mass: `/gamedata/logs` 2.3 GB, `/gamedata/ugt` 1.2 GB, `/gamedata/media`
+890 MB, `/gamedata/ut` 690 MB, `/gamedata/installs` 610 MB, `/gamedata/tmp` 280 MB,
+`/gamedata/games` 350 MB. The cheap order is `/gamedata/tmp` then `/gamedata/logs`,
+then the install tree of any game you are done with. The 350 MB under
 `/gamedata/games` is your own game data: it is yours to delete, not this layer's
 to offer.

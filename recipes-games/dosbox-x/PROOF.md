@@ -182,7 +182,7 @@ by hand from the two ARJ volumes.
 - the title screen draws and is measured: 1920x1080 shots at
   `/gamedata/installs/shots/d2fast3`, `d2fast4` and `d2bot`, 182 distinct sampled colors of
   42.6k samples, mean luma 91.9 and stdev 93.0, centre crop 250-253 distinct colors, top
-  colors `#3.2 kB`, `#ffd200`, `#ffffff`, `#` - the dark blue and the gold are Descent's
+  colors `#3.2 kB`, `#ffd200`, `#ffffff`, `#0` - the dark blue and the gold are Descent's
   own title palette, and the picture is the game's own `ENTER YOUR PILOT NAME:` /
   `LOADING DATA ... V1.0` under the DOS/4GW window bar
 - the same three shots differ by 75-165 pixels, **all of them inside a 17x11 box at the

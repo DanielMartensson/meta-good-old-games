@@ -46,7 +46,7 @@ The license file's check is the recipe's own `LIC_FILES_CHKSUM` check for
 copy of that file was read only as a size this round), which is the pin doing
 its job at the deb end. The
 base deb's own control says `Version: 3.4.16-r0.0` and `Depends: libc6 (>=
-2.39)` - one runtime dependency, nothing GL- or SDL-shaped.
+2.39)` - one runtime dependency, nothing GL or SDL-shaped.
 
 ## The cross-check against the seat, measured today
 

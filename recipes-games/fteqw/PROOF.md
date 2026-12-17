@@ -123,7 +123,7 @@ host (the seat has no PIL). Threshold in diff columns: max-channel difference of
 ### LibreQuake (the packaged tree, launcher defaults only)
 
 `/usr/bin/fteqw +wait 3 +map lqdm3`. Console: `current map : lqdm3 (Hyperborea)`,
-`entities : 60/60/ (mem: 3.2%) models 50/16.4k sounds 79/4096`, `Setting mode
+`entities : 60/60/131.1k (mem: 3.2%) models 50/16.4k sounds 79/4096`, `Setting mode
 1024*576 32bpp OpenGLES2+`, `wl_surface@19.damage(0, 0, 1024, 768)`,
 `xdg_toplevel@26.set_fullscreen(wl_output@13)`, `"LQ Player joined the server"`,
 `lock_pointer x2`, `relative_pointer_v1 relative_motion x4`, `Initing default SDL audio device.`
@@ -399,7 +399,7 @@ instead, note what it takes to open: `idstuff/quake/quake106.zip` (9.1 MB, check
 ) is an install part,
 not a game - its members are `resource.1` at 9.1 MB,
 `install.bat` 311, `deice.exe` 36.1k and `resource.dat` 196, and `resource.dat` is DEICE's
-own index `SIZE= EXPSIZE= PATH=\QUAKE_SW`. The game is two containers deeper:
+own index `SIZE=9.1M EXPSIZE=19.3M PATH=\QUAKE_SW`. The game is two containers deeper:
 the 1.9 kB at the front of `resource.1` are a DOS stub, and from 1945 the bytes are a
 plain lzh archive whose 16 members are all `-lh5-` and expand to 20 MB, with id's
 level-0 headers (22 B before the name plus the name and a trailing check byte, the

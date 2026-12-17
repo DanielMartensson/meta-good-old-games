@@ -21,8 +21,8 @@ triple:
 | 1.85.0 | `rust-std-1.85.0-aarch64-unknown-linux-gnu.tar.xz` |
 
 Both recipes' `LIC_FILES_CHKSUM` pins the two license files inside the
-rustc component - `LICENSE-MIT
-and `LICENSE-APACHE -
+rustc component - `LICENSE-MIT`
+and `LICENSE-APACHE` -
 against `LICENSE = "MIT & Apache-2.0"`.
 
 `RUST_HOST_TRIPLE = "x86_64-unknown-linux-gnu"` and `RUST_TARGET_TRIPLE =
@@ -39,8 +39,8 @@ ${TMPDIR}/rust-1.89.0-host    du -sk 730 MB   (lib/rustlib 330 MB)
   cargo --version cargo 1.89.0 (2025-06-23)
   lib/rustlib/x86_64-unknown-linux-gnu/lib    35 objects
   lib/rustlib/aarch64-unknown-linux-gnu/lib   34 objects
-      libaddr2line-.rlib, libadler2-.rlib,
-      liballoc-.rlib, libcfg_if-.rlib, ...
+      libaddr2line.rlib, libadler2.rlib,
+      liballoc.rlib, libcfg_if.rlib, ...
 
 ${TMPDIR}/rust-1.85.0-host    du -sk 700 MB   (lib/rustlib 370 MB)
   bin: cargo 35 MB   rustc 640 kB   rustdoc 13 MB
@@ -49,8 +49,8 @@ ${TMPDIR}/rust-1.85.0-host    du -sk 700 MB   (lib/rustlib 370 MB)
   cargo --version cargo 1.85.0 (2024-12-31)
   lib/rustlib/x86_64-unknown-linux-gnu/lib    34 objects
   lib/rustlib/aarch64-unknown-linux-gnu/lib   33 objects
-      libaddr2line-.rlib, libadler-.rlib,
-      liballoc-.rlib, libcfg_if-.rlib, ...
+      libaddr2line.rlib, libadler.rlib,
+      liballoc.rlib, libcfg_if.rlib, ...
 ```
 
 Both dirs also carry `components`, `etc`, `install.log`, `rust-installer-version`,

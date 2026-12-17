@@ -15,16 +15,16 @@ recipe ships what draws.
   enough and no upstream rewrite is needed. What that first round mistook for
   a shader-compiler limit was the linker: with the card's own
   `GL_MAX_UNIFORM_BLOCK_SIZE` of 65536 the driver batched 1024 DrawTile structs
-  into one 114,688-byte program block and `libVSC.so` spent 33.7 s on the first
+  into one 110 kB program block and `libVSC.so` spent 33.7 s on the first
   link, 72.6 s over the set. Reported as 4096 the block is 36 structs deep and
   every link costs 0.1-0.2 s. Still open here: the clamp is a number the driver
   is *told*, so a newer 469 tarball with a different `DRAWTILE_SIZE` needs the
-  clamp scanned again (the 1024/2048/4096/8192/16384/32768 table is in PROOF.md),
-  and the flatten script's pinned hashes must be re-taken by hand if the tarball
+  clamp scanned again (the 1024/2048/4096/8192/16.4k/32.8k table is in PROOF.md),
+  and the flatten script's pinned records must be re-taken by hand if the tarball
   changes - that is do_compile failing loudly, which is the intent.
 - **The GPU path's fps in a real match is still not measured.** The frame
   numbers in PROOF.md are presented frames at the swap: 717 in 34.2 s at 4096
-  in the clamp scan, 2,625 in 86.6 s in the shipped-launcher run, whose map
+  in the clamp scan, 2625 in 86.6 s in the shipped-launcher run, whose map
   failed to load so what played was the `CityIntro.unr` flyby. Neither number
   is a bot match, and nobody has read the engine's own `stat fps` for either
   render device. Do the same-map comparison on a map that loads
@@ -77,12 +77,12 @@ recipe ships what draws.
 ## Video and compositor
 
 - **Is the GPU frame the panel shows moving?** The shipped-launcher run
-  screenshotted at 25 s and 55 s gave byte-identical PNGs (`f22b9a89cb5f371851e1a92827282aa5`,
-  1,828,210 B) while the shim counted ~2,600 swaps between them, and the 75 s
+  screenshotted at 25 s and 55 s gave byte-identical PNGs (,
+  1.8 MB) while the shim counted ~2600 swaps between them, and the 75 s
   capture differs by only 20 B. The Gold run's two captures 30 s apart do differ,
   so the capture path is not frozen and the question is about what this run drew:
   a still point of the `CityIntro.unr` flyby, or one frame re-presented. Three
-  captures 5 s apart with their md5s side by side settles it, and a player would
+  captures 5 s apart with their records side by side settles it, and a player would
   notice either way, so this is the first thing to measure on the GPU path.
 - **No runtime resolution or fullscreen change.** Asking the engine to change
   size or `RequestFullscreen` after the first frame segfaults in
@@ -92,7 +92,7 @@ recipe ships what draws.
   in-game video-options change is a crash; that is worth a bug report with the
   seat's backtrace.
 - **fps: presented frames are measured, the engine's own counter is not.** The
-  GPU path drew 717 frames in 34.2 s in the 4096 clamp scan and 2,625 in 86.6 s
+  GPU path drew 717 frames in 34.2 s in the 4096 clamp scan and 2625 in 86.6 s
   in the shipped-launcher run, both at native 1920x1080; SoftDrv drew 199 in 18.6
   s at that same size, 10.7 fps. Both sit near one core of CPU, so what the GPU
   path buys is the frame rate, not a cheaper CPU. What is
@@ -133,10 +133,10 @@ recipe ships what draws.
   Confirmed on the seat after the UT99 round: with the pin in place, Doom,
   Heretic and Hexen also play their sound effects and music correctly, so this
   one OS-layer change is the fix for all four games' audio.
-- **The ini still says 44100.** `ALAudio` notices the sink and falls back
-  (`Can't set OutputRate of 44100, using system (OS) defaults of 48000`), which
-  is why the game sounds right. If the ini is ever switched to 48000, re-check
-  music pitch and the voice/announcer rate; the 44100 setting is kept because
+- **The ini still says 44.1 kHz.** `ALAudio` notices the sink and falls back
+  (`Can't set OutputRate of 44.1 kHz, using system (OS) defaults of 48 kHz`), which
+  is why the game sounds right. If the ini is ever switched to 48 kHz, re-check
+  music pitch and the voice/announcer rate; the 44.1 kHzsetting is kept because
   it is the one that was played.
 - **One instance only.** Two `ut-bin` processes on this seat silenced the
   player's own weapon and footsteps while the rest of the audio kept working;
@@ -157,12 +157,12 @@ recipe ships what draws.
   `/gamedata` and every tree on it.
 - **The deb is extracted, not installed, and this deb cannot be extracted with
   `dpkg-deb -x` on the seat at all.** `dpkg -i` would copy the 380 MB deb into
-  `/var/cache/apt` on the 4.2 GB rootfs (224 MB free). The seat's dpkg `1.22.0-dirty`
+  `/var/cache/apt` on the 4.2 GB rootfs (220 MB free). The seat's dpkg `1.22.0-dirty`
   also fails on the 380 MB `data.tar.xz` itself: `-I` and `-f` answer, `-c` and
   `-x` stop after 119 entries with `lzma error: compressed data is corrupt` plus
   `tar: Unexpected EOF in archive`, while the same bytes taken out of the deb
   `xz -t` and `tar x` fine on the same machine, and the build host's dpkg `1.22.6`
-  lists all 2,260 entries. The app debs up to 97 MB do extract. The README's
+  lists all 2260 entries. The app debs up to 97 MB do extract. The README's
   install command is therefore the `ar` member pulled out with `tail`/`head` and
   piped through `xz` and `tar`. Root cause is still open: worth re-testing once
   the seat's dpkg is rebuilt from a newer dpkg version, and until it is
@@ -178,7 +178,7 @@ recipe ships what draws.
 - **469f is a release candidate.** The recipe pins `v469f-rc6`; take later
   469 builds when they appear, re-run the renderer table above, and re-check
   whether XOpenGLDrv's GLES shader or VulkanDrv's device gate changed. The
-  engine is prebuilt, so a new tarball is a checksum change and a rebuild.
+  engine is prebuilt, so a new tarball is a check change and a rebuild.
 - **`UT99_ARGS` is word-split on purpose.** It cannot carry an argument with a
   space; nothing UT takes needs one today, but a map URL with a space would.
 - **Non-ASCII and case.** Some CD files use mixed case and long names; the

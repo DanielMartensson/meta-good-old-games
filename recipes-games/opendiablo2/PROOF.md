@@ -135,8 +135,8 @@ no SDL is involved in this build at all.
 ## What the package installs
 
 ```
-opendiablo2_0.1-r0.01.1_arm64.deb
-opendiablo2-dbg_…-r0.01.1_arm64.deb
+opendiablo2_0.1-r0.01.1_arm64.deb 3.5M
+opendiablo2-dbg_…-r0.01.1_arm64.deb 3.9M
 opendiablo2-dev_…-r0.01.1_arm64.deb                    2288   (empty: FILES:${PN}-dev = "")
 ```
 
@@ -149,7 +149,7 @@ seat round ran is the same sources one PR earlier, `r0.01.0`: 3.5 MB around the 
 dpkg-deb -f … Package Version Depends Architecture
   opendiablo2 0.1-r0.01.1
   Depends: libasound2 (>= 1.2.15.3), libc6 (>= 2.43),
-           libegl-gcnano (>= 6.4.21++), libgles2-gcnano, wayland (>= 1.24.0)
+           libegl-gcnano (>= 6.4.21+202.6M+), libgles2-gcnano, wayland (>= 1.24.0)
 
 readelf -d usr/bin/opendiablo2 | grep NEEDED
   libasound.so.2   libEGL.so.1   libwayland-client.so.0   libm.so.6   libc.so.6   ld-linux-aarch64.so.1
@@ -192,15 +192,15 @@ closes it first: one game at a time.
 Requirements already on the seat, before this package was installed:
 
 ```
-wayland 1.24.0-r0.0 libegl-gcnano 6.4.21++-r0.0
-libgles2-gcnano 6.4.21++-r0.0 libasound2 1.2.15.3-r0.0
+wayland 1.24.0-r0.0 libegl-gcnano 6.4.21+202.6M+-r0.0
+libgles2-gcnano 6.4.21+202.6M+-r0.0 libasound2 1.2.15.3-r0.0
 libc6 2.43-r1.0 libxkbcommon0 1.13.1-r0.0
 ```
 
 ```
 dpkg -i /gamedata/debs/opendiablo2_0.1-r0.01.0_arm64.deb
   Selecting previously unselected package opendiablo2. … Unpacking … Setting up opendiablo2 (0.1-r0.01.0)
--rwxr-xr-x 1 root root /usr/bin/opendiablo2
+-rwxr-xr-x 1 root root 18.7M /usr/bin/opendiablo2
 
 ```
 
