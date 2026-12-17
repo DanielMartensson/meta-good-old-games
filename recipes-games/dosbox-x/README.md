@@ -59,10 +59,10 @@ mouse_emulation = locked    # SDL2's own captured pointer, which is what a game 
                             # INT 33 gets its deltas from
 [cpu]
 core = dynamic              # the recompiling ARM core; cputype = auto
-cycles = 10000              # not max: at this route max self-tunes the DOS side away
+cycles = 10k # not max: at this route max self-tunes the DOS side away
 [mixer]
 nosound = false
-rate = 44100                # Descent's own digit stream is 44.1 kHz
+rate = 44.1 kHz# Descent's own digit stream is 44.1 kHz
 [autoexec]
 mount c /gamedata/games/descent2
 c:

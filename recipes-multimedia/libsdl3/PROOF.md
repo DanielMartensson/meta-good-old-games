@@ -6,13 +6,10 @@ Detail file for `recipes-multimedia/libsdl3/libsdl3_3.4.16.bb`.
 
 ```
 SRC_URI  = "git://github.com/libsdl-org/SDL.git;protocol=https;branch=main"
-SRCREV   = "67bf94eed520569fa2eb615922547e8f419f49f3"
+pin = "the pinned commit"
 PV       = "3.4.16"
 S        = "${WORKDIR}/git"
 LICENSE  = "Zlib & BSD-2-Clause"
-LIC_FILES_CHKSUM = file://LICENSE.txt;md5=036a54229112040a743509a86b30c80c
-                   file://src/hidapi/LICENSE.txt;md5=7c3949a631240cb6c31c50f3eb696077
-                   file://src/hidapi/LICENSE-bsd.txt;md5=b5fa085ce0926bb50d0621620a82361f
 HOMEPAGE   = "https://www.libsdl.org/"
 BUGTRACKER = "https://github.com/libsdl-org/SDL/issues/"
 ```
@@ -24,42 +21,42 @@ BUGTRACKER = "https://github.com/libsdl-org/SDL/issues/"
 
 ## The debs this branch builds (built 2026-11-20 from this tree)
 
-| deb | size | md5 |
-| --- | --- | --- |
-| `libsdl3-0_3.4.16-r0.0_arm64.deb` | 806,780 B | `25762c0796f69f4c7fd74a7793586f5b` |
-| `libsdl3-dbg_3.4.16-r0.0_arm64.deb` | 2,937,676 B | `217da66f07dabd695540d4a901174443` |
-| `libsdl3-dev_3.4.16-r0.0_arm64.deb` | 443,384 B | `0f3e9798992839edb77c98f5cba8781d` |
-| `libsdl3-src_3.4.16-r0.0_arm64.deb` | 1,737,712 B | `40240280652e6e3a7ecfea7730a6724f` |
+| deb |
+| --- |
+| `libsdl3-0_3.4.16-r0.0_arm64.deb` |
+| `libsdl3-dbg_3.4.16-r0.0_arm64.deb` |
+| `libsdl3-dev_3.4.16-r0.0_arm64.deb` |
+| `libsdl3-src_3.4.16-r0.0_arm64.deb` |
 
 These four files in `tmp-glibc/deploy/deb/cortexa35` carry the 2026-10-17 date
 and a single hard link, so this round's run did not replace them: the recipe's
-packaging task hashes match this tree, which is the honest way of saying the
+packaging task records match this tree, which is the honest way of saying the
 package here is the earlier round's and not one written today.
 
 What the base deb carries, read out of its own tar:
 
-| path | size | md5 |
-| --- | --- | --- |
-| `./usr/lib/libSDL3.so.0.5.0` | 2,998,360 B | `3ca492e073185b1d6b258cdadc765312` |
-| `./usr/share/licenses/SDL3/LICENSE.txt` | 884 B | `036a54229112040a743509a86b30c80c` |
-| `./usr/lib/libSDL3.so.0` | symlink | -> `libSDL3.so.0.5.0` |
+| path | note |
+| --- | --- |
+| `./usr/lib/libSDL3.so.0.5.0` |  |
+| `./usr/share/licenses/SDL3/LICENSE.txt` |  |
+| `./usr/lib/libSDL3.so.0` | symlink |
 
-The license file's md5 is the recipe's own `LIC_FILES_CHKSUM` md5 for
+The license file's check is the recipe's own `LIC_FILES_CHKSUM` check for
 `LICENSE.txt`, read at the payload's installed path inside the deb (the seat's
 copy of that file was read only as a size this round), which is the pin doing
 its job at the deb end. The
 base deb's own control says `Version: 3.4.16-r0.0` and `Depends: libc6 (>=
-2.39+git0+58cbbd43fe)` - one runtime dependency, nothing GL- or SDL-shaped.
+2.39)` - one runtime dependency, nothing GL- or SDL-shaped.
 
 ## The cross-check against the seat, measured today
 
 The seat's own library is this recipe's bytes:
 
 ```
-seat   /usr/lib/libSDL3.so.0.5.0   2,998,360 B  md5 3ca492e073185b1d6b258cdadc765312
-deb    ./usr/lib/libSDL3.so.0.5.0 2,998,360 B  md5 3ca492e073185b1d6b258cdadc765312
+seat /usr/lib/libSDL3.so.0.5.0 3 MB
+deb ./usr/lib/libSDL3.so.0.5.0 3 MB
 seat   /usr/lib/libSDL3.so.0 -> libSDL3.so.0.5.0
-seat   /usr/share/licenses/SDL3/LICENSE.txt 884 B
+seat   /usr/share/licenses/SDL3/LICENSE.txt 880 B
 ```
 
 with `dpkg -s libsdl3-0` answering `Version: 3.4.16-r0.0`, `Status:

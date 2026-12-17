@@ -2,7 +2,7 @@
 
 Detail file for `libsdl3_3.4.16.bb` - this layer's own recipe, and the only
 `libsdl3` recipe this build parses (a find over the layers tree answers no other).
-Instructions only here; pins, sizes, checksums and measurements are in
+Instructions only here; pins, sizes, records and measurements are in
 [PROOF.md](PROOF.md).
 
 ## Load it
@@ -42,7 +42,7 @@ SDL 2 are not in this recipe's chain at all.
 
 ## Measured
 
-Sizes, the library's own md5 against the seat's, the deb split and the
+Sizes, the library's own check against the seat's, the deb split and the
 failure modes are in [PROOF.md](PROOF.md).
 
 ## Files
@@ -50,5 +50,5 @@ failure modes are in [PROOF.md](PROOF.md).
 ```
 libsdl3_3.4.16.bb   the recipe
 README.md           this file
-PROOF.md            pins, sizes, checksums, measured facts, failure modes
+PROOF.md pins, sizes, records, measured facts, failure modes
 ```

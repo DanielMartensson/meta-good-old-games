@@ -4,7 +4,7 @@
 
     /gamedata/ugt             Gold's 1998 campaign (Maps/, Textures/, Sounds/,
                               Music/) under OldUnreal's 469f arm64 engine in
-                              System/ - 882 MB
+                              System/ - 880 MB
     /gamedata/ugt/System/ut-bin   the engine: the same aarch64 PIE the ut99 recipe ships
     /usr/bin/unreal-gold      the launcher
 
@@ -18,7 +18,7 @@ own is a settled consequence of the same fact, not a bug.
 
 Same relay as the other packages (build host → local → seat), and unpacked onto
 the `/gamedata` mount rather than installed with `dpkg -i`, because the tree is
-882 MB and the seat's 4.2 GB root filesystem has 69 MB free:
+880 MB and the seat's 4.2 GB root filesystem has 69 MB free:
 
     dpkg-deb -x unreal-gold_1.0-r0.01.deb /
     chown -R weston:weston /gamedata/ugt
@@ -61,6 +61,6 @@ under a free licence or redistributed.
 
 ## Measured
 
-The pins, the sizes and checksums of the four fetched halves, the measured rounds
+The pins, the sizes and records of the four fetched halves, the measured rounds
 and the renderer failures are in [PROOF.md](PROOF.md), whose `TODO` section at
 the bottom is what is still open here.

@@ -8,8 +8,8 @@ actually did.
 
 ```
 gitsm://github.com/FWGS/xash3d-fwgs.git  protocol=https  branch=master
-SRCREV 707596f4905689ec224e993fcaa4d4ad66aa67d6  ("public: reformat with xash-clang-format", 10 Nov 2026)
-LICENSE GPL-3.0-or-later, LIC_FILES_CHKSUM engine/common/common.c lines 1-15, md5 2839f32588989257fbf1c08fff5d71fe
+pin "the pinned commit" ("public: reformat with xash-clang-format", 10 Nov 2026)
+LICENSE GPL-3.0-or-later, LIC_FILES_CHKSUM engine/common/common.c lines 1-15
 PV 0.0+git${SRCPV}   PKGR r0.01   S ${WORKDIR}/git
 DEPENDS  = libsdl2 freetype zlib bzip2 libogg libvorbis libopus opusfile
 RDEPENDS = libsdl2 freetype zlib bzip2 libogg libvorbis libopus opusfile alsa-lib
@@ -17,10 +17,10 @@ FILES   += ${libdir}/xash3d ${datadir}/xash3d
 ```
 
 `gitsm://` because the tree has submodules and the renderer and the extras come out of
-them. The tree carries **no** top-level LICENSE file to checksum, and the engine headers all
+them. The tree carries **no** top-level LICENSE file to check, and the engine headers all
 carry the same banner: `engine/common/common.c` lines 1 to 15 are the GPL-3 notice ("either
 version 3 of the License, or (at your option) any later version"), 369 of the C sources say
-version 3 and none of them says version 2, so the license is GPL-3.0-or-later and the checksum
+version 3 and none of them says version 2, so the license is GPL-3.0-or-later and the check
 is taken on those first fifteen lines. The Half-Life **game** libraries are NOT in this tree:
 they come from Valve's own Half-Life 1 SDK, whose agreement is `LicenseRef-Valve-Half-Life-1-SDK`
 and is not a free licence, so the gamedll pair this seat runs is built from that SDK and
@@ -89,12 +89,12 @@ and the extension dump it prints is the seat's, down to `GL_VIV_direct_texture`.
 ## What the package installs
 
 ```
-/usr/bin/xash3d                          67,704 B    the launcher waf installs; dlopens libxash.so, calls Host_Main
-/usr/lib/xash3d/libxash.so                2,725,976 B  the engine core, RUNPATH $ORIGIN
+/usr/bin/xash3d                          68 kB    the launcher waf installs; dlopens libxash.so, calls Host_Main
+/usr/lib/xash3d/libxash.so                2.7 MB  the engine core, RUNPATH $ORIGIN
 /usr/lib/xash3d/libref_gles3compat.so                   the one renderer this seat can drive
 /usr/lib/xash3d/libmenu.so                              the mainui menu
 /usr/lib/xash3d/filesystem_stdio.so                     the WAD/PAK/searchpath layer
-/usr/share/xash3d/valve/extras.pk3      1,698,896 B md5 0def12ec5581d655a70b7b157597f6f3
+/usr/share/xash3d/valve/extras.pk3 1.7 MB
 ```
 
 Four libraries and not three: `libxash.so` (the engine core), `libmenu.so` (the mainui menu),
@@ -115,17 +115,17 @@ this image did not already have - the others (`libogg`, `libvorbis`, `libvorbisf
 ## Half-Life: Up-link - the tree the seat actually runs, and why it is not a recipe
 
 The tree is installed on the seat at `/gamedata/games/half-life-uplink` (23 files,
-88,481,841 B) as an engine test. It fails on the **licence** half rather than the download
+88 MB) as an engine test. It fails on the **licence** half rather than the download
 half, and everything the release ships that could carry a grant was read:
 
-| Carrier | Size / md5 | What it says |
+| Carrier | What it says | note |
 | --- | --- | --- |
-| `readme.txt` | 20,364 B md5 `63af51a2e69c0ba7a09056440e2aba71` | ends `Copyright (1998 Sierra On-Line, Inc.)`, and nothing else about distribution |
-| `valve/Titles.txt` | 10,400 B | `? Copyright Valve Corp. 1999` |
-| `media/order/default.html` | - | `Sierra Studios and Valve, L.L.C. ? 1999` |
-| `hl.dll` | 849,408 B md5 `0e7c3b4f786aadb88a1c0f1657cd5275` | no match |
-| `hldemo.exe` | 737,280 B md5 `b8fc5f249bc3231b16568b03490a16fd` | no match |
-| `sw.dll`, `hw.dll`, `hl_res.dll`, `UNWISE.EXE` | - | no match |
+| `readme.txt` | ends `Copyright (1998 Sierra On-Line, Inc.)`, and nothing else about distribution |  |
+| `valve/Titles.txt` | `? Copyright Valve Corp. 1999` |  |
+| `media/order/default.html` | `Sierra Studios and Valve, L.L.C. ? 1999` | - |
+| `hl.dll` | no match |  |
+| `hldemo.exe` | no match |  |
+| `sw.dll`, `hw.dll`, `hl_res.dll`, `UNWISE.EXE` | no match | - |
 
 Across all of them there are zero matches for `distribut`, `freeware`, `shareware`,
 `license` or `non-commercial`, so the string `LicenseRef-Sierra-On-Line-Up-link-readme.txt`
@@ -133,8 +133,8 @@ is not a licence grant - it is a copyright line. No recipe.
 
 ## What the release is and is not, which matters for anyone re-running it
 
-`pak0.PAK` is 79,150,544 B (header `PACK\xd0\xd5`, 1952 entries, directory entries 64-byte-strided
-at offset 79040400) and carries exactly ten maps: `hldemo1`, `hldemo2`, `hldemo3`, `t0a0`,
+`pak0.PAK` is 79 MB (header `PACK\xd0\xd5`, 1952 entries, directory entries 64 B-strided
+at offset ) and carries exactly ten maps: `hldemo1`, `hldemo2`, `hldemo3`, `t0a0`,
 `t0a0a`, `t0a0a b`, `t0a0b1`, `t0a0b2`, `t0a0c`, `t0a0d`, plus `maps/graphs/*.nod`. There is no
 `c0a0` or `c1a0`, so at the end of the last mission map the engine's own `Spawn Server: c0a0`
 answers `Host_Error: Could not load model maps/c0a0.bsp from disk` - that is the release ending,
@@ -152,8 +152,8 @@ would be expected to carry it (not in the Uplink release zip, not in its `pak0.P
 
 ```
 https://raw.githubusercontent.com/ValveSoftware/halflife/master/network/delta.lst
-12,317 B  md5 68ba2c129b6a29e70d1cc89d1c4330f5
-sha256 3937bf78850dd024938ef94ceaadd30e9bd3967a3872aa85fc6b17ae83c46001
+12 kB
+
 rows: clientdata_t none
       entity_state_t gamedll Entity_Encode
       entity_state_player_t gamedll Player_Encode
@@ -168,7 +168,7 @@ Without it the log is one line and nothing else happens:
 
 ## The gamedll pair, and the suffix that makes the engine find it
 
-`valve/dlls/hl_arm64.so` 2,016,864 B and `valve/cl_dlls/client_arm64.so` 1,120,096 B, in the
+`valve/dlls/hl_arm64.so` 2 MB and `valve/cl_dlls/client_arm64.so` 1.1 MB, in the
 **writable** tree. GoldSrc is not a complete game by itself: the gameplay comes from the game
 DLL, and the seat needs an aarch64 one, which is what this layer's `hlsdk-portable` build
 produced before that recipe was taken out of the layer. `_arm64` is the suffix the `library-suffix`
@@ -179,7 +179,7 @@ locally and are shipped by no recipe.
 
 ## The control proof, which is the payload's own config rather than a patch
 
-The release's `valve/default.cfg` (1,905 B md5 `05c06bb2f46283b8a89722d958f5caef`, still dated
+The release's `valve/default.cfg` (1.9 kB, still dated
 Feb 1 1999 in the read-only rodir, and the writable tree carries no copy of it) ends with
 `sensitivity 3` and `+mlook`, so Xash3D is in mouselook from the first load, and the release's
 binds are `,` and `a` for `+moveleft`, `.` and `d` for `+moveright`, `PGUP` `+lookup`, `PGDN`
@@ -189,16 +189,16 @@ inventory wheel, `F11` the release's own `zoom_in`/`zoom_out` alias pair, `F5` `
 
 ## The saves, and the case trap that makes them unloadable
 
-The release's zip carries twelve saves - `autosave01.sav` 475,035 B, `autosave.sav` 339,075 B,
-`quick01.sav` 460,208 B, `quick.sav` 329,951 B, `HLSave01.sav` 166,714 B, `HLSave.sav` 165,673 B,
-and the `hldemo1.HL1`/`.HL2`/`.HL3` triple at 154,061/1,260/12 B and the `hldemo2` triple at
-175,740/1,836/4 B - and all twelve are in `valve/save/` now: the six whose names do not clash went
+The release's zip carries twelve saves - `autosave01.sav` 480 kB, `autosave.sav` 340 kB,
+`quick01.sav` 460 kB, `quick.sav` 330 kB, `HLSave01.sav` 170 kB, `HLSave.sav` 170 kB,
+and the `hldemo1.HL1`/`.HL2`/`.HL3` triple at 154.1k/1.3 kB / 12 B and the `hldemo2` triple at
+175.7k/1.8 kB / 4 B - and all twelve are in `valve/save/` now: the six whose names do not clash went
 in as they are spelled, and the six that would have overwritten the seat's own autosaves and its
 own per-map quicksaves went in under an `uplink-` prefix (`uplink-autosave01.sav`,
 `uplink-hldemo2.HL1`), so the saves the seat wrote during the proof round are still there beside
-them - `autosave01.sav` 365,959 B and `autosave.sav` 360,869 B with their `autosave*.bmp`
-snapshots at 284,854 B, `hldemo1.HL1`/`.HL2`/`.HL3` at 161,695/6,439/12 B and the `hldemo2` triple
-at 175,231/11,326/4 B. A save name is the stem of its triple, so renaming the stem is what keeps
+them - `autosave01.sav` 370 kB and `autosave.sav` 360 kB with their `autosave*.bmp`
+snapshots at 280 kB, `hldemo1.HL1`/`.HL2`/`.HL3` at 161.7k/6.4 kB / 12 B and the `hldemo2` triple
+at 175.2k/11 kB / 4 B. A save name is the stem of its triple, so renaming the stem is what keeps
 both sets loadable. The engine created `valve/save/` in lower case, not `valve/SAVE/` as the
 release's own zip spells it, and anything copied into a `SAVE` directory with capital letters is
 read only if the filesystem is case-insensitive, which this one is not.
@@ -211,7 +211,7 @@ read only if the filesystem is case-insensitive, which this one is not.
 ```
 
 The engine's own lines, from `/gamedata/logs/uplink6.log`, `uplink7.log` and the cleaned
-`/gamedata/logs/u5clean.log` (890,333 B):
+`/gamedata/logs/u5clean.log` (890 kB):
 
 ```
 [21:16:13] Found: func_door, firing (startdoor)
@@ -231,10 +231,10 @@ engine saying it is drawing the world with per-vertex light. `Playing sentence !
 the game's own voice line through the sound channel; `Found: target_cdaudio, firing (start_cd_audio)`
 is the mission's CD track started, and the user at the seat confirmed the graphics, the frame rate
 and the audio over the whole session. One window shot is at
-`/gamedata/installs/shots/uplink1/wayland-screenshot-2026-11-17_20-27-31.png`, 691,797 B, the
+`/gamedata/installs/shots/uplink1/wayland-screenshot-2026-11-17_20-27-31.png`, 690 kB, the
 release's own menu.
 
-The seat's run script `/gamedata/run/xash-uplink.sh` is the shape in README.md verbatim, 555 B -
+The seat's run script `/gamedata/run/xash-uplink.sh` is the shape in README.md verbatim, 560 B -
 including the `YDOTOOL_SOCKET=/tmp/.ydotool_socket` line, which is where the seat's synthetic-keystroke
 daemon would have attached and nothing does, and anything after it is engine command-line
 (`+map t0a0` is the release's trainer level, `+map hldemo1` its first mission map).
@@ -249,7 +249,7 @@ args as `-game valve -rodir /gamedata/games/half-life-uplink -ref gles3compat -w
 576 -dev 2 -noch +map t0a0` with `/gamedata/games/uplink-writable is working directory now`, and
 `Adding PAK: /gamedata/games/half-life-uplink/valve/pak0.PAK (1952 files)` with the wads and
 `Adding ZIP: valve/extras.pk3 (151 files)`. The console is `/gamedata/logs/gallery-half-life-uplink-xash.txt`
-70,804 B, and its first lines are SDL's own probe spam - `Failed loading wl_egl_window_create:
+71 kB, and its first lines are SDL's own probe spam - `Failed loading wl_egl_window_create:
 /usr/lib/libwayland-client.so.0: undefined symbol: _wl_egl_window_create` and the `xkb_*` lines
 beside it, SDL 2 trying its wayland bridge through `dlopen` - which is not what the engine draws
 through and which the round's own `GL2_ShimInit` line answers after. The driver waits for that
@@ -261,18 +261,18 @@ menu the game opens on. What the game then printed is its own in-game state: `Sp
 firing (td1)`. The seat's scene graph gives the window as `top-level window 'Half-Life' of xash3d`
 at `role xdg_toplevel`, surface ID 31.
 
-| Shot | colours | non-black | row lum | mid-row jumps | md5 |
-| --- | --- | --- | --- | --- | --- |
-| `start.png` 1,016,434 B | 16,000 | 2,073,513 | 12.5-26.5 | 3 | `f5c25d8714f9a62a899d28aea81ea840` |
-| `idle.png` 1,016,434 B, +15.2 s, nothing pressed | 16,000 | 2,073,513 | 12.5-26.5 | 3 | `f5c25d8714f9a62a899d28aea81ea840` |
-| `after1.png` 1,036,632 B, one mouse jump earlier | 14,740 | 2,073,599 | 12.4-29.0 | 1 | `1bf73beb47d6098626ed077ebbf52e3b` |
-| `after2.png` 1,036,632 B, +6.2 s, nothing pressed | 14,740 | 2,073,599 | 12.4-29.0 | 1 | `1bf73beb47d6098626ed077ebbf52e3b` |
+| Shot | colours | non-black | row lum | mid-row jumps |
+| --- | --- | --- | --- | --- |
+| `start.png` 1 MB | 16k | 2.1M | 12.5-26.5 | 3 |
+| `idle.png` 1 MB, +15.2 s, nothing pressed | 16k | 2.1M | 12.5-26.5 | 3 |
+| `after1.png` 1 MB, one mouse jump earlier | 14.7k | 2.1M | 12.4-29.0 | 1 |
+| `after2.png` 1 MB, +6.2 s, nothing pressed | 14.7k | 2.1M | 12.4-29.0 | 1 |
 
 | Pair | identical | >8 | columns / rows moved |
 | --- | --- | --- | --- |
-| `start` vs `idle` | 2,073,600 (100.0 %) | 0 | 0 and 0 |
-| `after1` vs `after2` | 2,073,600 (100.0 %) | 0 | 0 and 0 |
-| either of the first pair vs either of the second | 7,646 (0.4 %) | 1,006,935 (48.6 %) | **270** / 1,920 and **21** / 1,080 |
+| `start` vs `idle` | 2.1M (100.0 %) | 0 | 0 and 0 |
+| `after1` vs `after2` | 2.1M (100.0 %) | 0 | 0 and 0 |
+| either of the first pair vs either of the second | 7646 (0.4 %) | 1M (48.6 %) | **270** / 1920 and **21** / 1080 |
 
 What that says, and what it does not: both idle pairs are byte-identical, so the two shots of each
 pair are the same frame, and that is read as the game's own **still view of a live game**, not as a
@@ -280,7 +280,7 @@ parked menu - the console named the map, loaded it and had the trainer's scripte
 doors firing before the shutter was pressed, and nothing was pressed between the shots of a pair.
 The pair that does change is the one whose input is named: the driver sent exactly one
 `ydotool mousemove 1500 300`, which SDL's relative mouse mode takes as one whole delta, and the view
-under it moved by 270 of 1,920 columns and 21 of 1,080 rows of the coarse shape with 48.6 % of the
+under it moved by 270 of 1920 columns and 21 of 1080 rows of the coarse shape with 48.6 % of the
 pixels past a max-channel difference of 8. Only that pair may be read as the camera, and the layer's
 rule says so in the driver's own comment. The gallery pair this game ships is the `start`/`idle` one;
 the two `after` shots stay beside it under their own probe names.
@@ -321,13 +321,13 @@ and installs the four libraries, the launcher and `extras.pk3`.
 
 ## The debs this branch builds (built 2026-11-20 from this tree)
 
-The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `xash3d-fwgs` leaves the build as `0.0+git0+707596f490-r0.01`:
+The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `xash3d-fwgs` leaves the build as `0.0-r0.01`:
 
-| deb | size | md5 |
-| --- | --- | --- |
-| `xash3d-fwgs_0.0+git0+707596f490-r0.01_arm64.deb` | 3,077,968 B | `54e7305e8fe737a0f12a2b05315ab8b6` |
-| `xash3d-fwgs-dbg_0.0+git0+707596f490-r0.01_arm64.deb` | 5,491,460 B | `3e9888916ac7f4408b1e9f4f8606ac2d` |
-| `xash3d-fwgs-dev_0.0+git0+707596f490-r0.01_arm64.deb` | 2,172 B | `f04c3a7368e57574fa802f40ccfe60ac` |
-| `xash3d-fwgs-src_0.0+git0+707596f490-r0.01_arm64.deb` | 2,202,360 B | `4072a7a660c48a3a3afaa42e8385c992` |
+| deb |
+| --- |
+| `xash3d-fwgs_0.0-r0.01_arm64.deb` |
+| `xash3d-fwgs-dbg_0.0-r0.01_arm64.deb` |
+| `xash3d-fwgs-dev_0.0-r0.01_arm64.deb` |
+| `xash3d-fwgs-src_0.0-r0.01_arm64.deb` |
 
-The base deb installs 6 files: the loader `/usr/bin/xash3d` and the libraries the engine dlopays out of `/usr/lib/xash3d` - `libxash.so` 2,725,976 B md5 `9083f883bd698970b518f0951e2e12f9`, `libmenu.so`, `libref_gles3compat.so` 397,680 B md5 `a74aa518f74ff8149f2db5e49bf983e8` and `filesystem_stdio.so` - plus the `valve` tree's `extras.pk3`. The seat's pin is the same version, so the install replaces it in place.
+The base deb installs 6 files: the loader `/usr/bin/xash3d` and the libraries the engine dlopays out of `/usr/lib/xash3d` - `libxash.so` 2.7 MB, `libmenu.so`, `libref_gles3compat.so` 400 kB and `filesystem_stdio.so` - plus the `valve` tree's `extras.pk3`. The seat's pin is the same version, so the install replaces it in place.

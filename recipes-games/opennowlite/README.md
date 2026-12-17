@@ -42,7 +42,7 @@ none is refused with the count the list answered, more than one is refused with
 every title and id printed, so a launch never starts against a guess and a
 human picks one of them with `--launch-game-id` instead. Both spellings work,
 `--launch-game-name=<name>` and `--launch-game-name <name>`. For the ids on this
-board: the D&D series is `102303211` and Destiny 2 is `100362311`.
+board: the D&D series is and Destiny 2 is.
 
 A launch that finds the dead session of a previous failed allocation - the core's
 own `unresolved-allocation.json`, which otherwise blocks every new game with

@@ -81,7 +81,7 @@ things that matter - how the package is put on the seat, `dpkg -i` for a package
 that lives under `/usr` and `dpkg-deb -x` for a tree that has to go on the `/gamedata`
 mount, and the actual command that runs the game, with the switches that change
 map, skill, renderer or window size - and a `PROOF.md` that carries the pins, the
-sizes, the checksums, the measured rounds and the failure modes. An engine whose
+sizes, the records, the measured rounds and the failure modes. An engine whose
 data is not a recipe carries the instructions for putting your own data where that
 engine reads it instead, and the same command line. The one running log of every
 round that changed this layer is numbered and kept whole in
