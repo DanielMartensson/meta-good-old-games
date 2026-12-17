@@ -7,10 +7,10 @@ seat actually did.
 ## The engine
 
 ```
-https://dukeworld.com/eduke32/synthesis/latest/eduke32_src_20260807-10669-.tar.xz
+https://dukeworld.com/eduke32/synthesis/latest/eduke32_src_20260807-10669.tar.xz
   19 MB
 LICENSE GPL-2.0-or-later, source/duke3d/gpl-2.0.txt
-S ${WORKDIR}/eduke32_20260807-10669- PV 7 Aug 2026 PKGR r0.01
+S ${WORKDIR}/eduke32_20260807-10669 PV 7 Aug 2026 PKGR r0.01
 ```
 
 Upstream ships its source as one xz tarball off dukeworld, not as a git tree, so this is
@@ -19,7 +19,7 @@ a pinned tarball fetch rather than a git pin. The tree inside it is stamped
 so the deb version is the tarball's date and the engine's banner says which revision it is:
 
 ```
-EDuke32 r10669-
+EDuke32 r10669
 Built Aug  8 2026 02:54:34, GCC 13.4.0, 64-bit
 ```
 
@@ -43,7 +43,7 @@ make -C "$S" eduke32 ARCH=arm64 PLATFORM=LINUX SUBPLATFORM=LINUX \
     CXXFLAGS+=" -I${WORKDIR}/recipe-sysroot/usr/include/SDL2" \
     SDL_TARGET=2 SDLCONFIG= PACKAGE_REPOSITORY=1 RELEASE=1 \
     USE_OPENGL=0 POLYMER=0 USE_LIBVPX=0 HAVE_GTK2=0 STARTUP_WINDOW=0 \
-    NETCODE=1 USE_MIMALLOC=1 VC_REV=10.7k VC_HASH=
+    NETCODE=1 USE_MIMALLOC=1 VC_REV=10.7k pin = <the pin>
 ```
 
 - The target is `eduke32`, not `all`: `all: duke3d` at `GNUmakefile:754` would also link
@@ -258,7 +258,7 @@ lines below and the cost.
 ## The working run, as the engine's own log names it
 
 ```
-0.0540s INFO| EDuke32 r10669-
+0.0540s INFO| EDuke32 r10669
 0.0670s INFO| Initializing SDL 2.30.1 (SDL-release-2.30.1-0-g5adbf3765)
 0.1677s INFO| Using 'wayland' video driver.
 0.1984s INFO| Using DUKE3D.GRP as main data file.

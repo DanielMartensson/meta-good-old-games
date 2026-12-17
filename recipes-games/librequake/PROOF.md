@@ -89,7 +89,7 @@ ran its launcher's defaults and nothing else on the command line:
 /usr/bin/fteqw +wait 3 +map lqdm3
   +status over the running game:
     current map : lqdm3 (Hyperborea)
-    entities : 60/60/ (mem: 3.2%)
+    entities : 60/60/131.1k (mem: 3.2%)
     models 50/16.4k sounds 79/4096 gamedir : qw
   log proof (WAYLAND_DEBUG=1):
     Setting mode 1024*576 32bpp OpenGLES2+

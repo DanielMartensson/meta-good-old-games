@@ -33,7 +33,7 @@ export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 ```bash
 /usr/bin/fteqw-gles -basedir /gamedata/games/quake1 -game id1 -quake -updatesrc "" \
     -set vid_gl_context_es 1 -set vid_fullscreen 1 -set vid_width 1024 -set vid_height 576 \
-    -set pr_ssqc_memsize -set pr_csqc_memsize 64m +wait 3 +map e1m1
+    -set pr_ssqc_memsize 134.2M -set pr_csqc_memsize 64m +wait 3 +map e1m1
 ```
 
 **QuakeWorld** (a `qw` tree holding `qwprogs.dat` + `files.dat`, plus the `id1`

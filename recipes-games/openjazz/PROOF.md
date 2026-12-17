@@ -137,13 +137,13 @@ round that drew is at `/gamedata/installs/shots/jazz1e` on the seat.
 | title card | "Jazz Jackrabbit" in green on purple, "(C) 1994 EPIC MEGAGAMES", the animated intro drawn by `STARTUP.0SC` |
 | main menu | NEW GAME / LOAD GAME / INSTRUCTIONS / SETUP OPTIONS / ORDER INFO / EXIT GAME, the OpenJazz logo bottom left, `MENU.000` |
 | episode list | the 12 rows, `1 TURTLE TERROR` highlighted, `X HOLIDAY HARE`, `Z BONUS LEVELS`, `SPECIFIC LEVEL` |
-| level 0 of world 50 | snow and ice, three snow-covered pines, a candy-cane pole, Jazz with his blaster, a blue dog, and the HUD: score, clock `7:58:6`, lives `03`, `91` blaster ammo |
+| level 0 of world 50 | snow and ice, three snow-covered pines, a candy-cane pole, Jazz with his blaster, a blue dog, and the HUD: score `0`, clock `7:58:6`, lives `03`, `91` blaster ammo |
 
 `shotstat.py` on the level shot (`wayland-screenshot-2026-11-15_15-54-40.png`):
 
 ```
 1920x1080 RGB
-distinct colors: 140 non-black: / (87.7%)
+distinct colors: 140 non-black: 1.8M / 2.1M (87.7%)
 row-lum min/max: 0.0 158.4    distinct-row-lum: 111
 mid-row brightness jumps: 127
 
@@ -181,7 +181,7 @@ which is the 44.1 kHz stream going through the seat's ALSA sink. (The paths in t
 the old payload's tree; a hand tree logs its own directory instead.)
 
 **Cost.** While the level was running: RSS 29 MB, 33.9 % CPU, elapsed 1:02 (the 33.9 %
-is one core's share of the frame loop plus libxmp). The installed payload was 2.9 M and the
+is one core's share of the frame loop plus libxmp). The installed payload was 2.9 MB and the
 engine binary is 400 kB.
 
 ## Failure modes

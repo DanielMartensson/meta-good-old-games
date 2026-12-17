@@ -61,7 +61,7 @@ measured, not guessed: `dpkg-deb -I` and `-f` answer, while `-c` and `-x` stop
 after 119 entries with
 
 ```
-dpkg-deb (subprocess): decompressing archive 'ut99.deb' (size)
+dpkg-deb (subprocess): decompressing archive 'ut99.deb' (size=380.4M)
   member 'data.tar': lzma error: compressed data is corrupt
 tar: Unexpected EOF in archive
 ```
@@ -72,11 +72,11 @@ builds - up to `librequake` at 97 MB - do extract with `dpkg-deb -x`. The deb
 itself is not at fault: the build host's dpkg `1.22.6` lists all 2260 entries of
 the same file. Until that seat-side dpkg is understood, the install command is
 the ar member pulled out by hand: its 60 B header starts 1.9 kB in
-(`od -j 1940 -N 60 -c ut99.deb` prints `data.tar.xz ... \``, and the
+(`od -j 1940 -N 60 -c ut99.deb` prints `data.tar.xz ... 380.4M \``, and the
 member's bytes start at header + 60 = 2000):
 
 ```sh
-tail -c +2001 ut99.deb | head -c | xz -dc -T1 | tar xf - -C /
+tail -c +2001 ut99.deb | head -c 380.4M | xz -dc -T1 | tar xf - -C /
 # the engine writes UnrealTournament.ini, User.ini, Cache/ and save games in
 # place, and the extracted files keep the uid of the bitbake run
 chown -R weston:weston /gamedata/ut

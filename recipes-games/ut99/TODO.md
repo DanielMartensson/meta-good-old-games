@@ -115,10 +115,10 @@ recipe as it stands; the recipe ships what draws.
   Confirmed on the seat after the UT99 round: with the pin in place, Doom,
   Heretic and Hexen also play their sound effects and music correctly, so this
   one OS-layer change is the fix for all four games' audio.
-- **The ini still says 44100.** `ALAudio` notices the sink and falls back
-  (`Can't set OutputRate of 44100, using system (OS) defaults of 48000`), which
-  is why the game sounds right. If the ini is ever switched to 48000, re-check
-  music pitch and the voice/announcer rate; the 44100 setting is kept because
+- **The ini still says 44.1 kHz.** `ALAudio` notices the sink and falls back
+  (`Can't set OutputRate of 44.1 kHz, using system (OS) defaults of 48 kHz`), which
+  is why the game sounds right. If the ini is ever switched to 48 kHz, re-check
+  music pitch and the voice/announcer rate; the 44.1 kHzsetting is kept because
   it is the one that was played.
 - **One instance only.** Two `ut-bin` processes on this seat silenced the
   player's own weapon and footsteps while the rest of the audio kept working;
@@ -139,12 +139,12 @@ recipe as it stands; the recipe ships what draws.
   `/gamedata` and every tree on it.
 - **The deb is extracted, not installed, and this deb cannot be extracted with
   `dpkg-deb -x` on the seat at all.** `dpkg -i` would copy the 380 MB deb into
-  `/var/cache/apt` on the 4.2 GB rootfs (224 MB free). The seat's dpkg `1.22.0-dirty`
+  `/var/cache/apt` on the 4.2 GB rootfs (220 MB free). The seat's dpkg `1.22.0-dirty`
   also fails on the 380 MB `data.tar.xz` itself: `-I` and `-f` answer, `-c` and
   `-x` stop after 119 entries with `lzma error: compressed data is corrupt` plus
   `tar: Unexpected EOF in archive`, while the same bytes taken out of the deb
   `xz -t` and `tar x` fine on the same machine, and the build host's dpkg `1.22.6`
-  lists all 2,260 entries. The app debs up to 97 MB do extract. The README's
+  lists all 2260 entries. The app debs up to 97 MB do extract. The README's
   install command is therefore the `ar` member pulled out with `tail`/`head` and
   piped through `xz` and `tar`. Root cause is still open: worth re-testing once
   the seat's dpkg is rebuilt from a newer dpkg version, and until it is
@@ -160,7 +160,7 @@ recipe as it stands; the recipe ships what draws.
 - **469f is a release candidate.** The recipe pins `v469f-rc6`; take later
   469 builds when they appear, re-run the renderer table above, and re-check
   whether XOpenGLDrv's GLES shader or VulkanDrv's device gate changed. The
-  engine is prebuilt, so a new tarball is a checksum change and a rebuild.
+  engine is prebuilt, so a new tarball is a check change and a rebuild.
 - **`UT99_ARGS` is word-split on purpose.** It cannot carry an argument with a
   space; nothing UT takes needs one today, but a map URL with a space would.
 - **Non-ASCII and case.** Some CD files use mixed case and long names; the
