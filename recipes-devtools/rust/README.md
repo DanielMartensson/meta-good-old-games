@@ -1,7 +1,7 @@
 # rust host toolchains - load them and point a cargo build at them
 
 Detail file for `rust-1.89.0-host.bb` and `rust-1.85.0-host.bb`. Instructions
-only here; every pin, size, checksum and measurement is in
+only here; every pin, size, check and measurement is in
 [PROOF.md](PROOF.md).
 
 ## Load them
@@ -47,5 +47,5 @@ Sizes, versions, deb shapes and the failure modes are in [PROOF.md](PROOF.md).
 rust-1.85.0-host.bb   the 1.85.0 host toolchain
 rust-1.89.0-host.bb   the 1.89.0 host toolchain
 README.md             this file
-PROOF.md              pins, sizes, checksums, measured facts, failure modes
+PROOF.md pins, sizes, records, measured facts, failure modes
 ```

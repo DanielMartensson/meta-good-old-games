@@ -20,7 +20,7 @@ seat installs with `dpkg -i`. Nothing on the seat is compiled or patched by hand
 
 This directory mirrors what that recipe ships: the same upstream pin, the same
 one patch, the same `opennow-lite.c` and launcher. The upstream tree itself is
-fetched by the recipe at a pinned `SRCREV`, so there is no `native/` copy of it
+fetched by the recipe at a pinned `pin`, so there is no `native/` copy of it
 here any more; the patch is what the recipe applies to the fetched tree, and
 [../PROOF.md](../PROOF.md) records the witness that the fetched-and-patched tree
 is the tree the seat's older package was built from.
@@ -32,7 +32,7 @@ What the package is and what was proven
 The recipe builds `1.0.6+release+git${SRCPV}` with `PKGR = "r2.18":
 
 ```
-upstream   OpenCloudGaming/OpenNOW  tag v1.0.6  =  f9f59c83fee5919725d3b57e1e556502853cce89
+upstream OpenCloudGaming/OpenNOW tag v1.0.6 =
 branch     refs/heads/main          (the tag is the tip of main)
 FFI ABI    18  (OPENNOW_STREAMER_FFI_ABI_VERSION at this pin; unchanged by this recipe's patch)
 core RPC   6   (unchanged; the client still speaks it)
@@ -47,9 +47,9 @@ It installs three files and nothing else:
 ```
 
 Proof rounds ran end to end on the seat with that client, on Destiny 2
-(`--launch-game-id=100362311`): picture, audio, keyboard, mouse, at the frame
+(`--launch-game-id`): picture, audio, keyboard, mouse, at the frame
 rate the streamer's own counters report. Every number from those rounds - the
-deb sizes and md5s, the delivered input counts, the audio packet counts, the
+deb sizes and records, the delivered input counts, the audio packet counts, the
 resident memory and the CPU share - is in [../PROOF.md](../PROOF.md); this file
 stays about using the client.
 
@@ -124,7 +124,7 @@ it on the seat. There is no configure/make on the seat and no `apt`.
    ```console
    # dpkg -s opennowlite
    Package: opennowlite
-   Version: 1.0.6+release+git0+f9f59c83fe-r2.18
+   Version: 1.0.6+release-r2.18
    ```
 
    Because `PKGR` moved, `dpkg -i` answers `over (...-r2.15)` and replaces the
@@ -140,7 +140,7 @@ Quick start
 -----------
 
 ```bash
-opennowlite --launch-game-id=100362311
+opennowlite --launch-game-id=
 ```
 
 The launcher keeps whatever Wayland session the desktop already gives you and
@@ -196,7 +196,7 @@ $ opennowlite --launch-game-name="dark and darker"
 opennowlite: library page 1 reply=<n> bytes items=100 more=1 matched=1
 opennowlite: library page 2 reply=<n> bytes items=71 more=0 matched=1
 opennowlite: library read pages=2 items=171 complete=1: the name "dark and darker" matched 1 title(s)
-opennowlite: the name "dark and darker" is the title "Dark and Darker" at launchAppId 102303211
+opennowlite: the name "dark and darker" is the title "Dark and Darker" at launchAppId
 ```
 
 The name is matched case-insensitively against every item's title on every page,
@@ -226,7 +226,7 @@ for three things - `catalog.game.get`, `catalog.launch.inspect`,
 the CloudMatch consent, using the seat's existing signed-in account:
 
 ```
-~/.config/OpenNOW/fallback-sessions/<hash>.json     <- read by the core, not by this client
+~/.config/OpenNOW/fallback-sessions/<record>.json <- read by the core, not by this client
 ```
 
 * **Sign in once with OpenNOW** (the Qt client) before using OpenNOWLite. The
@@ -241,7 +241,7 @@ the CloudMatch consent, using the seat's existing signed-in account:
   now moves it into `backup/<epoch>-unresolved-allocation.json` at the start of
   every launch by itself, so a new game needs no hand to clear it first, and
   nothing is ever deleted.
-* Do not hand-edit the record; the hash in its filename is not something to
+* Do not hand-edit the record; the record in its filename is not something to
   invent.
 * `--data-dir DIR` makes the core use another data directory, which is how a
   sign-in can be done without disturbing the seat's account.
@@ -288,30 +288,30 @@ to, and `/gamedata/run/` is where the witness files of the audit rounds went:
 opennowlite --launch-game-name="dark and darker"
 
 # launch by id, with a window that is not the default 1920x1080
-opennowlite --launch-game-id=102303211 --width=1280 --height=720
+opennowlite --launch-game-id= --width=1280 --height=720
 
 # keep a 180 s picture witness that starts 170 s into the session, and give up
 # when the picture has not advanced for 120 s
-opennowlite --launch-game-id=100362311 \
+opennowlite --launch-game-id= \
   --record=/gamedata/run/witness.h264 --record-seconds=180 --record-from=170 \
   --media-dead=120
 
 # the notice clock by hand: press Return at +63 s and +212 s, then jiggle the
 # pointer 40 times 90 s apart, and click once at the middle at the end
-opennowlite --launch-game-id=100362311 \
+opennowlite --launch-game-id= \
   --auto-pilot --pilot-at=63:r,212:r --pilot-times=40 --pilot-gap=90 \
   --pilot-click --pilot-point=960x540
 
 # also keep the first 30 s of sound as Opus packets, and stamp what every key
 # and click cost
-opennowlite --launch-game-id=100362311 \
+opennowlite --launch-game-id= \
   --debug-input --debug-audio=/gamedata/run/sound.packets --debug-audio-seconds=30
 
 # poll the allocation for 5 minutes rather than the default ten
-opennowlite --launch-game-id=102303211 --poll-attempts=150
+opennowlite --launch-game-id= --poll-attempts=150
 
 # turn: one swept pixel is worth 150 % of the default half-turn scale
-opennowlite --launch-game-id=102303211 --mouse-look=150
+opennowlite --launch-game-id= --mouse-look=150
 ```
 
 So `FILE` above is like `/gamedata/run/sound.packets`, `S` is seconds (180 s of
@@ -358,7 +358,7 @@ moving to a different upstream means changing the pin lines in the recipe:
 
 ```bitbake
 SRC_URI = "git://github.com/OpenCloudGaming/OpenNOW.git;protocol=https;branch=main ..."
-SRCREV  = "a9de957a5902c54186e9d4b44b1562f0b6beb951"
+pin = "the pinned commit"
 ```
 
 The one thing that can break is the ABI contract: if a new tree's
@@ -393,7 +393,7 @@ Layout
 | `0001-hand-encoded-media-to-the-host.patch` | the one patch the recipe applies on top of the fetched upstream tree, in the form the recipe's patch task consumes it |
 | `LICENSE` | what this project's own tree carries as documentation; the recipe's own license statement is in `../opennowlite_git.bb` |
 
-The upstream Rust tree is not here: the recipe fetches it at a pinned `SRCREV`,
+The upstream Rust tree is not here: the recipe fetches it at a pinned `pin`,
 which is what keeps the tree the client links against reproducible.
 
 

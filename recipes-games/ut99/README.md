@@ -8,7 +8,7 @@
                                  ut99 and unreal-gold recipes both ship
     /usr/bin/ut99           the launcher
 
-The tree is 686 MB, so it does not go under `/usr`: the seat's 4.2 GB root
+The tree is 690 MB, so it does not go under `/usr`: the seat's 4.2 GB root
 filesystem cannot hold it, and `/gamedata` is its 8 GB data partition.
 
 ## How to load it on the seat
@@ -60,6 +60,6 @@ the seat's owner's own copy, not redistributed.
 
 ## Measured
 
-The pins, the sizes and checksums of both halves, the measured round and the
+The pins, the sizes and records of both halves, the measured round and the
 failure modes are in [PROOF.md](PROOF.md); what is still broken or unmeasured is
 in [TODO.md](TODO.md).

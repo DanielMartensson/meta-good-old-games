@@ -62,16 +62,16 @@ is not used at all (UT99 has no such package).
 
 ## What the recipe installs
 
-| Half | Source | Size |
-| --- | --- | --- |
-| UT99 tree | `https://files.oldunreal.net/UT_GOTY_CD1.ISO`, sha256 `e184984c…74704f` | 649,633,792 B ISO; `System/` and the UT content under it |
-| Engine | OldUnreal `v469f-rc6`, asset `OldUnreal-UTPatch469f-Linux-arm64.tar.bz2`, sha256 `56c09d3f…52ef46` | 75,147,582 B |
-| Gold content | `https://files.oldunreal.net/UNREAL_GOLD.ISO`, sha256 `7e360d0c…42cbca` | 676,734,976 B ISO; its `MAPS/`, `MUSIC/`, `SOUNDS/`, `TEXTURES/` |
-| Gold additions | OldUnreal `v227k_15`, asset `OldUnreal-UnrealPatch227k-Linux.tar.bz2`, sha256 `b04eba6d…3f7a1` | 131,414,620 B; only its `Maps/`, `Music/`, `Sounds/`, `Textures/` |
-| Configuration | `files/UnrealTournament.ini` | SoftDrv, 800x600 internal |
-| Launcher | `files/unreal-gold` | one instance, wayland + alsa, 800x600 |
+| Half | Source |
+| --- | --- |
+| UT99 tree | `https://files.oldunreal.net/UT_GOTY_CD1.ISO` |
+| Engine | OldUnreal `v469f-rc6`, asset `OldUnreal-UTPatch469f-Linux-arm64.tar.bz2` |
+| Gold content | `https://files.oldunreal.net/UNREAL_GOLD.ISO` |
+| Gold additions | OldUnreal `v227k_15`, asset `OldUnreal-UnrealPatch227k-Linux.tar.bz2` |
+| Configuration | `files/UnrealTournament.ini` |
+| Launcher | `files/unreal-gold` |
 
-The engine is the one binary both UE1 recipes ship: `/gamedata/ugt/System/ut-bin` at 214,424 B, an
+The engine is the one binary both UE1 recipes ship: `/gamedata/ugt/System/ut-bin` at 210 kB, an
 aarch64 PIE, identical to the ut99 recipe's `/gamedata/ut/System/ut-bin`.
 
 `do_extract_gamedata` puts the four together in a written order rather than in
@@ -91,8 +91,8 @@ renames them. And where both CDs carry one package name the Gold CD's copy
 replaces the UT99 one rather than sitting next to it as a second spelling -
 matched case-insensitively, because the tree is later installed onto a partition
 that may not be case-sensitive. This is how the tree the seat was proven with was
-built: its `Textures/Castle1.utx` is the CD's 4,533,635-byte package, not the
-177,545-byte UT99 one.
+built: its `Textures/Castle1.utx` is the CD's 4.5 MB package, not the
+180 kB UT99 one.
 
 The last step of the task is the byte patch the campaign needs. Gold's travel and
 restart URLs are Windows paths, so the eight bytes two-dots/backslash/`maps`/backslash
@@ -104,14 +104,14 @@ their travel targets as plain relative names. With the patch, `Unreal.unr` trave
 
 ## Installing on the seat
 
-The tree is 882 MB, so it lives on `/gamedata` and not under `/usr`: the seat's
+The tree is 880 MB, so it lives on `/gamedata` and not under `/usr`: the seat's
 4.2 GB root filesystem has 69 MB free. Install it the way `ut99` is installed,
 by extracting the deb onto `/` with `dpkg-deb -x` - the package's own paths already
 start with `/gamedata/ugt` - and not with `dpkg -i`, which would first copy a
 ~900 MB deb onto the root filesystem. Only one big payload at a time fits: with
 `ut99`'s tree and this one installed, `/gamedata` holds 2 of its 7.8 GB, and
 `/gamedata/ug`, the stock 227k tree the seat tried Unreal Gold with first, is
-815 MB more that nothing needs any more.
+820 MB more that nothing needs any more.
 
 ## How it runs
 
@@ -153,15 +153,15 @@ Screenshots and their measurements (`tools/shotstat.py` over the pulled shots):
 
 | Shot | What it shows | Measurement |
 | --- | --- | --- |
-| 10:07 `vortex2-live.png` | `Vortex2.unr` from the console, HUD `+12`, `Translator` message, the level's own geometry | 39,105 distinct colours, 1,466,285 of 2,073,600 pixels non-black, 14 brightness jumps across the middle row, md5 `8e47ba10…d5f3d9` |
-| 10:03 `live1.png` | Gold's intro flyby with `PRESS ESC TO BEGIN`, the Epic / Digital Extremes / GT logos | 46,473 distinct colours, 1,728,818 of 2,073,600 non-black |
-| 09:56:30 / 09:56:41 | `Unreal.unr` travelling into `Vortex2.unr` | 25,680 and 20,889 distinct colours, 2,028,277 and 2,050,529 of 2,073,600 non-black |
-| 12:19:14-12:19:41, 2026-11-15 re-verify | the launcher default: `Bluff.unr?game=DeathMatchUnrealI`, botmatch, four shots | 2,345-21,453 distinct colours, 2,041,258-2,073,600 non-black |
+| 10:07 `vortex2-live.png` | `Vortex2.unr` from the console, HUD `+12`, `Translator` message, the level's own geometry | 39.1k distinct colours, 1.5M of 2.1M pixels non-black, 14 brightness jumps across the middle row |
+| 10:03 `live1.png` | Gold's intro flyby with `PRESS ESC TO BEGIN`, the Epic / Digital Extremes / GT logos | 46.5k distinct colours, 1.7M of 2.1M non-black |
+| 09:56:30 / 09:56:41 | `Unreal.unr` travelling into `Vortex2.unr` | 25.7k and 20.9k distinct colours, 2M and 2.1M of 2.1M non-black |
+| 12:19:14-12:19:41, 2026-11-15 re-verify | the launcher default: `Bluff.unr?game=DeathMatchUnrealI`, botmatch, four shots | 2345-21.5k distinct colours, 2M-2.1M non-black |
 
 The pairs of that 2026-11-15 round: the idle pair answers 99.2 % of pixels
 differing by more than 1 - expected, because a botmatch on Bluff has the bots
 fighting and their flashes lighting the arena; one shot catches a white muzzle
-flash of 11,557 pixels at `(254,254,255)` on top. Pair 1 vs 3 returns 60.6 %
+flash of 11.6k pixels at `(254,254,255)` on top. Pair 1 vs 3 returns 60.6 %
 identical with only 4/1920 columns of mean luminance moved, the same view with
 the fight still alive in it, and the sweep pairs answer 98.8-99.2 % of pixels
 differing. The console named the class (`LoadMap: Bluff.unr?...?game=DeathMatchUnrealI`)
@@ -235,7 +235,7 @@ What the UT99 menu can and cannot start, as measured:
       partition, so the mount today is whatever the seat happens to have. Until
       that regime exists, nothing here is reproducible across a reflash, and the
       partition's size needs a note next to `SDCARD_SIZE`.
-- [ ] **`/gamedata/ug`, the stock 227k tree, is dead weight.** It is 815 MB, it
+- [ ] **`/gamedata/ug`, the stock 227k tree, is dead weight.** It is 820 MB, it
       was only ever the renderer test, and removing it is what makes a third
       payload possible on the seat at all. Kept for now because it is the tree
       the failure notes were written from.
