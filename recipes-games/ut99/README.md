@@ -9,7 +9,7 @@
     /gamedata/ut/System/xgl-shim.so  the clamp the launcher preloads for XOpenGLDrv
     /usr/bin/ut99           the launcher
 
-The tree is 686 MB, so it does not go under `/usr`: the seat's 4.2 GB root
+The tree is 690 MB, so it does not go under `/usr`: the seat's 4.2 GB root
 filesystem cannot hold it, and `/gamedata` is its 8 GB data partition.
 
 ## How to load it on the seat
@@ -95,7 +95,7 @@ the seat's owner's own copy, not redistributed.
 
 ## Measured
 
-The pins, the sizes and checksums of both halves, the measured round and the
+The pins, the sizes and records of both halves, the measured round and the
 failure modes are in [PROOF.md](PROOF.md); what is still broken or unmeasured is
 in [TODO.md](TODO.md).
 
@@ -108,11 +108,11 @@ finds the runtime directory and the socket itself, so what ran is the sheet's
 line rather than a probe's line.
 
 ```
-unreal-gold           -> ut-bin alive, 142 MB, and its own flyby starts:
+unreal-gold           -> ut-bin alive, 140 MB, and its own flyby starts:
           StartMusic flyby Flightcastle ... ALAudio: playing flyby Flightcastle
           (Impulse Tracker 2.14v3 IT 1.00)
 
-ut99 CTF-Orbital.unr  -> ut-bin alive, 159 MB, SoftDrv at ~100 % of one core,
+ut99 CTF-Orbital.unr  -> ut-bin alive, 160 MB, SoftDrv at ~100 % of one core,
           StartMusic SaveMe / ALAudio: playing SaveMe (Impulse Tracker 2.14v3 IT 1.00)
 ```
 
@@ -136,9 +136,9 @@ Failed to load DM-Deck16][.unr: Bad name index -18/1386.
 Failed to enter DM-Deck16][.unr?game=BotPack.DeathMatchPlus?difficulty=5: ...
 ```
 
-`Maps/DM-Deck16][.unr.uz` is there (293,161 B) and every other map in the same
+`Maps/DM-Deck16][.unr.uz` is there (290 kB) and every other map in the same
 directory expands, several of them already expanded on disk from an earlier
-round (`CTF-Orbital.unr` at 3,886,842 B, `CTF-HallOfGiants.unr` at 1,648,699 B),
+round (`CTF-Orbital.unr` at 3.9 MB, `CTF-HallOfGiants.unr` at 1.6 MB),
 so this is that one copy on the card, not the engine and not the map's format.
 The engine's `.uz` expansion is where the name table is read, and a truncated
 or re-saved file answers with a name index outside the table.
@@ -185,7 +185,7 @@ Log: TryRenderDevice ini:Engine.Engine.GameRenderDevice
 Log: Bound to SoftDrv.so                      <- same
 ```
 
-The run behind the Vulkan request sits at 102 % of a core and 175 MB, which is
+The run behind the Vulkan request sits at 102 % of a core and 180 MB, which is
 SoftDrv's software path working, and the window and the audio are the ones a
 player would use: SDL on the wayland socket, 1920x1080 borderless fullscreen,
 `OpenAL device: OpenAL Soft (Built-in Audio Digital Stereo (HDMI))` and the
@@ -211,12 +211,12 @@ The seat's card turned out to be the least of the three problems, and `XOpenGLDr
 now draws on it. What was actually in the way, and where each half is fixed:
 
 * **The driver's shaders are written with interface blocks** (`out VertexData {
-  ... } Out;`), and this Vivante's GLSL ES 3.10 compiler has no interface blocks
+... } Out;`), and this Vivante's GLSL ES 3.10 compiler has no interface blocks
   at all, in either the OES or the EXT spelling, so every program the driver
   writes failed to compile and it drew nothing. `xgl-flatten.py` rewrites those
   blocks - and only those - inside the shipped `XOpenGLDrv.so`, at identical
   byte length, so the driver keeps its offsets and its size. The script pins the
-  hash of the driver going in and the hash of the flattened driver coming out:
+  record of the driver going in and the record of the flattened driver coming out:
   a different engine tarball fails the build rather than installing a driver
   nobody measured.
 * **The driver batches too deeply for this card's linker.** The card reports a
@@ -240,7 +240,7 @@ now draws on it. What was actually in the way, and where each half is fixed:
   113 s without a freeze.
 
 Measured on the seat with the launcher as the owner runs it, at the shipped
-800x600: startup 8.6 s against SoftDrv's 4.3 s, first frame at 10.35 s, 3,196
+800x600: startup 8.6 s against SoftDrv's 4.3 s, first frame at 10.35 s, 3196
 frames in 112.5 s - 28.4 fps, 31.7 fps over the first 51 s - and about one core
 of CPU, the two thermal zones at 60 °C, audio and music through ALAudio. SoftDrv
 on this tree drew 199 frames in 18.6 s, 10.7 fps, at the ini's old 1920x1080.

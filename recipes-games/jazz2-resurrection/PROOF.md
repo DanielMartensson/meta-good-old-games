@@ -67,14 +67,14 @@ unpacks.
 $ bitbake jazz2-resurrection
 NOTE: Tasks Summary: Attempted 5366 tasks of which 5305 didn't need to be rerun and all succeeded.
 
-tmp/deploy/deb/cortexa35/jazz2-resurrection_3.9.0+git0+81f315f1f6-r0.01_arm64.deb
+tmp/deploy/deb/cortexa35/jazz2-resurrection_3.9.0-r0.01_arm64.deb
 ```
 
 | item | value |
 | --- | --- |
-| deb | 1.8 MB, sha256 `b2c6176503a887a188e36e7d6e0af804746cd9ab1796497c7f076cd57863c676` |
+| deb | 1.8 MB |
 | entries | 419 |
-| `/usr/bin/jazz2` | 4,003,952 B |
+| `/usr/bin/jazz2` | 4 MB |
 | `/usr/share/jazz2/Content/` | 368 files: the engine's own menu art, no game data |
 
 `readelf -d` on the binary is the renderer measurement repeated:
@@ -105,7 +105,7 @@ those four debs in one `dpkg -i` run everything configures:
 
 ```
 ii glibc-gconv-iso8859-15  2.43+git-r0.0
-ii jazz2-resurrection      3.9.0+git0+81f315f1f6-r0.01
+ii jazz2-resurrection 3.9.0-r0.01
 ii libopenmpt              0.8.6-r0.0
 ii openal-soft             1.24.3-r0.0
 ```
@@ -135,7 +135,7 @@ export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 
 | when | state |
 | --- | --- |
-| 12 s | pid 9379 alive, argv `/usr/bin/jazz2 /fullscreen /log:file:jazz2-session1.log` |
+| 12 s | the process alive, argv `/usr/bin/jazz2 /fullscreen /log:file:jazz2-session1.log` |
 | 24 s | same pid, `weston=1` |
 | after TERM (KILL fallback not needed) | `games=0 weston=1`, no process left |
 
