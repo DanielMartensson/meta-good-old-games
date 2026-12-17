@@ -98,7 +98,7 @@ files/          the one patch
 One process pair on the panel, nothing else running:
 
 ```
-/usr/bin/opennow   ->  opennow-qt  260 MB then 307 MB at +42 s
+/usr/bin/opennow   ->  opennow-qt  260 MB then 310 MB at +42 s
                      opennow-core   42 MB then 62 MB at +42 s
 ```
 

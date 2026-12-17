@@ -8,9 +8,9 @@ actually did.
 
 ```
 git://github.com/joncampbell123/dosbox-x.git  protocol=https  branch=master
-SRCREV 78c022931f0ad9e567bcaaefc155fc428d9bdc7e  ("Merge pull request #6819 from cimarronm/
+pin "the pinned commit" ("Merge pull request #6819 from cimarronm/
         fix-manifest-con-layout", Thu Nov 12 2026 -0800)
-LICENSE GPL-2.0-or-later, COPYING md5 13df4b3611f08fada0e7fa65465a92cc
+LICENSE GPL-2.0-or-later, COPYING
 PV 2026.10.01 (configure.ac:2 AC_INIT(dosbox-x, 2026.10.01, ...))   PKGR r0.01
 S  ${WORKDIR}/git
 ```
@@ -27,7 +27,7 @@ The url is the user's path rather than the org's:
 which the fetcher sees as a fatal clone error, while `joncampbell123/dosbox-x` is the
 repository that answers the dumb protocol and the org path redirects to.
 
-`COPYING` is GNU's plain v2 text, md5 `13df4b3611f08fada0e7fa65465a92cc`, and it is the
+`COPYING` is GNU's plain v2 text, and it is the
 only `COPYING` in the tree; the `-or-later` half is what the sources say, 106 of them
 carrying the `or (at your option) any later version` line of the v2 boilerplate, and
 nothing in `src/` carries a version 3 text - the grep for `GPL` next to `version 3` over
@@ -98,7 +98,7 @@ the same shape the ioquake3 and opennow recipes carry. Nothing in this package i
 ## What the package installs
 
 ```
-/usr/bin/dosbox-x    15,717,824 B    answers DOSBox-X version 2026.10.01 Commit f1c4414
+/usr/bin/dosbox-x 16 MB answers DOSBox-X version 2026.10.01 Commit
                                      (Linux SDL2 64-bit)
 ```
 
@@ -112,7 +112,7 @@ A recipe carrying them would pin these as `LicenseRef`s (e.g.
 `LicenseRef-Parallax-Descent-shareware-README.TXT`), the same shape used elsewhere in this
 layer for shareware/demo grants.
 
-Descent v1.2's `README.TXT` (51,952 B, md5 `1ae50d747b030750fb37afc093d0bb50`, the member
+Descent v1.2's `README.TXT` (52 kB, the member
 inside `DESCENT2.SOW`) opens with
 
 ```
@@ -129,11 +129,11 @@ long as it is distributed in UNMODIFIED FORM and no fees are charged.
 
 over the closing banner `DESCENT IS COPYRIGHT (C) 1994 PARALLAX SOFTWARE CORPORATION
 / ALL RIGHTS RESERVED / PUBLISHED BY INTERPLAY PRODUCTIONS, INC.`; `DESCENT.TXT`
-(795 B md5 `af1b16e7d9cee7da34afd565e8a9622e`) in the v1.0 set ends with the author's
+(800 B ) in the v1.0 set ends with the author's
 own instruction `>>>>>>>>>>>> DISTRIBUTE THIS GAME EVERYWHERE! <<<<<<<<<<<<<<`.
 
-The Descent II Interactive Demo v1.0 `README.TXT` (88,065 B md5
-`ab80e41750af684992cb2e066bb67856`, CRC `7340BE9C`) opens with
+The Descent II Interactive Demo v1.0 `README.TXT` (88 kB check
+, CRC ) opens with
 
 ```
                  THIS DEMO IS FREELY DISTRIBUTABLE
@@ -149,7 +149,7 @@ time.`
 
 The download half fails, and that is the whole reason. Both games are Parallax Software's,
 published by Interplay - not id's, so there is no idgames-side release of them to fetch
-(`ftp.idsoftware.com` is a dead domain, and its Wayback CDX holds 2,053 captures, 0 of them
+(`ftp.idsoftware.com` is a dead domain, and its Wayback CDX holds 2053 captures, 0 of them
 containing the string "descent"), there is no source release and no native port to build,
 so DOSBox-X is the only thing on the seat that can run them. The copies on hand come off an
 Internet Archive community item (`Descent_896/desc14sw.zip`, `dcnt12-1.zip`/`dcnt12-2.zip`,
@@ -158,8 +158,8 @@ recipe needs both halves. So the two games stay an engine test on the seat, inst
 on its `/gamedata` mount, and this recipe is what that test is made of.
 
 The `UNMODIFIED FORM` clause also says why a repack would not have fixed the source problem:
-`Descent_896/desc14sw.ZIP` (3,003,254 B) ships a `DESCENT.PIG` of 2,509,799 B CRC
-`774EE4E1`, which is not the official v1.4 media (5,092,871 B, CRC `DFA31C9A`), so that
+`Descent_896/desc14sw.ZIP` (3 MB) ships a `DESCENT.PIG` of 2.5 MB CRC
+, which is not the official v1.4 media (5.1 MB, CRC ), so that
 package is a modified payload. The seat's own tree carries the official media, reassembled
 by hand from the two ARJ volumes.
 
@@ -171,7 +171,7 @@ by hand from the two ARJ volumes.
   mounted DOS directory at 17:40 answers `DigiDeviceID=0xe016` / `DigiPort=0x220` /
   `DigiIrq=7` / `DigiDma=1` at `DigiVolume=4` and `MidiDeviceID=0xa009` at `MidiVolume=4`, so
   the digit stream went to the Sound Blaster at 0x220 and the music to the emulated OPL, both
-  at volume 4; `PILOT.PLR` 472 B written in the same run starts `RLPD` and carries
+  at volume 4; `PILOT.PLR` 470 B written in the same run starts `RLPD` and carries
   `LastPlayer=PILOT` in the CFG, which is the pilot-name screen having completed
 - the window draws: shots at `/gamedata/installs/shots/d1fast`, and the user at the seat
   confirmed the audio over the speaker while the run was up
@@ -181,8 +181,8 @@ by hand from the two ARJ volumes.
 
 - the title screen draws and is measured: 1920x1080 shots at
   `/gamedata/installs/shots/d2fast3`, `d2fast4` and `d2bot`, 182 distinct sampled colors of
-  42,625 samples, mean luma 91.9 and stdev 93.0, centre crop 250-253 distinct colors, top
-  colors `#03234b`, `#ffd200`, `#ffffff`, `#000000` - the dark blue and the gold are Descent's
+  42.6k samples, mean luma 91.9 and stdev 93.0, centre crop 250-253 distinct colors, top
+  colors `#3.2 kB`, `#ffd200`, `#ffffff`, `#` - the dark blue and the gold are Descent's
   own title palette, and the picture is the game's own `ENTER YOUR PILOT NAME:` /
   `LOADING DATA ... V1.0` under the DOS/4GW window bar
 - the same three shots differ by 75-165 pixels, **all of them inside a 17x11 box at the
@@ -197,18 +197,18 @@ The releases ship bindable images (`DESCENT.UBN`, `D2DEMO.UBN`, `SETUP.UBN`) rat
 executables, and `INSTALL.EXE` is a custom installer (`$Id: install.c 1.52 1994/12/29 16:51:17
 allender`) that ARJ-unarchives the `.SOW` volumes and then binds, so the runnable EXE exists
 only after the bind. The bind pair is byte-identical across every D1 and D2 payload
-(`4GWBIND.EXE` 45,551 B md5 `b0afd738915cd8651929a329d74b3afb`, `4GWPRO.EXE` 242,724 B md5
-`6bb6be039f854052b2bf8d580382fdf1`), and the seat ran it in the emulator:
+(`4GWBIND.EXE` 46 kB, `4GWPRO.EXE` 240 kB check
+), and the seat ran it in the emulator:
 
 ```
 4GWBIND.EXE 4GWPRO.EXE D2DEMO.UBN D2DEMO.EXE > BIND.OUT
   -> BIND.OUT 39 B, "4GWPRO.EXE + D2DEMO.UBN => D2DEMO.EXE"
-  -> D2DEMO.EXE 1,297,237 B md5 91a2d936276aa23f1789aec692da2e5d
+  -> D2DEMO.EXE 1.3 MB
 ```
 
-the same bind on `DESCENT.UBN` 835,841 B left `DCNTSHR.EXE` 1,053,605 B md5
-`0571c536290e5f078b4aee77789d5635` and `SETUP.EXE` 441,525 B, and the release's own
-`DESCENT.BAT` (163 B, `rem Batch file to run shareware version of Descent.`) is what runs
+the same bind on `DESCENT.UBN` 840 kB left `DCNTSHR.EXE` 1.1 MB check
+ and `SETUP.EXE` 440 kB, and the release's own
+`DESCENT.BAT` (160 B, `rem Batch file to run shareware version of Descent.`) is what runs
 that binary - `descent.bat -lowmem` is the line in `d1fast.conf`.
 
 `D2.BAT` is `@echo off` / `rem Batcatch file to run Descent 2 Interactive Demo` /
@@ -245,9 +245,9 @@ assumed:
 
   | conf | `[render] aspect` | what the DOS side was showing | full-window shot | non-black box |
   | --- | --- | --- | --- | --- |
-  | `d2k` | `bilinear` | Descent 2's IPX card | 62,623 B md5 `cc47777d38d2b5d1bc5a18e43e266748` | 640x400 at columns `640..1279`, rows `324..723` |
-  | `d2l` | `nearest` | the same card | 62,682 B md5 `0be9d7104c5bfd528dff954b37352df2` | the same 640x400 box |
-  | `d2m` | `true` | the briefing blueprints | 36,283 B md5 `6454364be8dcec9375db0592d30105c0` | 618x434 at columns `656..1273`, rows `303..736` |
+  | `d2k` | `bilinear` | Descent 2's IPX card | 63 kB | 640x400 at columns `640..1279`, rows `324..723` |
+  | `d2l` | `nearest` | the same card | 63 kB | the same 640x400 box |
+  | `d2m` | `true` | the briefing blueprints | 36 kB | 618x434 at columns `656..1273`, rows `303..736` |
 
   all three print the same `surface consider=1920x1048 final=1920x1048`, so the window was the panel
   in all three runs, and all three still drew about 640 px of picture in the middle of 1920
@@ -267,38 +267,38 @@ the two games respond to:
   | `d2i` | 2 | `200 cycles/ms`, FPS 3-6, 24-58%/RT |
 
   every shot of that round stayed on a boot card or a loading screen, and the confs that got past
-  them are the ones that stop self-tuning: the fill confs carry an explicit `cycles = 10000` /
-  `20000`, which reads `10000 cycles/ms` / `20000 cycles/ms` and puts the DOS side at 100%/RT
+  them are the ones that stop self-tuning: the fill confs carry an explicit `cycles = 10k` /
+  `20k`, which reads `10k cycles/ms` / `20k cycles/ms` and puts the DOS side at 100%/RT
 - the gallery pair is then read off the emulator's own readout rather than off the picture:
   `[sdl] showdetails = true` writes `cycles/ms`, FPS and %RT into the SDL window's title, which
   the seat's scene graph carries, so a DOS side parked at a menu reads `FPS 0, 100%/RT` with
   byte-identical shots - the emulator's `changedLines` early-out at `output_surface.cpp:733`
   and `:750` returns before any `SDL_UpdateWindowSurface`, so the compositor is handed the same
-  bytes - while in-mine playback reads FPS > 0 and a different md5 per probe
+  bytes - while in-mine playback reads FPS > 0 and a different check per probe
 
 The pairs the fill route produced:
 
 - Descent 2's pair is at `/gamedata/installs/shots/gallery/descent2/{start,idle}.png`, taken at
-  `/gamedata/run/d2p.conf` (the fill conf above, at `cycles = 10000` and `frameskip = 0`). `start.png`
-  772,473 B md5 `d8ba8e2b57427bf8681fb69428910320` reads FPS 3 at 47%/RT and carries the Interactive
-  Demo's own overlay `DEMO PLAYBACK (2% DONE)`; `idle.png` 868,803 B md5 `7642f10482aa11f8bf0ffdfd01dae687`
+  `/gamedata/run/d2p.conf` (the fill conf above, at `cycles = 10k` and `frameskip = 0`). `start.png`
+  770 kB reads FPS 3 at 47%/RT and carries the Interactive
+  Demo's own overlay `DEMO PLAYBACK (2% DONE)`; `idle.png` 870 kB 
   reads FPS 4 at 39%/RT and carries `DEMO PLAYBACK (30% DONE)`. The percentage is the game's own
   drawing, not something the round drew, so the two shots being 2% and 30% through is the proof
   that they are different in-game frames, with nothing pressed between the two
-- a second Descent 2 pair at `frameskip = 1` and `cycles = 20000` (`/gamedata/run/d2r.conf`) reads
-  FPS 4/5 at 20-21%/RT at 830,117/827,567 B and sits in the mine the same way; it is kept under its
+- a second Descent 2 pair at `frameskip = 1` and `cycles = 20k` (`/gamedata/run/d2r.conf`) reads
+  FPS 4/5 at 20-21%/RT at 830 kB / 830 kB and sits in the mine the same way; it is kept under its
   probe tag rather than in the gallery name
 - Descent 1's DOS side is told apart from the seat by its own screens, which each cost the
   compositor a different number of bytes and only the animated ones read FPS > 0: the loading
-  screen's bar at FPS 1-2 and ~617 KB, the `SELECT PILOT / <CREATE NEW> PILOT` menu at FPS 0 and
-  ~558 KB, and the main menu (`DESCENT / NEW GAME / LOAD GAME... / ... / VIEW DEMO... / ... / QUIT`)
-  completely still at FPS 0, 100%/RT and ~903 KB. The walk that reaches the mine is one Enter per
+  screen's bar at FPS 1-2 and ~620 kB, the `SELECT PILOT / <CREATE NEW> PILOT` menu at FPS 0 and
+  ~560 kB, and the main menu (`DESCENT / NEW GAME / LOAD GAME... / ... / VIEW DEMO... / ... / QUIT`)
+  completely still at FPS 0, 100%/RT and ~900 kB. The walk that reaches the mine is one Enter per
   state: Enter until the main menu, one Enter to `DIFFICULTY LEVEL / TRAININEE..INSANE` with ROOKIE
-  gold at ~831 KB and FPS 0, one Enter to the mission's briefing film - the space station with green
-  captions, ~660-700 KB and FPS 3-6 - and the Escape that jumps that film into the mine, since the
+  gold at ~830 kB and FPS 0, one Enter to the mission's briefing film - the space station with green
+  captions, ~660 kB to 700 kB and FPS 3-6 - and the Escape that jumps that film into the mine, since the
   release's own `REFCARD.TXT` says ESCAPE is `Main menu/Abort game`. Descent 1's tree holds no demo
-  file at all (`DESCENT.HOG` 2,339,773 B and `DESCENT.PIG` 5,092,871 B are the maps and the graphics,
-  and the only `.DEM` on the seat is Descent 2's `D2DEMO.DEM` 355,173 B), so `VIEW DEMO` is not a
+  file at all (`DESCENT.HOG` 2.3 MB and `DESCENT.PIG` 5.1 MB are the maps and the graphics,
+  and the only `.DEM` on the seat is Descent 2's `D2DEMO.DEM` 360 kB), so `VIEW DEMO` is not a
   route here and `NEW GAME` is
 - inside the mine the ship is flown with held keys, which is what makes the DOS side animate at all:
   ydotool's press/sleep/release is a held key, and the release's own `REFCARD.TXT` says ARROW KEYS
@@ -330,7 +330,7 @@ destination, and the tree says where that destination comes from: with `sdl_xbrz
 its destination. The captures agree on both sides of the box: the maximised runs bound
 columns `261..1657` and rows `0..1047`, and inside the 320x200 window the picture bounds
 columns `27..292` and rows `0..199`, which is 266 px - 200 x 4/3 is 266.67 - so the
-scaler paints 1,464,056 px per presented frame at the panel against 53,200 px in the
+scaler paints 1.5M px per presented frame at the panel against 53.2k px in the
 window, 27.5 times as many.
 
 The windowed conf's own log answers the window's size rather than an ask: piped through
@@ -362,12 +362,12 @@ the DOS raster at its own size in the middle of the panel, which is why the gall
 above are taken with the scaler on.
 
 The pairs these routes left, all four shots in the mine with the emulator's title
-animating: `/gamedata/installs/shots/ab/full/{start,idle}.png` at 519,292/519,884 B md5
-`845a77a6c8e42541dd7ee2d9ece85bd0`/`0780203e3d5c6fcdc9f1a3243a723983` reading FPS 5 at 33%/RT
-and FPS 4 at 27%/RT, and `/gamedata/installs/shots/ab/win/{start,idle}.png` at 175,536/175,331 B
-md5 `3e02e9f718887fb1a5b446a0dbbdca7a`/`02ac55864581eea741545de47c442616` reading FPS 17 at 98%/RT
-and FPS 23 at 98%/RT. The emulator's own record reads rss 207,704/203,592 kB on the two xbrz
-confs and 137,900 kB on the `scaler = none` one, so the xbrz scaler's buffer set costs about 66 MB
+animating: `/gamedata/installs/shots/ab/full/{start,idle}.png` at 520 kB / 520 kB check
+/ reading FPS 5 at 33%/RT
+and FPS 4 at 27%/RT, and `/gamedata/installs/shots/ab/win/{start,idle}.png` at 180 kB / 180 kB
+/ reading FPS 17 at 98%/RT
+and FPS 23 at 98%/RT. The emulator's own record reads rss 210 MB / 200 MB on the two xbrz
+confs and 140 MB on the `scaler = none` one, so the xbrz scaler's buffer set costs about 66 MB
 of the seat's resident pool, and the window's own size barely moves that figure: the buffer set is
 the scaler's source-side one, not a destination-sized one.
 
@@ -386,7 +386,7 @@ The windowed route was measured a second time, by its own driver `/gamedata/run/
 against the fill conf with only two keys moved: `maximize = false` and `windowresolution = 640x400`
 (the DOS raster is 320x200 and the xbrz fixed scale factor is 2, so 640x400 is that raster scaled at
 1:1). `output = surface`, `scaler = xbrz_bilinear forced`, `machine = vgaonly`, `core = dynamic` and
-`cycles = 10000` are byte-identical to the maximised conf, so the only variable is the presentation
+`cycles = 10k` are byte-identical to the maximised conf, so the only variable is the presentation
 surface. The run's own log says the ask is ignored exactly as the earlier windowed row says -
 `LOG: surface consider=720x540 final=720x540` for the DOS text mode, then `LOG: surface consider=320x200
 final=320x200` once Descent switches the DOS side to Mode 13 - beside `LOG: Configured windowposition: -`
@@ -396,25 +396,25 @@ window, read off the emulator's own title while the ship sat in its mine: the pa
 mine and the readout went to `FPS 38, 94%/RT`, then `FPS 33, 69%/RT` at the moment of `start.png` and
 `FPS 8, 93%/RT` at the moment of `idle.png`, with the six steady probes that followed reading `FPS 7/7/9/5/10/9`
 at 96/93/88/95/92/91 % of real time. At this window the DOS side is not starved by the scaler - 88-96 %
-of real time against the 21-55 % the maximised window gets at the same scaler - which is what the 53,200
-px against 1,464,056 px of that destination box, measured above, predicts.
+of real time against the 21-55 % the maximised window gets at the same scaler - which is what the 53.2k
+px against 1.5M px of that destination box, measured above, predicts.
 
-| Shot | colours | non-black | row lum | mid-row jumps | md5 |
-| --- | --- | --- | --- | --- | --- |
-| `start.png` 187,924 B | 7,309 | 2,052,182 | 30.0-224.0 | 199 | `f22561cd80444dc0d8a6523903948a03` |
-| `idle.png` 193,251 B, +17.0 s, nothing pressed | 5,559 | 2,059,504 | 30.0-224.0 | 131 | `e7abcd84d47256c0c785a08b90b70848` |
+| Shot | colours | non-black | row lum | mid-row jumps |
+| --- | --- | --- | --- | --- |
+| `start.png` 190 kB | 7309 | 2.1M | 30.0-224.0 | 199 |
+| `idle.png` 190 kB, +17.0 s, nothing pressed | 5559 | 2.1M | 30.0-224.0 | 131 |
 
 | Pair | identical | >8 | columns / rows moved |
 | --- | --- | --- | --- |
-| `start` vs `idle` | 2,021,806 (97.5 %) | 50,494 (2.4 %) | 26 / 1,920 and **0** / 1,080 |
+| `start` vs `idle` | 2M (97.5 %) | 50.5k (2.4 %) | 26 / 1920 and **0** / 1080 |
 
 Two honest notes on that pair. It is a capture of the whole panel rather than a crop of the window, and
-the shot's own colour counts say so: the wallpaper's navy `(3,35,75)` covers 1,281,530 px of the 2,073,600
-and its gold `(255,210,0)` covers 413,227 px, so the 320x200 window sits somewhere inside those fields.
+the shot's own colour counts say so: the wallpaper's navy `(3,35,75)` covers 1.3M px of the 2.1M
+and its gold `(255,210,0)` covers 413.2k px, so the 320x200 window sits somewhere inside those fields.
 This round never captured the window's own rect - `weston-debug scene-graph 400ms` printed the `View`
 lines with the window's title and no geometry for it - which is why the row above states the two
 `consider=` sizes rather than a rectangle. And **nothing at all** was pressed between the two shots, so
-the mine's own animation is what moved 2.5 % of the panel and 26 of 1,920 columns of the coarse shape
+the mine's own animation is what moved 2.5 % of the panel and 26 of 1920 columns of the coarse shape
 with **not one row** of it moved, while the readout went from FPS 33 to FPS 8: unlike the earlier rounds,
 which flew the ship with a held Right arrow to make a pair animate at all, this pair is the game's own
 motion. It stays under its probe tag `/gamedata/installs/shots/window/d1win/` rather than a gallery name,
@@ -425,12 +425,12 @@ because a 320x200 window in the middle of the panel is not the whole-panel fill 
 | Symptom | Cause |
 | --- | --- |
 | `E_Exit: Can't init SDL x11 not available`, and no window at all | `SDL_VIDEODRIVER=wayland` was left unset: this board carries no X server. The run that does start logs `LOG: SDL: version 2.30.1, Video wayland, Audio alsa` |
-| a log on `/gamedata` that grew to 5.5 GB | at the end of a non-interactive autoexec the emulator asks `You are currently running a program or game.` / `Are you sure to quit anyway now?` / `y/n:` and nothing answers, so it printed 4,500 pairs before the run was stopped - about 4.7 MB in the first 400 KB and 5.5 GB in the file that filled the whole mount while still open on fds 1 and 2. Use `>/dev/null 2>&1`, or `/gamedata/tools/caplog.py <cap>` |
+| a log on `/gamedata` that grew to 5.5 GB | at the end of a non-interactive autoexec the emulator asks `You are currently running a program or game.` / `Are you sure to quit anyway now?` / `y/n:` and nothing answers, so it printed 4500 pairs before the run was stopped - about 4.7 MB in the first 400 kB and 5.5 GB in the file that filled the whole mount while still open on fds 1 and 2. Use `>/dev/null 2>&1`, or `/gamedata/tools/caplog.py <cap>` |
 | `LOG: "openglnb" is not a valid value for variable: output.` | `output = surface` is the only video system this build accepts - `--disable-opengl` took the GL one out, and the seat has no desktop GL to answer it with anyway |
 | a window that answers the DOS raster's own size whatever `windowresolution` or `windowmaximize` is asked of it, and scalers that print `surface consider=` against that same size | those keys need an output that does hardware scaling, and `output = openglnb` is refused on this build (`--disable-opengl`), so a `maximize = false` + `windowresolution = 640x400` conf answers 320x200 in every run - the seat's scene graph gave `(586, 12) -> (906, 212)`, `(249, 417) -> (569, 617)` and `(362, 475) -> (682, 675)`, and the run's own log answers `LOG: surface consider=320x200 final=320x200` - which leaves only two presentation sizes on this route: the 320x200 window and the maximised 1920x1048 one. What does make the window the whole panel on a `surface` build is `[sdl] maximize = true`, and the runs that set it print `surface consider=1920x1048 final=1920x1048` instead - see the fill route above. `fullscreen = true` still segfaults this weston, so every conf here ships `fullscreen = false` |
-| a maximised window that runs 3-5 fps in the mine and reads 21-55%/RT, while the same maximised window at `scaler = none` runs 10-20 fps at 99-101%/RT | the fill is done by the xBRZ scaler, and its destination is the window's own 4:3 clip box - `xBRZ_PostScale` at `output_surface.cpp:679` is handed `sdl.clip.w`/`sdl.clip.h`, which `:146-:149` and `aspectCorrectFitClip` at `:147` set to 1,464,056 px at the panel against 53,200 px in the 320x200 window - so that software blit eats the little of one core the DOS side does not already cost, and the DOS side is handed 21-55% of real time. `[render] frameskip` is not the lever: `sdlmain.cpp:1139` answers `(void)frameskip;//UNUSED` and the measured `frameskip = 2` conf reads 24-54% against the 21-55% at `frameskip = 0`. The fill confs therefore carry the scaler and accept 3-5 fps, or take the scaler out and leave the DOS raster in the middle of the panel |
-| a Descent gallery pair that is byte-identical and reads `FPS 0, 100%/RT` | the DOS side is parked, not the window: both releases wait at their own `SELECT PILOT / <CTRL-D> DELETES / <CREATE NEW> MIKE` menu, and DOSBox-X's `changedLines` early-out in `EndUpdate` stops redrawing completely when the DOS screen has not changed, so the compositor keeps being handed the same bytes and the readout reads FPS 0 at full real time. The earlier version of this row - no synthetic keystroke reaching the window at all - is what a later round proved wrong: the seat runs `ydotoold --socket-path /tmp/.ydotool_socket --socket-ownership 0666` (pid 23672) next to `seatd` (pid 831), and `ydotool key 28:1 28:0` (Enter), `57:1 57:0` (Space), `1:1 1:0` (Escape) and `click 1` do reach the window - they are what cleared the IPX card, created the pilot and jumped the briefing film into the mine. What the readout is for is telling these two states apart, since a loading bar animates at FPS > 0 too and a mine animates at FPS > 0 too, and the only difference visible from the seat is the game's own overlay |
-| the window fills but the DOS side never leaves its own boot films, and the readout says `200 cycles/ms` | `[cpu] cycles = max` asks DOSBox-X to raise the count until a full game loop fits inside the frame, and at the fill route a loop never fits, so `cycleup = 10` / `cycledown = 20` percent walk it down to its 200/ms floor and the DOS side gets 14-58% of real time. The fill confs therefore set an explicit count (`cycles = 10000` / `20000`), which is what put the DOS side at 100%/RT and got both games to their mines |
+| a maximised window that runs 3-5 fps in the mine and reads 21-55%/RT, while the same maximised window at `scaler = none` runs 10-20 fps at 99-101%/RT | the fill is done by the xBRZ scaler, and its destination is the window's own 4:3 clip box - `xBRZ_PostScale` at `output_surface.cpp:679` is handed `sdl.clip.w`/`sdl.clip.h`, which `:146-:149` and `aspectCorrectFitClip` at `:147` set to 1.5M px at the panel against 53.2k px in the 320x200 window - so that software blit eats the little of one core the DOS side does not already cost, and the DOS side is handed 21-55% of real time. `[render] frameskip` is not the lever: `sdlmain.cpp:1139` answers `(void)frameskip;//UNUSED` and the measured `frameskip = 2` conf reads 24-54% against the 21-55% at `frameskip = 0`. The fill confs therefore carry the scaler and accept 3-5 fps, or take the scaler out and leave the DOS raster in the middle of the panel |
+| a Descent gallery pair that is byte-identical and reads `FPS 0, 100%/RT` | the DOS side is parked, not the window: both releases wait at their own `SELECT PILOT / <CTRL-D> DELETES / <CREATE NEW> MIKE` menu, and DOSBox-X's `changedLines` early-out in `EndUpdate` stops redrawing completely when the DOS screen has not changed, so the compositor keeps being handed the same bytes and the readout reads FPS 0 at full real time. The earlier version of this row - no synthetic keystroke reaching the window at all - is what a later round proved wrong: the seat runs `ydotoold --socket-path /tmp/.ydotool_socket --socket-ownership 0666` (the process) next to `seatd` (the process), and `ydotool key 28:1 28:0` (Enter), `57:1 57:0` (Space), `1:1 1:0` (Escape) and `click 1` do reach the window - they are what cleared the IPX card, created the pilot and jumped the briefing film into the mine. What the readout is for is telling these two states apart, since a loading bar animates at FPS > 0 too and a mine animates at FPS > 0 too, and the only difference visible from the seat is the game's own overlay |
+| the window fills but the DOS side never leaves its own boot films, and the readout says `200 cycles/ms` | `[cpu] cycles = max` asks DOSBox-X to raise the count until a full game loop fits inside the frame, and at the fill route a loop never fits, so `cycleup = 10` / `cycledown = 20` percent walk it down to its 200/ms floor and the DOS side gets 14-58% of real time. The fill confs therefore set an explicit count (`cycles = 10k` / `20k`), which is what put the DOS side at 100%/RT and got both games to their mines |
 | `SETUP.EXE` will not draw on a `vgaonly` machine | the Epic-style setup wants a screen wider than 320x200 to draw its own; `d1setup.conf` is the one run that needs `svga_s3` |
 | `--enable-sdl2 was specified, but SDL2 was not found` | the `AM_PATH_SDL2` fallback wants `sdl2-config`, which libsdl2's main-package-only `BINCONFIG` leaves out of this sysroot; the pkg-config branch is the one that answers, and it needs the `pkgconfig` class's tool |
 | measuring says `ModuleNotFoundError: No module named 'PIL'` | the seat has no PIL; shot measurement runs on the build host with `tools/shotstat.py` |
@@ -456,8 +456,8 @@ all switches the tree's own `configure.ac` already has. `dosbox-x_git.bb` builds
       = x11` and `fullscreen = true` are still the dead routes measured here, and so is `[render]
       frameskip`, which `sdlmain.cpp:1139` answers `(void)frameskip;//UNUSED` to - the 640x417 crop
       route that used to make these dumps keeps its measurement above
-- [x] the keystroke route exists on the seat with nobody at a keyboard: `seatd` (pid 831) and
-      `ydotoold --socket-path /tmp/.ydotool_socket --socket-ownership 0666` (pid 23672) are both on
+- [x] the keystroke route exists on the seat with nobody at a keyboard: `seatd` (the process) and
+      `ydotoold --socket-path /tmp/.ydotool_socket --socket-ownership 0666` (the process) are both on
       it, and `ydotool key 28:1 28:0` (Enter), `57:1 57:0` (Space), `1:1 1:0` (Escape) and `click
       1` do reach the emulator's window - they are what cleared the IPX card, created the pilot and
       jumped both briefing films into their mines
@@ -466,7 +466,7 @@ all switches the tree's own `configure.ac` already has. `dosbox-x_git.bb` builds
       held arrow keys rather than with the mouse
 - [x] a playback route to in-game frames, for Descent 2: its Interactive Demo plays its own recording
       and draws its own `DEMO PLAYBACK (n% DONE)` overlay, so the gallery pair above is a playback and
-      not a flight, and the release's own `D2DEMO.DEM` 355,173 B is that recording. The same route is
+      not a flight, and the release's own `D2DEMO.DEM` 360 kB is that recording. The same route is
       not available for Descent 1, whose tree holds no demo file at all, so its mine comes from `NEW GAME`
 - [ ] a `PRINT SCREEN` route, which would leave the proof inside the mounted DOS tree rather than in
       a compositor capture: the release's section 6 `DEMOS & SCREENSHOTS` says demo files play back and
@@ -490,11 +490,11 @@ all switches the tree's own `configure.ac` already has. `dosbox-x_git.bb` builds
 
 The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `dosbox-x` leaves the build as `2026.10.01-r0.01`:
 
-| deb | size | md5 |
-| --- | --- | --- |
-| `dosbox-x_2026.10.01-r0.01_arm64.deb` | 6,021,732 B | `e1b8c5aaa972b38cdbfaf2b96c10032f` |
-| `dosbox-x-dbg_2026.10.01-r0.01_arm64.deb` | 20,667,600 B | `e02da356db4d192e67f29e76728fc555` |
-| `dosbox-x-dev_2026.10.01-r0.01_arm64.deb` | 3,288 B | `712c28a92ef01c578a88eed31ba59493` |
-| `dosbox-x-src_2026.10.01-r0.01_arm64.deb` | 7,498,784 B | `d5259e9f9c15a2700d6407c182ea057f` |
+| deb |
+| --- |
+| `dosbox-x_2026.10.01-r0.01_arm64.deb` |
+| `dosbox-x-dbg_2026.10.01-r0.01_arm64.deb` |
+| `dosbox-x-dev_2026.10.01-r0.01_arm64.deb` |
+| `dosbox-x-src_2026.10.01-r0.01_arm64.deb` |
 
-The base deb installs 4 files: `/usr/bin/dosbox-x` at 15,717,824 B md5 `2531964ba92baa2a0eb460328bb28651` plus the share's reference confs and its `FREECG98.BMP`. The seat's pin is the same version, so the install replaces it in place.
+The base deb installs 4 files: `/usr/bin/dosbox-x` at 16 MB plus the share's reference confs and its `FREECG98.BMP`. The seat's pin is the same version, so the install replaces it in place.

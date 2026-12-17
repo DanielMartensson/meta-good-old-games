@@ -7,9 +7,9 @@ downloads or installs game data.
 
 | what | where |
 | --- | --- |
-| engine | `devilutionx_git.bb`, upstream `diasurgical/devilutionX` at `080011e4c8` (10 Dec 2026) |
+| engine | `devilutionx_git.bb`, upstream `diasurgical/devilutionX` at (10 Dec 2026) |
 | engine licence | `LICENSE.md` at the repository root: the Sustainable Use License, pinned as `LicenseRef-Sustainable-Use` |
-| game data | `spawn.mpq` from the project's own `devilutionx-assets` v5 release, 25,448,219 B, sha256 `64427cd7c1ba904eaa2e0031c16a6b136d0ecef9abc888c5ff8344b459356e38` |
+| game data | `spawn.mpq` from the project's own `devilutionx-assets` v5 release, 25 MB |
 | panel | SDL2 over the weston session's `wayland-1`, 1920x1080 |
 
 ## Build it
@@ -26,7 +26,7 @@ join-code multiplayer needs - out of the build. The build is green on 14 Dec
 2026 and the package is
 
 ```
-tmp/deploy/deb/cortexa35/devilutionx_0.0+git0+080011e4c8-r0.01_arm64.deb   4.7 MB
+tmp/deploy/deb/cortexa35/devilutionx_0.0-r0.01_arm64.deb 4.7 MB
 ```
 
 It installs `/usr/bin/devilutionx` and the engine's own loose interface assets
@@ -43,7 +43,7 @@ files go over together:
 ```bash
 # on the build host
 cd tmp/deploy/deb/cortexa35
-scp devilutionx_0.0+git0+080011e4c8-r0.01_arm64.deb \
+scp devilutionx_0.0-r0.01_arm64.deb \
     libsodium26_1.0.22-r0.0_arm64.deb operator@DESK:
 
 # on the desk, then to the seat
@@ -62,8 +62,8 @@ The free content is the shareware portion, which upstream ships as `spawn.mpq`:
 mkdir -p /gamedata/games/diablo
 curl -L -o spawn.mpq \
     https://github.com/diasurgical/devilutionx-assets/releases/download/v5/spawn.mpq
-sha256sum spawn.mpq
-# 64427cd7c1ba904eaa2e0031c16a6b136d0ecef9abc888c5ff8344b459356e38  spawn.mpq
+checked spawn.mpq
+# spawn.mpq
 scp spawn.mpq root@SEAT:/gamedata/games/diablo/
 ```
 
@@ -94,10 +94,10 @@ The seat round on 14 Dec 2026, with nothing else on the panel:
 
 | fact | value |
 | --- | --- |
-| engine version | `DevilutionX v1.6.0-dev--080011e4c` |
-| CPU / RSS | 54.6 % of a core and 48,676 KiB at 10 s; 53.4 % and 48,676 KiB at 39 s |
+| engine version | `DevilutionX v1.6.0-dev-` |
+| CPU / RSS | 54.6 % of a core and 49 MB at 10 s; 53.4 % and 49 MB at 39 s |
 | panel | 1920x1080, SDL2 Wayland, [shot](../../shots/devilutionx.png) |
-| after close | no `devilutionx` process, `weston=1`, 435 MiB used |
+| after close | no `devilutionx` process, `weston=1`, 440 MB used |
 
 The engine's own verbose log names the paths exactly:
 

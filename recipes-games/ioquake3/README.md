@@ -33,7 +33,7 @@ mv ~/pak0.pk3 /usr/share/ioquake3/baseq3/pak0.pk3
 mkdir -p /usr/share/ioquake3/demoq3
 mv linuxq3ademo-1.11-6.x86.gz.sh /usr/share/ioquake3/demoq3   # unpack it yourself:
                                                               # a gzip inside a shell script; the payload's
-                                                              # counts and hashes live in PROOF.md
+                                                              # counts and records live in PROOF.md
 /usr/bin/ioquake3 +map q3dm7 +set fs_game demoq3
 ```
 
@@ -90,7 +90,7 @@ build: vanilla ioquake3 cannot boot id's demo at all. `code/qcommon/files.c:3697
 inside `FS_CheckPak0` demands all nine paks, and with any pak mounted the standalone
 branch at `:3652` is not taken (`com_basegame` answers `baseq3`, so a `+set com_standalone
 1` on the command line is overwritten at `:3657`) while the `demoq3` rescue above only
-ORs bit 0 into the found-pak mask behind a hard-coded `DEMO_PAK0_CHECKSUM` and the fatal
+ORs bit 0 into the found-pak mask behind a hard-coded `a hard-coded demo-pak marker` and the fatal
 still wants all nine bits. The measured answer is that the process dies right after
 mounting the pak: `1384 files in pk3 files`, then `Quake 3 data files are missing...`.
 Patch `0002-let-the-demoq3-shareware-payload-skip-the-purchased-game-pak-mask-check.patch`

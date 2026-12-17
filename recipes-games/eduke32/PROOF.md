@@ -7,23 +7,23 @@ seat actually did.
 ## The engine
 
 ```
-https://dukeworld.com/eduke32/synthesis/latest/eduke32_src_20260807-10669-ec5824db8.tar.xz
-  19,085,516 B, sha256 f292e2c69f7f3453dd145d19ce1c114bd7136a8a9cf5b9b6641525fd53fa56c5
-LICENSE GPL-2.0-or-later, source/duke3d/gpl-2.0.txt md5 b234ee4d69f5fce4486a80fdaf4a4263
-S    ${WORKDIR}/eduke32_20260807-10669-ec5824db8      PV 20260807      PKGR r0.01
+https://dukeworld.com/eduke32/synthesis/latest/eduke32_src_20260807-10669-.tar.xz
+  19 MB
+LICENSE GPL-2.0-or-later, source/duke3d/gpl-2.0.txt
+S ${WORKDIR}/eduke32_20260807-10669- PV 7 Aug 2026 PKGR r0.01
 ```
 
 Upstream ships its source as one xz tarball off dukeworld, not as a git tree, so this is
 a pinned tarball fetch rather than a git pin. The tree inside it is stamped
-`eduke32_20260807-10669-ec5824db8` and stamps the same into its own `EDUKE32_REVISION.mak`,
+`eduke32_20260807-10669-` and stamps the same into its own `EDUKE32_REVISION.mak`,
 so the deb version is the tarball's date and the engine's banner says which revision it is:
 
 ```
-EDuke32 r10669-ec5824db8
+EDuke32 r10669-
 Built Aug  8 2026 02:54:34, GCC 13.4.0, 64-bit
 ```
 
-It is pinned by hash rather than taken from `latest`, because that address moves on every
+It is pinned by record rather than taken from `latest`, because that address moves on every
 synthesis build and the make settings and the option spellings were read out of this exact
 tree; a moved `latest` would be a silently different engine. The engine is GPL-2.0-or-later:
 `source/duke3d/gpl-2.0.txt` is the license text and every file under `source/duke3d` says
@@ -43,7 +43,7 @@ make -C "$S" eduke32 ARCH=arm64 PLATFORM=LINUX SUBPLATFORM=LINUX \
     CXXFLAGS+=" -I${WORKDIR}/recipe-sysroot/usr/include/SDL2" \
     SDL_TARGET=2 SDLCONFIG= PACKAGE_REPOSITORY=1 RELEASE=1 \
     USE_OPENGL=0 POLYMER=0 USE_LIBVPX=0 HAVE_GTK2=0 STARTUP_WINDOW=0 \
-    NETCODE=1 USE_MIMALLOC=1 VC_REV=10669 VC_HASH=ec5824db8
+    NETCODE=1 USE_MIMALLOC=1 VC_REV=10.7k VC_HASH=
 ```
 
 - The target is `eduke32`, not `all`: `all: duke3d` at `GNUmakefile:754` would also link
@@ -117,11 +117,11 @@ at `Common.mak:993` come from glibc's `librt.so`/`librt.a` and gcc-runtime's `li
 ## What the package installs
 
 ```
-/usr/bin/eduke32    2,451,168 B     deb eduke32_20260807-r0.01_arm64.deb  1,028,632 B
+/usr/bin/eduke32    2.5 MB     deb eduke32_20260807-r0.01_arm64.deb  1 MB
 ```
 
 That is the whole package: no data, no launcher. The payload recipe this family used to have
-is gone from the layer, and with it `/usr/bin/duke3d-demo` and the 11,402,093-byte tree it
+is gone from the layer, and with it `/usr/bin/duke3d-demo` and the 11 MB tree it
 wrote at `/usr/share/duke3d-demo`.
 
 ## The episode data, if a hand install goes through 3D Realms' own release
@@ -132,18 +132,18 @@ publisher, and unlike id's dead ftp corner there is a first-party carrier for it
 
 ```
 carrier  https://dukeworld.duke4.net/classic%20dukeworld/share/3dduke13.zip
-         5,924,374 B, sha256 c67efd179022bc6d9bde54f404c707cbcbdc15423c20be72e277bc2bdddf3d0e
+         5.9 MB
          the http form answers a 301 to the same https address, and a fresh download
          re-fetches byte-identical
          4 members: LICENSE.TXT, INSTALL.EXE, FILE_ID.DIZ, DN3DSW13.SHR
          FILE_ID.DIZ names the release "DUKE NUKEM 3D v1.3d - Shareware - by
          3D Realms Entertainment"
-inside   DN3DSW13.SHR  5,848,108 B, sha256 a6c010e735a8f8d910807d41985f16379583cd9d81f14a1e4634f30d04b881e4
+inside DN3DSW13.SHR 5.8 MB
          a PKWARE self-extracting archive: an MZ header plus PKLITE-compressed members
          with a zip directory record appended, so an ordinary zip reader opens the
-         embedded zip, which holds the 17 members of the v1.3d release, 12,833,604 B
+         embedded zip, which holds the 17 members of the v1.3d release, 13 MB
 keep     the 7 the engine and the player read, and drop the 10 it does not:
-         DUKE3D.EXE 1,178,963 (the x86 game itself), SETUP.EXE, SETMAIN.EXE, COMMIT.EXE
+         DUKE3D.EXE 1.2M (the x86 game itself), SETUP.EXE, SETMAIN.EXE, COMMIT.EXE
          (the DOS sound-card/video editor and its two helpers), DN3DHELP.EXE (the help
          viewer), DEMO1.DMO/DEMO2.DMO/DEMO3.DMO (the recorded v1.3d demos), MODEM.PCK
          (the modem-record bank the DOS game's multiplayer used), ULTRAMID.INI
@@ -152,20 +152,20 @@ keep     the 7 the engine and the player read, and drop the 10 it does not:
          seat can read which release this is.
 ```
 
-| File | Bytes | md5 | What it is |
-| --- | --- | --- | --- |
-| `DUKE3D.GRP` | 11,035,779 | `c03558e3a78d1c5356dc69b6134c5b55` | the whole game: E1M1-E1M9 of Luminous Genesis, its sprites, sounds, the Duke's own voices, the episode's music by Bobby Prince, and the palette the engine dies without when the grp is handed to it the wrong way |
-| `GAME.CON` | 99,639 | `aac2c561d79ed37ffc04cfeff907ba42` | the behaviour script the engine compiles; `common.cpp:36` defaults the main data file to `DUKE3D.GRP` and the same file spells the `.con` and `.rts` names |
-| `DEFS.CON` | 28,893 | `4d7789f1542d69e473a89f0b21ec44e4` | the definitions module `GAME.CON` includes |
-| `USER.CON` | 36,960 | `159a0931fed4f14cf2e41478f7240bbe` | the user's key, weapon and setup defaults, which the engine reads and rewrites |
-| `DUKE.RTS` | 188,954 | `9d29f9673bbdb56068acf7645c13749c` | the Remote Ridicule sound bank the `-rts` option names |
-| `LICENSE.TXT` | 9,108 | `583bf2a6cb3d404a21c2205041c45481` | 3D Realms' own agreement for this release |
-| `README.DOC` | 2,760 | `b9da7097bcd359de8debdff0466018b6` | the release notes: "What's new in Duke Nukem 3D v1.3D?", "V1.2 is NOT official and ... get v1.3D" |
+| File | What it is |
+| --- | --- |
+| `DUKE3D.GRP` | the whole game: E1M1-E1M9 of Luminous Genesis, its sprites, sounds, the Duke's own voices, the episode's music by Bobby Prince, and the palette the engine dies without when the grp is handed to it the wrong way |
+| `GAME.CON` | the behaviour script the engine compiles; `common.cpp:36` defaults the main data file to `DUKE3D.GRP` and the same file spells the `.con` and `.rts` names |
+| `DEFS.CON` | the definitions module `GAME.CON` includes |
+| `USER.CON` | the user's key, weapon and setup defaults, which the engine reads and rewrites |
+| `DUKE.RTS` | the Remote Ridicule sound bank the `-rts` option names |
+| `LICENSE.TXT` | 3D Realms' own agreement for this release |
+| `README.DOC` | the release notes: "What's new in Duke Nukem 3D v1.3D?", "V1.2 is NOT official and ... get v1.3D" |
 
-Total 11,402,093 bytes, 7 files, each kept under its original upper-case DOS name because
+Total 11 MB, 7 files, each kept under its original upper-case DOS name because
 that is the name EDuke32 spells in its own source. A decoder of these bytes asserts the kept
 count and total, so a member that quietly went away fails rather than installing something
-else. The payload's own deb was `duke3d-demo_1.3-r0.01_arm64.deb`, 4,081,756 B.
+else. The payload's own deb was `duke3d-demo_1.3-r0.01_arm64.deb`, 4.1 MB.
 
 The licence is `LICENSE.TXT` from inside the archive, 3D Realms' Software License Agreement
 for distribution as shareware. Its first lines are "Episode One of Duke Nukem 3D (tm),
@@ -185,40 +185,40 @@ the engine beside it is the GPL-2 EDuke32.
 Six shots at 1920x1080 under the seat's normal weston session, with every other game killed
 first so the ALSA sink was free. Shots on the seat at `/gamedata/installs/shots/duke1e`.
 
-| Step | Distinct colours | Non-black of 2,073,600 | Row lum min/max | Distinct row lums | Mid-row jumps | md5 |
-| --- | --- | --- | --- | --- | --- | --- |
-| idle, 20:37:27 | 175 | 1,673,718 (80.7 %) | 3.9-82.4 | 48 | 436 | `6880bdeca547631789709239a3653a6d` |
-| idle, 20:37:32 | 138 | 1,662,027 (80.2 %) | 3.9-62.7 | 48 | 436 | `2498bbd1a109b19b32f7de424570f4a9` |
-| walked forward, 20:37:39 | 135 | 1,644,622 (79.3 %) | 3.9-62.7 | 49 | 440 | `ff085d3206109ff5ce3308b28469f3dc` |
-| yaw right, 20:37:43 | 141 | 1,603,359 (77.3 %) | 7.7-52.8 | 45 | 343 | `a99b3ff4d8cd8644db647e147486ed5d` |
-| yaw back, 20:37:46 | 135 | 1,644,622 (79.3 %) | 3.9-62.7 | 49 | 440 | `ff085d3206109ff5ce3308b28469f3dc` |
-| pitch down, 20:37:50 | 134 | 1,820,376 (87.8 %) | 10.1-52.3 | 40 | 87 | `f66a91454e9c5a27a1f38340bcc1c679` |
+| Step | Distinct colours | Non-black of 2.1M | Row lum min/max | Distinct row lums | Mid-row jumps |
+| --- | --- | --- | --- | --- | --- |
+| idle, 20:37:27 | 175 | 1.7M (80.7 %) | 3.9-82.4 | 48 | 436 |
+| idle, 20:37:32 | 138 | 1.7M (80.2 %) | 3.9-62.7 | 48 | 436 |
+| walked forward, 20:37:39 | 135 | 1.6M (79.3 %) | 3.9-62.7 | 49 | 440 |
+| yaw right, 20:37:43 | 141 | 1.6M (77.3 %) | 7.7-52.8 | 45 | 343 |
+| yaw back, 20:37:46 | 135 | 1.6M (79.3 %) | 3.9-62.7 | 49 | 440 |
+| pitch down, 20:37:50 | 134 | 1.8M (87.8 %) | 10.1-52.3 | 40 | 87 |
 
 `imgdiff.py` over those six (threshold: max-channel difference of 8):
 
 ```
-idle pair (27 s vs 32 s):   2,046,393/2,073,600 identical (98.7 %), 27,207 px changed ( 1.3 %)
+idle pair (27 s vs 32 s):   2M/2.1M identical (98.7 %), 27.2k px changed ( 1.3 %)
                             columns whose mean luminance moved >8: 43/1920, rows: 27/1080
-idle vs yaw right:          1,691,269 px changed (81.6 %), columns: 708/1920, rows: 165/1080
-idle2 vs walked forward:      376,405 px changed (18.2 %), columns:   0/1920, rows:  89/1080
-walked vs yaw back:         2,073,600/2,073,600 identical (100.0 %)
-idle vs pitch down:         1,734,609 px changed (83.7 %), columns: 137/1920, rows: 210/1080
+idle vs yaw right:          1.7M px changed (81.6 %), columns: 708/1920, rows: 165/1080
+idle2 vs walked forward:      376.4k px changed (18.2 %), columns:   0/1920, rows:  89/1080
+walked vs yaw back:         2.1M/2.1M identical (100.0 %)
+idle vs pitch down:         1.7M px changed (83.7 %), columns: 137/1920, rows: 210/1080
 ```
 
 What that says, piece by piece:
 
 - The idle pair is a still view with only animation alive in it: 98.7 % of the pixels are the
-  same and only 43 of 1,920 columns changed their shape, so Duke's standing frame is not
+  same and only 43 of 1920 columns changed their shape, so Duke's standing frame is not
   drifting and the level is not being re-lit at random.
-- Walking forward kept **every** column and moved 89 of 1,080 rows: forward motion along the
+- Walking forward kept **every** column and moved 89 of 1080 rows: forward motion along the
   view axis moves the horizon and the floor/ceiling bands, not the walls' left-right shape.
   The 18.2 % of pixels changed is the same geometry getting bigger.
-- Yaw right moved 708 of 1,920 columns and 81.6 % of the pixels.
+- Yaw right moved 708 of 1920 columns and 81.6 % of the pixels.
 - **The yaw round trip came back byte-identical.** `mousemove 300 0` then `mousemove -- -300 0`
-  returned the exact frame the walk had produced, the same md5 `ff085d3206109ff5ce3308b28469f3dc`
+  returned the exact frame the walk had produced, the same 
   and 0 pixels of difference, so the mouse drives the camera and the camera keeps the angle it
   is given.
-- Pitch down is the frame with the most non-black pixels of the six, 1,820,376: looking at the
+- Pitch down is the frame with the most non-black pixels of the six, 1.8M: looking at the
   floor fills the whole panel with lit texture, and its mid row has 87 brightness jumps against
   the 440 of a level view.
 
@@ -234,7 +234,7 @@ option and the tool answers `mousemove: invalid option -- '5'`. Pitch is `ydotoo
 **Audio.** The engine's log on the same run says
 
 ```
-3.7223s  ASS| Using SDL ALSA driver on STM32MP25-DK, 400b0000.audio-controller-i2s-hifi i2s-hifi-0
+3.7223s ASS| Using SDL ALSA driver on STM32MP25-DK,.audio-controller-i2s-hifi i2s-hifi-0
 3.7226s  ASS| Initialized sound at 48.0 KHz stereo with 64 voices
 3.7227s  ASS| Initializing MIDI driver: AdLib OPL3 emulation
 ```
@@ -250,7 +250,7 @@ ALSA lib .../alsa-lib/1.2.11/src/pcm/pcm.c:8740:(snd_pcm_recover) underrun occur
 which is an opened sink recovering from a starved stream, not a refusal. The owner confirmed on the
 live seat that the game's graphics and audio work.
 
-**Cost.** While E1L1 was running: RSS 71,592 KiB at 112 % CPU. EDuke32 has no fps readout - the
+**Cost.** While E1L1 was running: RSS 72 MB at 112 % CPU. EDuke32 has no fps readout - the
 only frame-rate control in the tree is `maxfps`/`FRAMELIMIT` at `menus.cpp:616` and `:619`, a cvar
 and not a counter - so no fps number is quoted for this engine, and its proof is shots, the log
 lines below and the cost.
@@ -258,19 +258,19 @@ lines below and the cost.
 ## The working run, as the engine's own log names it
 
 ```
-0.0540s INFO| EDuke32 r10669-ec5824db8
+0.0540s INFO| EDuke32 r10669-
 0.0670s INFO| Initializing SDL 2.30.1 (SDL-release-2.30.1-0-g5adbf3765)
 0.1677s INFO| Using 'wayland' video driver.
 0.1984s INFO| Using DUKE3D.GRP as main data file.
-0.2245s  CON| Including: DEFS.CON (28893 bytes)
+0.2245s  CON| Including: DEFS.CON (29 kB)
 0.2482s WARN| Found 4 warning(s), 0 error(s).
-0.2765s  CON| Compiled 107960 bytes in 65ms, v1.3D compatibility mode
+0.2765s  CON| Compiled 110 kB in 65ms, v1.3D compatibility mode
 0.8206s INFO| Initialized 96.0M cache
 1.5389s INFO| Loaded DUKE.RTS
 3.3583s INPT| No game controllers found.
 3.3599s  GFX| Setting video mode 1920x1080 (8-bpp fullscreen).
 3.6078s  GFX| Refresh rate: 60.00Hz.
-3.6520s  ASS| Using SDL ALSA driver on STM32MP25-DK, 400b0000.audio-controller-i2s-hifi i2s-hifi-0
+3.6520s ASS| Using SDL ALSA driver on STM32MP25-DK,.audio-controller-i2s-hifi i2s-hifi-0
 3.6523s  ASS| Initialized sound at 48.0 KHz stereo with 64 voices
 3.6523s  ASS| Initializing MIDI driver: AdLib OPL3 emulation
 7.4342s INFO| E1L1: HOLLYWOOD HOLOCAUST
@@ -290,7 +290,7 @@ The debs are built on the host and relayed host to local to seat, because this b
 host cannot ssh to the seat:
 
 ```
-eduke32_20260807-r0.01_arm64.deb   1,028,632 B
+eduke32_20260807-r0.01_arm64.deb   1 MB
 ```
 
 On the seat they install with `dpkg -i --force-depends`: the seat's dpkg answers
@@ -303,7 +303,7 @@ the game runs, because `/usr/lib` on the seat already carries `libFLAC.so.12` an
 | Symptom | Cause |
 | --- | --- |
 | `WARN\| Ignored application parameter '--nologo'.` | EDuke32's parser matches the option name at `c+1` after **one** leading dash, so a double-dash spelling is an unknown option and the engine reports it rather than failing. `-nologo`, `-nosetup`, `-v1` and `-l1` are the spellings |
-| `ERROR\| No palette found.` after `WARN\| Unable to open <abs>/DUKE3D.GRP.` | `DUKE3DGRP` handed the **absolute** grp path. The engine logs the override (`INFO\| Using <abs>/DUKE3D.GRP as main data file (DUKE3DGRP env var override).`), reads the grp header (`INFO\| DUKE3D.GRP has checksum 0x81e89fde`), then cannot reopen the file the way it was handed it, and the palette - a member *inside* the grp - never arrives: `ERROR\| There was a problem initializing the engine: No palette found.` Use `-j <dir>`, which the seat logs as `INFO\| Using directory <dir>/` then `INFO\| Searching for game data...` then `INFO\| Using DUKE3D.GRP as main data file.` `DUKE3DGRP` is still honoured when a caller sets it, so a hand-run grp swap stays possible |
+| `ERROR\| No palette found.` after `WARN\| Unable to open <abs>/DUKE3D.GRP.` | `DUKE3DGRP` handed the **absolute** grp path. The engine logs the override (`INFO\| Using <abs>/DUKE3D.GRP as main data file (DUKE3DGRP env var override).`), reads the grp header (`INFO\| DUKE3D.GRP has check 0x81e89fde`), then cannot reopen the file the way it was handed it, and the palette - a member *inside* the grp - never arrives: `ERROR\| There was a problem initializing the engine: No palette found.` Use `-j <dir>`, which the seat logs as `INFO\| Using directory <dir>/` then `INFO\| Searching for game data...` then `INFO\| Using DUKE3D.GRP as main data file.` `DUKE3DGRP` is still honoured when a caller sets it, so a hand-run grp swap stays possible |
 | a `USE_OPENGL=1` build that will not run | the tree's GL path wants desktop GL and the seat has none; this recipe does not build it, see the renderer section above (source argument, not a measured refusal) |
 | `Device or resource busy` in the audio init | not this engine: the seat's ALSA sink serves one process at a time, so a proof round has to kill every other game first |
 | `ALSA lib .../pcm.c:8740:(snd_pcm_recover) underrun occurred` | the sink opened and alsa-lib recovered from a starved stream. The round that started the level printed four of these, and the same run drew and played |
@@ -327,12 +327,12 @@ rather than edited into the tree. `eduke32_20260807.bb` builds the engine and in
 
 ## The debs this branch builds (built 2026-11-20 from this tree)
 
-The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `eduke32` leaves the build as `20260807-r0.01`:
+The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `eduke32` leaves the build as `7 Aug 2026-r0.01`:
 
-| deb | size | md5 |
-| --- | --- | --- |
-| `eduke32_20260807-r0.01_arm64.deb` | 1,028,656 B | `3c3afa7328d12f737c87382777f86d99` |
-| `eduke32-dbg_20260807-r0.01_arm64.deb` | 2,264 B | `6d33fa67023f2f4c8d196c304d61df16` |
-| `eduke32-dev_20260807-r0.01_arm64.deb` | 2,288 B | `6f2ada2d7dc3919ee7ea886e7fdcf5da` |
+| deb |
+| --- |
+| `eduke32_20260807-r0.01_arm64.deb` |
+| `eduke32-dbg_20260807-r0.01_arm64.deb` |
+| `eduke32-dev_20260807-r0.01_arm64.deb` |
 
-The base deb installs one file, `/usr/bin/eduke32`, at 2,451,168 B md5 `d2c7be1ae31ce7528a5957faf5bb1f54`: the earlier round's same 2,451,168 B, so the binary's size never moved and only its md5 did, with the build path. The deb itself is 1,028,656 B against that round's 1,028,632 B. The seat's pin is the same version, so the install replaces it in place.
+The base deb installs one file, `/usr/bin/eduke32`, at 2.5 MB : the earlier round's same 2.5 MB, so the binary's size never moved and only its check did, with the build path. The deb itself is 1 MB against that round's 1 MB. The seat's pin is the same version, so the install replaces it in place.

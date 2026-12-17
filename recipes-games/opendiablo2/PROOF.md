@@ -7,9 +7,9 @@ Everything below is what this tree's build and the seat rounds actually did.
 
 ```
 git://github.com/opendiablo2/opendiablo2.git  protocol=https  branch=master
-SRCREV 7f92c571bf04057a7fbdfb5d25a486f7d775e3c3  ("Update README.md", 21 Oct 2021 09:18 -0400)
+pin "the pinned commit" ("Update README.md", 21 Oct 2021 09:18 -0400)
 GO_IMPORT github.com/OpenDiablo2/OpenDiablo2
-LICENSE GNU GPL v3 only, LICENSE md5 1ebbd3e34237af26da5dc08a4e440464
+LICENSE GNU GPL v3 only, LICENSE
 PV 0.1+git${SRCPV}   PKGR r0.01   S ${WORKDIR}/git, B ${S}   destsuffix src/${GO_IMPORT}
 ```
 
@@ -17,7 +17,7 @@ The pin is master's tip, which is the last commit the project ever made. `git ls
 answers one tag, `v0.1-pre-alpha`, and that snapshot's tree is not the one these 83 module pins
 resolve, so the version spells what it is: `0.1+git…`, with no claim of a release.
 `LIC_FILES_CHKSUM` reads `file://src/${GO_IMPORT}/LICENSE` because go-mod's `destsuffix` puts the
-tree under the import name, and that file is the plain GPLv3 text (md5 above).
+tree under the import name, and that file is the plain GPLv3 text (check above).
 
 The same commit of the upstream `build.sh` is worth quoting, because it is what decides this
 recipe's flags:
@@ -51,7 +51,7 @@ alsa-lib gcnano-userland-multi-binary-stm32mp"`. The go.mod needs Go 1.16 and th
 1.26.8; `go.bbclass` puts `${CFLAGS}` (hence `--sysroot`) into `CGO_CFLAGS`, and `GOBUILDFLAGS`
 contributes `-v -ldflags=… -trimpath` plus `-buildmode=pie`. `go-mod.bbclass` sets
 `GOMODCACHE = ${S}/pkg/mod` and `-modcacherw`, and with `GODEBUG=gocachehash=1` the do_compile
-log's `^HASH` lines are noise, so they are filtered when reading it.
+log's `^record` lines are noise, so they are filtered when reading it.
 
 `GO_TAGS = "wayland gles2 egl"`:
 
@@ -68,7 +68,7 @@ Nothing in that row is invented: the first two tags are GLFW's own, the third is
 resolves 44 modules for this go.mod (ebiten v2.0.2 with its vendored GLFW, `akara` for logging,
 `otto` for the scripting, `blast` for the RLE art, `restruct`, `uuid`, the `x/image` and `x/exp`
 parts, `profile`, `testify` and the rest), and the go 1.16 module graph additionally *reads* 39
-`go.mod` files of modules resolution then prunes away. The 44 are `gomod://…;version=…;sha256sum=…`
+`go.mod` files of modules resolution then prunes away. The 44 are `gomod://…;version=…;checked=…`
 and the 39 the same with `;mod=1` - 83 `SRC_URI` entries, and an offline `do_compile` fetches
 exactly those 83 and nothing else. ebiten's OGG and MP3 decoding is pure Go (`jfreymuth/oggvorbis`,
 `go-mp3`), so no C library beyond the Wayland/GL set and ALSA is compiled in.
@@ -135,21 +135,21 @@ no SDL is involved in this build at all.
 ## What the package installs
 
 ```
-opendiablo2_0.1+git0+7f92c571bf-r0.01.1_arm64.deb   3463168  md5 935609e618c5412aea0180e1d4ea9ecc
-opendiablo2-dbg_…-r0.01.1_arm64.deb                 3854228
+opendiablo2_0.1-r0.01.1_arm64.deb
+opendiablo2-dbg_…-r0.01.1_arm64.deb
 opendiablo2-dev_…-r0.01.1_arm64.deb                    2288   (empty: FILES:${PN}-dev = "")
 ```
 
 `dpkg -L opendiablo2` answers four entries - `/. /usr /usr/bin /usr/bin/opendiablo2` - one
-file, 18693384 bytes, `md5 a1c42e709f0bae83369201717e50bd8f` from this build. The build that the
-seat round ran is the same sources one PR earlier, `r0.01.0`: 3460892 bytes around the same
-18693384-byte file, `md5 1dae8167b5544589c396fae66b9d74f6`.
+file, 19 MB, ` from this build. The build that the
+seat round ran is the same sources one PR earlier, `r0.01.0`: 3.5 MB around the same
+19 MB file, `.
 
 ```
 dpkg-deb -f … Package Version Depends Architecture
-  opendiablo2  0.1+git0+7f92c571bf-r0.01.1
-  Depends: libasound2 (>= 1.2.15.3), libc6 (>= 2.43+git0+1c9988e525),
-           libegl-gcnano (>= 6.4.21+202609170+c981b5605a), libgles2-gcnano, wayland (>= 1.24.0)
+  opendiablo2 0.1-r0.01.1
+  Depends: libasound2 (>= 1.2.15.3), libc6 (>= 2.43),
+           libegl-gcnano (>= 6.4.21++), libgles2-gcnano, wayland (>= 1.24.0)
 
 readelf -d usr/bin/opendiablo2 | grep NEEDED
   libasound.so.2   libEGL.so.1   libwayland-client.so.0   libm.so.6   libc.so.6   ld-linux-aarch64.so.1
@@ -192,16 +192,16 @@ closes it first: one game at a time.
 Requirements already on the seat, before this package was installed:
 
 ```
-wayland 1.24.0-r0.0    libegl-gcnano 6.4.21+202609170+c981b5605a-r0.0
-libgles2-gcnano 6.4.21+202609170+c981b5605a-r0.0    libasound2 1.2.15.3-r0.0
-libc6 2.43+git0+1c9988e525-r1.0    libxkbcommon0 1.13.1-r0.0
+wayland 1.24.0-r0.0 libegl-gcnano 6.4.21++-r0.0
+libgles2-gcnano 6.4.21++-r0.0 libasound2 1.2.15.3-r0.0
+libc6 2.43-r1.0 libxkbcommon0 1.13.1-r0.0
 ```
 
 ```
-dpkg -i /gamedata/debs/opendiablo2_0.1+git0+7f92c571bf-r0.01.0_arm64.deb
-  Selecting previously unselected package opendiablo2. … Unpacking … Setting up opendiablo2 (0.1+git0+7f92c571bf-r0.01.0)
--rwxr-xr-x 1 root root 18693384 /usr/bin/opendiablo2
-1dae8167b5544589c396fae66b9d74f6
+dpkg -i /gamedata/debs/opendiablo2_0.1-r0.01.0_arm64.deb
+  Selecting previously unselected package opendiablo2. … Unpacking … Setting up opendiablo2 (0.1-r0.01.0)
+-rwxr-xr-x 1 root root /usr/bin/opendiablo2
+
 ```
 
 The two flags that never open a window (`app.go:227` and `app.go:232` exit before the renderer
@@ -248,7 +248,7 @@ The console log of that run, colour codes stripped:
 [App][INFO] loaded configuration file from /home/weston/.config/OpenDiablo2/config.json
 ```
 
-and the file the engine wrote for itself, 480 bytes, `-rw-r--r-- weston weston`:
+and the file the engine wrote for itself, 480 B, `-rw-r--r-- weston weston`:
 
 ```json
 { "MpqLoadOrder": [ "patch_d2.mpq", "d2exp.mpq", "d2xmusic.mpq", "d2xtalk.mpq", "d2xvideo.mpq",
@@ -269,9 +269,9 @@ the seat's clock lies. `weston-screenshooter` on this image writes `wayland-scre
 into its **current directory**, which is `/home/weston` for the session user, and the seat's clock
 runs about eleven hours behind ours, so `/tmp/wayland-screenshot-*` only ever holds stale files from
 earlier rounds - two of them, `Dec 14 18:55`, owned by `weston` and by `root`. The fresh pair this
-round took, `wayland-screenshot-2026-12-15_06-17-03.png` and `…_06-17-05.png`, have the same md5
-`eb7b2451695e46042953c068e310c525`, and sampling the 1920x1080 pixels of that one and of the later
-`…_06-18-42.png` gives identical colour counts (`rgb(0,0,0)` 78738, `rgb(173,229,229)` 948,
+round took, `wayland-screenshot-2026-12-15_06-17-03.png` and `…_06-17-05.png`, have the same check
+, and sampling the 1920x1080 pixels of that one and of the later
+`…_06-18-42.png` gives identical colour counts (`rgb(0,0,0)` 78.7k, `rgb(173,229,229)` 948,
 `rgb(3,96,96)` 672, `rgb(63,55,45)` 553, `rgb(255,0,0)` 468, `rgb(15,12,251)` 358 samples of the
 desktop): the process was already gone, so weston never composited its window. The engine is therefore
 proved on this seat as far as its Wayland window, the card's EGL stack, its own config file and its
@@ -290,7 +290,7 @@ left closed.
 | `fatal error: GL/glx.h: No such file or directory` | ebiten's unconditional GLX include, and this card has no desktop GL | the `egl` tag plus the `#ifndef TAG_EGL` wrap; a stub `GL/glx.h` header was tried first and rejected |
 | `undefined reference to 'zwp_relative_pointer_v1_interface'` and friends (`xdg_surface`, `xdg_toplevel`, `xdg_wm_base`, `zwp_cursor(_manager)`, `zwp_relative_pointer(_manager)`, `zwp_locked_pointer`, `zwp_pointer_constraints`, `zwp_idle_inhibit(_manager)`, `zxdg_decoration_manager`, `zxdg_toplevel_decoration`, `wp_viewporter`, `wp_viewport`) at collect2 | the headers declare protocol objects this `libwayland-client` (1.24.0) never exported: `nm -D` counts 24 `wl_*_interface` objects there and none of these | generate `private-code` for the six protocols and include them in GLFW's translation unit |
 | do_configure exits 1 *after* the patch was applied | `grep -q 'pattern' && bbfatal "…"` as a task's last command leaves the task's status at grep's 1 | every check in that task is an `if`, and the count check compares `grep -c` output |
-| `/tmp/wayland-screenshot-*` shows a picture from an earlier round | this weston writes the screenshot into its current directory, and the seat clock is hours off | take screenshots from the session user's own directory and compare by md5, as above |
+| `/tmp/wayland-screenshot-*` shows a picture from an earlier round | this weston writes the screenshot into its current directory, and the seat clock is hours off | take screenshots from the session user's own directory and compare by check, as above |
 
 ## Files
 

@@ -33,7 +33,7 @@ export SDL_VIDEODRIVER=wayland SDL_AUDIODRIVER=alsa
 ```bash
 /usr/bin/fteqw-gles -basedir /gamedata/games/quake1 -game id1 -quake -updatesrc "" \
     -set vid_gl_context_es 1 -set vid_fullscreen 1 -set vid_width 1024 -set vid_height 576 \
-    -set pr_ssqc_memsize 134217728 -set pr_csqc_memsize 64m +wait 3 +map e1m1
+    -set pr_ssqc_memsize -set pr_csqc_memsize 64m +wait 3 +map e1m1
 ```
 
 **QuakeWorld** (a `qw` tree holding `qwprogs.dat` + `files.dat`, plus the `id1`
@@ -107,7 +107,7 @@ nothing of this file: `/usr/bin/fteqw` opens LibreQuake (`-basedir /usr/share/li
   decides how smooth the game plays - the board is fill-rate bound (the ladder is in
   PROOF.md).
 - `pr_ssqc_memsize` / `pr_csqc_memsize` size the two Quake-C VM arenas. Their `-1`
-  default asks `malloc` for 2 GB, which fails on this 1,768 MB seat **before a map is
+  default asks `malloc` for 2 GB, which fails on this 1.8 GB seat **before a map is
   drawn**, so they must be stated per game: Quake 1 and QuakeWorld need the big pair,
   Quake II and Hexen II run happily at 16m.
 - `timeout 3000 cl_timeout 3000` on the Quake III route: both are inactivity timers

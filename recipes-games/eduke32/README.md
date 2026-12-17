@@ -41,7 +41,7 @@ mkdir -p /gamedata/games/duke3d && mv duke3d/* /gamedata/games/duke3d/
 
 `DN3DSW13.SHR` is a PKWARE self-extracting archive (an MZ header plus PKLITE-compressed
 members with a zip directory record appended), so an ordinary zip reader opens it. The
-release's own byte counts and hashes are in `PROOF.md` beside this recipe rather than here.
+release's own byte counts and records are in `PROOF.md` beside this recipe rather than here.
 Keep
 the seven files above and drop the ten the seat has no use for: `DUKE3D.EXE`, `SETUP.EXE`,
 `SETMAIN.EXE`, `COMMIT.EXE`, `DN3DHELP.EXE`, `DEMO1.DMO`/`DEMO2.DMO`/`DEMO3.DMO`,

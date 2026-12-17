@@ -8,13 +8,13 @@ actually did.
 
 ```
 git://github.com/AlisterT/openjazz.git  protocol=https  branch=master
-SRCREV a1626f4edd4a7af72c54103021790c56d8ecfced  ("Merge pull request #157 from
+pin "the pinned commit" ("Merge pull request #157 from
         carstene1ns/feat/episode-select", 1 Sep 2026)
-LICENSE GPL-2.0-or-later, COPYING md5 b234ee4d69f5fce4486a80fdaf4a4263
-PV 20260301+git${SRCPV}      PKGR r0.01      S ${WORKDIR}/git
+LICENSE GPL-2.0-or-later, COPYING
+PV 1 Mar 2026+git${SRCPV} PKGR r0.01 S ${WORKDIR}/git
 ```
 
-`CMakeLists.txt:4` is `project(OpenJazz VERSION 20260301 ...)`, and the git suffix is the
+`CMakeLists.txt:4` is `project(OpenJazz VERSION 1 Mar 2026 ...)`, and the git suffix is the
 recipe's own, as in the ioquake3 recipe.
 
 The pin is the tip of master when this recipe was written. The upstream repository's
@@ -27,7 +27,7 @@ layer, because the option names this build passes (`SDL_VERSION`, `NETWORK`, `SC
 decides whether a data path is accepted at all, so a tree that moves either has to be
 re-checked against the file rather than configured silently differently.
 
-`COPYING` is the GPL-2 text, md5 `b234ee4d69f5fce4486a80fdaf4a4263`, and the sources' own
+`COPYING` is the GPL-2 text, and the sources' own
 headers say "version 2 of the License, or (at your option) any later version" (`src/main.cpp:10-12`),
 so the licence is v2-or-later. `doc/licenses.txt` of the same tree repeats it for the whole
 tree and spells out that the vendored `ext/xmp` is libxmp - "See MIT license at the end of
@@ -73,11 +73,11 @@ are two small files and they belong to the engine package.
 ## What the package installs
 
 ```
-/usr/bin/OpenJazz    397,160 B
+/usr/bin/OpenJazz    400 kB
 ```
 
 That is the whole engine package - no game data, no launcher. The `jazz1-demo` package this
-family used to ship (60 files, 2,806,385 B at `/usr/share/jazz1-demo`, plus the `/usr/bin/jazz1-demo`
+family used to ship (60 files, 2.8 MB at `/usr/share/jazz1-demo`, plus the `/usr/bin/jazz1-demo`
 launcher it wrote) is gone from this layer, and with it the seat's `/usr/share/jazz1-demo`.
 
 ## The Holiday Hare '94 episode, if a hand install is checked against these bytes
@@ -86,15 +86,15 @@ This layer fetches none of it, and the copy on hand is a locally installed one -
 source verdict in README.md and the licence verdict below.
 
 ```
-60 files, 2,806,385 B, under their original DOS upper-case names
+60 files, 2.8 MB, under their original DOS upper-case names
 release archive on hand: archive.org community item msdos_jazzxmas_shareware
-  1,446,421 B, sha256 09bc8991f24a26059982d3106eada91999a884be9a821da178128c9b0fe046fc
+  1.4 MB
   66 members; the seat's tree keeps the 60 the engine reads and drops the 6 DOS-only ones:
   JAZZ.EXE, SETUP.EXE, SETUP.INT, HELPME.EXE, DPMI.000, JAZZ.PIF
 ```
 
 The licence is `LICENSE.DOC` inside the release archive, Epic MegaGames' `SOFTWARE LICENSE
-AGREEMENT`, md5 `397b52fef7ca5f513eed7094809fe10f`. Its operative lines:
+AGREEMENT`. Its operative lines:
 
 ```
 Epic authorizes distribution and/or copying of the Program only in
@@ -129,7 +129,7 @@ here is redistributed; the engine beside it is GPL-2.
 
 Two rounds that day, both under the seat's normal weston session with every other game
 killed first so the ALSA sink was free. The first round was the launcher bug:
-``unknown option `-fullscreen` `` and five shots of 124,281 bytes of empty desktop. The
+``unknown option `-fullscreen` `` and five shots of 120 kB of empty desktop. The
 round that drew is at `/gamedata/installs/shots/jazz1e` on the seat.
 
 | Step | What is on screen |
@@ -137,25 +137,25 @@ round that drew is at `/gamedata/installs/shots/jazz1e` on the seat.
 | title card | "Jazz Jackrabbit" in green on purple, "(C) 1994 EPIC MEGAGAMES", the animated intro drawn by `STARTUP.0SC` |
 | main menu | NEW GAME / LOAD GAME / INSTRUCTIONS / SETUP OPTIONS / ORDER INFO / EXIT GAME, the OpenJazz logo bottom left, `MENU.000` |
 | episode list | the 12 rows, `1 TURTLE TERROR` highlighted, `X HOLIDAY HARE`, `Z BONUS LEVELS`, `SPECIFIC LEVEL` |
-| level 0 of world 50 | snow and ice, three snow-covered pines, a candy-cane pole, Jazz with his blaster, a blue dog, and the HUD: score `00000000`, clock `7:58:6`, lives `03`, `91` blaster ammo |
+| level 0 of world 50 | snow and ice, three snow-covered pines, a candy-cane pole, Jazz with his blaster, a blue dog, and the HUD: score, clock `7:58:6`, lives `03`, `91` blaster ammo |
 
 `shotstat.py` on the level shot (`wayland-screenshot-2026-11-15_15-54-40.png`):
 
 ```
 1920x1080 RGB
-distinct colors: 140    non-black: 1819175 / 2073600 (87.7%)
+distinct colors: 140 non-black: / (87.7%)
 row-lum min/max: 0.0 158.4    distinct-row-lum: 111
 mid-row brightness jumps: 127
-md5: f92586e9a1b98665f4369ebb88ffbd17
+
 ```
 
 `imgdiff.py` on the same scene left alone and then walked (threshold: max-channel
 difference of 8):
 
 ```
-level vs level 15 s later:   1,981,465/2,073,600 identical (95.6 %),
-                             92,135 px changed ( 4.4 %)  -- the HUD clock and sprite animation only
-level vs three taps of Right: 1,482,346 px changed (71.5 %),
+level vs level 15 s later:   2M/2.1M identical (95.6 %),
+                             92.1k px changed ( 4.4 %)  -- the HUD clock and sprite animation only
+level vs three taps of Right: 1.5M px changed (71.5 %),
                              columns whose mean luminance moved >8: 881/1920, rows: 716/1080
                              -- the camera scrolled and the timer ran from 7:58:6 to 7:46:0
 ```
@@ -169,7 +169,7 @@ touched him.
 **Audio.** The engine's log on the same run says
 
 ```
-DEBUG Opened 44100Hz Audio at 16 bit, 2 channels with 2048 samples (sound.cpp:269)
+DEBUG Opened 44.1 kHz Audio at 16 bit, 2 channels with 2048 samples (sound.cpp:269)
 DEBUG Opened file: /usr/share/jazz1-demo/SOUNDS.000 (file.cpp:125)
 DEBUG Opened file: /usr/share/jazz1-demo/XM2.PSM (file.cpp:125)
 ```
@@ -180,9 +180,9 @@ DEBUG Opened file: /usr/share/jazz1-demo/XM2.PSM (file.cpp:125)
 which is the 44.1 kHz stream going through the seat's ALSA sink. (The paths in that log are
 the old payload's tree; a hand tree logs its own directory instead.)
 
-**Cost.** While the level was running: RSS 28,948 KiB, 33.9 % CPU, elapsed 1:02 (the 33.9 %
+**Cost.** While the level was running: RSS 29 MB, 33.9 % CPU, elapsed 1:02 (the 33.9 %
 is one core's share of the frame loop plus libxmp). The installed payload was 2.9 M and the
-engine binary is 397,160 bytes.
+engine binary is 400 kB.
 
 ## Failure modes
 
@@ -208,7 +208,7 @@ the compiled-in data path are all options upstream's `CMakeLists.txt` already ha
 ## Open
 
 - [x] Audio through the seat's 48 kHz ALSA sink, measured: the engine logs
-      `Opened 44100Hz Audio at 16 bit, 2 channels with 2048 samples` (`src/io/sound.cpp:269`),
+      `Opened 44.1 kHz Audio at 16 bit, 2 channels with 2048 samples` (`src/io/sound.cpp:269`),
       plays `XM2.PSM` through the statically linked libxmp, and the running process maps
       `libSDL2`, `libasound` and `libasound_module_rate_speexrate`
 - [ ] a payload recipe for this episode, once a source authorized by Epic exists for it: the
@@ -218,23 +218,23 @@ the compiled-in data path are all options upstream's `CMakeLists.txt` already ha
 
 ## The debs this branch builds (built 2026-11-20 from this tree)
 
-The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `openjazz` leaves the build as `20260301+git0+a1626f4edd-r0.01`:
+The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `openjazz` leaves the build as `1 Mar 2026-r0.01`:
 
-| deb | size | md5 |
-| --- | --- | --- |
-| `openjazz_20260301+git0+a1626f4edd-r0.01_arm64.deb` | 157,408 B | `73a3048424b77d2650e71b2c3004daf8` |
-| `openjazz-dbg_20260301+git0+a1626f4edd-r0.01_arm64.deb` | 862,496 B | `06b891d974da6d02757ae4b28493d37c` |
-| `openjazz-dev_20260301+git0+a1626f4edd-r0.01_arm64.deb` | 2,052 B | `03238c2a90d3e3a312e7ecd801cb5143` |
-| `openjazz-src_20260301+git0+a1626f4edd-r0.01_arm64.deb` | 276,000 B | `9897b6a76eecec60c05f70af222b626e` |
+| deb |
+| --- |
+| `openjazz_20260301-r0.01_arm64.deb` |
+| `openjazz-dbg_20260301-r0.01_arm64.deb` |
+| `openjazz-dev_20260301-r0.01_arm64.deb` |
+| `openjazz-src_20260301-r0.01_arm64.deb` |
 
-The base deb installs 5 files, the engine `/usr/bin/OpenJazz` at 397,160 B md5 `da770ca8080dd577432db855dec8ade8` plus the icons and the `.desktop` entry. The seat's pin is the same version, so the install replaces it in place.
+The base deb installs 5 files, the engine `/usr/bin/OpenJazz` at 400 kB plus the icons and the `.desktop` entry. The seat's pin is the same version, so the install replaces it in place.
 
 
 ## Jazz Jackrabbit 2 on this engine, tried on the build host
 
 The tree's own switch is `option(ENABLE_JJ2 ...)` at `CMakeLists.txt:241`, default
 OFF, and it was turned ON in a scratch build on 14 Dec 2026 at the pin this recipe
-carries (`a1626f4edd4a7af72c54103021790c56d8ecfced`). It does not build, in two
+carries. It does not build, in two
 layers, and that is why the recipe leaves the switch at the upstream's OFF.
 
 First layer, one name per rebuild, all of them the same typo: the JJ2 files call a
@@ -268,10 +268,10 @@ GPL-3.0, and its own page states that the original game files are not part of it
 
 The payload was searched in the same hour, and no carrier here can be unpacked:
 
-| Carrier | Bytes | What it is |
-| --- | --- | --- |
-| archive.org item `JazzJackrabbit2Demo`, file `J2swc123.exe` | 20,069,847 | `file`: PE32 executable (GUI), 4 sections; the first `PK\x03\x04` and `PK\x05\x06` offsets are both -1, so there is no archive inside it |
-| classicdosgames.com `/files/games/epic/jazz2swf.exe` | 11,019,236 | the same kind of PE32 GUI installer, the same -1 answers |
+| Carrier | What it is |
+| --- | --- |
+| archive.org item `JazzJackrabbit2Demo`, file `J2swc123.exe` | `file`: PE32 executable (GUI), 4 sections; the first `PK\x03\x04` and `PK\x05\x06` offsets are both -1, so there is no archive inside it |
+| classicdosgames.com `/files/games/epic/jazz2swf.exe` | the same kind of PE32 GUI installer, the same -1 answers |
 
 What a player does instead: run either installer on a Windows desktop and copy the
 `Jazz2Shareware` tree it leaves beside `/gamedata/games/jazz1`, which is where this

@@ -8,15 +8,15 @@ actually did.
 
 ```
 https://github.com/lavenderdotpet/LibreQuake/releases/download/v0.09-beta/full.zip
-  115,678,161 B, sha256 623e463b35811216244f9ba15e0c45abc1765288650b5e3d36a899b35e4bcf3d
+  120 MB
 LICENSE "BSD-3-Clause & GPL-2.0-only"
-  id1/docs/COPYING              md5 da773883bf8745d2637b3a191dd24fa5   (BSD-3-Clause)
-  id1/docs/misc-docs/COPYING    md5 94d55d512a9ba36caa9b7df079bae19f   (GNU v2, GNU's own)
+  id1/docs/COPYING (BSD-3-Clause)
+  id1/docs/misc-docs/COPYING (GNU v2, GNU's own)
 PV 0.09-beta      PKGR r0.01      S ${WORKDIR}/full
 ```
 
 The assets are addressed by the release tag, so the pin is the tag name in the
-URL and the sha256 of the asset's exact bytes, taken from the release's own
+URL and the check of the asset's exact bytes, taken from the release's own
 asset metadata on GitHub; if the bytes under the tag ever change, `do_fetch`
 fails and the build refuses rather than shipping something else.
 
@@ -31,10 +31,10 @@ version number does not start with digit
 The tag name itself stays in `SRC_URI`, which is what the fetcher resolves.
 
 There is no one-license file at the repository root, hence the combined license
-and the two checksums. Inside the zip, `docs/README-IMPORTANT-LICENCE-INFO`
+and the two records. Inside the zip, `docs/README-IMPORTANT-LICENCE-INFO`
 spells the split out: `docs/COPYING` is the BSD-3 text the project puts on its
 models, textures and sounds, and `docs/misc-docs/COPYING` is the GPL v2 that
-covers the quakec progs (`progs.dat`, `pop.lmp`); the GPL md5 is GNU's own v2
+covers the quakec progs (`progs.dat`, `pop.lmp`); the GPL check is GNU's own v2
 text. The two `file://` names resolve against `S` - the witness being
 `license.bbclass`'s own `srcdir = d.getVar('S')` at line 132 - and without
 `LIC_FILES_CHKSUM` the task stops with:
@@ -46,7 +46,7 @@ license file information (LIC_FILES_CHKSUM)
 
 ## What the zip unpacks to, and what the package installs
 
-Unpacked the zip holds 72 entries and 252,557,855 B, and the whole payload sits
+Unpacked the zip holds 72 entries and 250 MB, and the whole payload sits
 under `full/id1/`. The recipe installs `id1` unchanged as
 `/usr/share/librequake/id1` - `id1` is the Quake protocol's own name for the
 game directory, so the launcher pairs `-basedir /usr/share/librequake -game id1`
@@ -55,7 +55,7 @@ pointing at this tree and ran `-game lq1`; the launcher no longer does.
 
 Inside `id1`:
 
-- `pak0.pak` 94,730,968 B and `pak1.pak` 100,635,264 B - the rebuilt assets;
+- `pak0.pak` 95 MB and `pak1.pak` 100 MB - the rebuilt assets;
 - `maps/lqdm1..lqdm13` as loose `.bsp`/`.lit` pairs: thirteen deathmatch maps,
   and that is the whole map list - `+listmaps` on the seat prints `lqdm1..lqdm13`
   only. There is no campaign and no demos in this payload, so the honest
@@ -65,8 +65,8 @@ Inside `id1`:
   (the COPYING pair, `README-IMPORTANT-LICENCE-INFO`, the `style_*.cfg` set)
   and `dev.cfg`, `zoom90.cfg`, `zoom120.cfg` as loose configs.
 
-Installed that is 63 files and 242 MB on the seat; the deb payload manifest on
-the build host has md5 `f32912dd562e45f075119cffc777f9d3`.
+Installed that is 63 files and 240 MB on the seat; the deb payload manifest on
+the build host has.
 
 `cp -a` keeps the zip's own uid - unzip extracted `full/id1` as the user running
 bitbake - and `do_package_qa` calls that host contamination:
@@ -89,8 +89,8 @@ ran its launcher's defaults and nothing else on the command line:
 /usr/bin/fteqw +wait 3 +map lqdm3
   +status over the running game:
     current map : lqdm3 (Hyperborea)
-    entities : 60/60/131072 (mem: 3.2%)
-    models 50/16384   sounds 79/4096   gamedir : qw
+    entities : 60/60/ (mem: 3.2%)
+    models 50/16.4k sounds 79/4096 gamedir : qw
   log proof (WAYLAND_DEBUG=1):
     Setting mode 1024*576 32bpp OpenGLES2+
     wl_surface@19.damage(0, 0, 1024, 768)
@@ -99,11 +99,11 @@ ran its launcher's defaults and nothing else on the command line:
     Initing default SDL audio device.
   fps: 37.0 steady over the measured 20 s (three runs: 37.0, 37.0, 37.0;
        at the seat's own 1920x1080 the same map ran at 14.0)
-  cost while it ran (from /proc, 6 s apart): 85 % of one core, rss 146984 kB
-  ps beside it: VSZ 1041076 KB  RSS 147104 KB  %CPU 94.0
+  cost while it ran (from /proc, 6 s apart): 85 % of one core, rss 150 MB
+  ps beside it: VSZ 1 GB  RSS 150 MB  %CPU 94.0
   free -m while it ran: 1768 total, 464 used, 1304 available
   screenshot of a rendered world: ~/.local/share/quake/fte/screenshots/
-    fte-20261111025415-0.png, 128171 B
+    fte--0.png, 130 kB
 ```
 
 The fps is counted as the `wl_surface@19.commit()` lines of the game's own
@@ -115,9 +115,9 @@ by weston at the smaller buffer, so mouselook still works, and the audio line
 is the ALSA default the OS layer's `alsa-state` fix buys.
 
 The older round's shape is kept beside it for the comparison: at the seat's own
-1920x1080 the same map ran at `VIRT 620080 KB / RES 55672 KB / SHR 10832 KB /
-%CPU 0.0 -> 16.7` with the seat's monitor reading ~240-277 MB used of its 1768
-MB. The busybox `top` truncates the process name to `fteqw-g+`, so a `ps`
+1920x1080 the same map ran at `VIRT 620 MB / RES 56 MB / SHR 11 MB /
+%CPU 0.0 -> 16.7` with the seat's monitor reading ~240 MB to 280 MB used of its 1.8 GB
+1768. The busybox `top` truncates the process name to `fteqw-g+`, so a `ps`
 filter on the game never matches on this board; `top -b -n 1` does, and `ps -o
 ... -p <pid>` off `/proc` does.
 
@@ -130,10 +130,10 @@ padded up to the next 4:3 one.
 ## The seat's tree, and how it was verified
 
 The tree the seat carries today is a `cp` of this payload rather than a `dpkg
--i` of its deb: with the 242 MB already in place the seat's own filesystem
-answers 91 % used, ~404 MB free, and a 252 MB deb plus its extraction does not
+-i` of its deb: with the 240 MB already in place the seat's own filesystem
+answers 91 % used, ~400 MB free, and a 250 MB deb plus its extraction does not
 fit beside the tree it replaces. The copy was verified against the deb's own
-payload instead: all 63 files answer `OK` to a `md5sum -c` of the deb's
+payload instead: all 63 files answer `OK` to a `checked` of the deb's
 manifest run from `/`, so the bytes the recipe installs and the bytes the seat
 plays are one and the same.
 
@@ -157,7 +157,7 @@ installed unchanged, and no patch of any kind is involved.
 
 - [x] free both ways, and one download for a whole game: the BSD-3/GPL-2 split is
       stated by the repo's own `README-IMPORTANT-LICENCE-INFO` inside the payload,
-      and the sha256 pin means a moved asset fails `do_fetch` rather than
+      and the check pin means a moved asset fails `do_fetch` rather than
       shipping something else
 - [ ] the seat's copy made a real `dpkg -i` one day: it needs the rootfs to have
       room for the deb and its extraction beside (or instead of) the tree first
@@ -166,10 +166,10 @@ installed unchanged, and no patch of any kind is involved.
 
 The whole layer was built again from this restructured tree at its own path: `bitbake chocolate-doom fteqw ioquake3 eduke32 dosbox-x openjazz xash3d-fwgs librequake openarena opennowlite` ran green on the build host's `stm32mp25-watermelon-wine-1a` machine, and this recipe's own task chain re-ran inside that run, so the numbers below are this tree's and not the ones an earlier round happened to record. `librequake` leaves the build as `0.09-beta-r0.01`:
 
-| deb | size | md5 |
-| --- | --- | --- |
-| `librequake_0.09-beta-r0.01_arm64.deb` | 97,768,344 B | `c24f6c0e171321fe6b09d39f239dae67` |
-| `librequake-dbg_0.09-beta-r0.01_arm64.deb` | 1,472 B | `2ab32bf6066ff46dd8c7127fa8f52b95` |
-| `librequake-dev_0.09-beta-r0.01_arm64.deb` | 1,504 B | `91159c34c1d1e98d430f7b9c7194bf7c` |
+| deb |
+| --- |
+| `librequake_0.09-beta-r0.01_arm64.deb` |
+| `librequake-dbg_0.09-beta-r0.01_arm64.deb` |
+| `librequake-dev_0.09-beta-r0.01_arm64.deb` |
 
-The base deb installs the 63 files of the `id1` tree (61 payload entries plus its directories): the biggest are `usr/share/librequake/id1/pak1.pak` 100,635,264 B md5 `a6af03487571f460791c4a794ce0796f` and `pak0.pak` 94,730,968 B md5 `183f23bac3bda0f7d53ea1b4242aa390`. Its task chain did not re-run in this build, so the deb here is the one the earlier round wrote and its md5 is still that round's: this tree's recipe hashes match it, which is the honest way of saying the package is unchanged. The seat's tree is a verified copy rather than a `dpkg -i`, for the reason already recorded above: the deb plus its extraction does not fit beside the tree it replaces.
+The base deb installs the 63 files of the `id1` tree (61 payload entries plus its directories): the biggest are `usr/share/librequake/id1/pak1.pak` 100 MB and `pak0.pak` 95 MB. Its task chain did not re-run in this build, so the deb here is the one the earlier round wrote and its check is still that round's: this tree's recipe records match it, which is the honest way of saying the package is unchanged. The seat's tree is a verified copy rather than a `dpkg -i`, for the reason already recorded above: the deb plus its extraction does not fit beside the tree it replaces.

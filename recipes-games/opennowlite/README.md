@@ -42,7 +42,7 @@ none is refused with the count the list answered, more than one is refused with
 every title and id printed, so a launch never starts against a guess and a
 human picks one of them with `--launch-game-id` instead. Both spellings work,
 `--launch-game-name=<name>` and `--launch-game-name <name>`. For the ids on this
-board: the D&D series is `102303211` and Destiny 2 is `100362311`.
+board: the D&D series is and Destiny 2 is.
 
 A launch that finds the dead session of a previous failed allocation - the core's
 own `unresolved-allocation.json`, which otherwise blocks every new game with
@@ -110,7 +110,7 @@ The lite client shares that per-user store, so its launcher re-execs under `runu
 tail -f /dev/null | opennowlite --launch-game-name="dark and darker"
 ```
 
-Measured with that line: `library read pages=2 items=172 complete=1: the name "dark and darker" matched 1 title(s)`, then `queue wait=183s attempts=79 queues left at the last poll=1`, `phase=ready`, `audio first frame got=240`, and media arriving as `video units=3600 queued=1942` with `NVST rx-stats frames=3523 auth=12710`. The two thermal zones sat at 58.5/59.4 C after 4 minutes of that stream, so a long session still ends at this board's heat ceiling.
+Measured with that line: `library read pages=2 items=172 complete=1: the name "dark and darker" matched 1 title(s)`, then `queue wait=183s attempts=79 queues left at the last poll=1`, `phase=ready`, `audio first frame got=240`, and media arriving as `video units=3600 queued=1942` with `NVST rx-stats frames=3523 auth=12.7k`. The two thermal zones sat at 58.5/59.4 C after 4 minutes of that stream, so a long session still ends at this board's heat ceiling.
 
 ## Files
 
