@@ -211,7 +211,7 @@ The seat's card turned out to be the least of the three problems, and `XOpenGLDr
 now draws on it. What was actually in the way, and where each half is fixed:
 
 * **The driver's shaders are written with interface blocks** (`out VertexData {
-... } Out;`), and this Vivante's GLSL ES 3.10 compiler has no interface blocks
+  ... } Out;`), and this Vivante's GLSL ES 3.10 compiler has no interface blocks
   at all, in either the OES or the EXT spelling, so every program the driver
   writes failed to compile and it drew nothing. `xgl-flatten.py` rewrites those
   blocks - and only those - inside the shipped `XOpenGLDrv.so`, at identical

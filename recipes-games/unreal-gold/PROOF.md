@@ -271,7 +271,7 @@ What the UT99 menu can and cannot start, as measured:
 
 `unrealgold` with nothing set but the map, argv as the process table shows it:
 
-./System/ut-bin Unreal.unr -log
+    ./System/ut-bin Unreal.unr -log
 
 the three lines that decide what is drawn, from the run's own stdout:
 

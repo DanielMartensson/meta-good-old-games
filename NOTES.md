@@ -55,7 +55,7 @@ upstream pin rather than one of them carrying a second copy of it.
 
 Every recipe has two documents beside it: a `README.md` that only says how the
 package gets on the seat and how the game is started, and a `PROOF.md` that
-carries the pins, the sizes, the checksums, the measured rounds and the
+carries the pins, the sizes, the records, the measured rounds and the
 failure-mode table. The one running log of every round that changed this layer
 is numbered and kept whole in `recipes-games/opennow/PROOF.md`, whose items the
 other recipes quote by number; the audit items do not move into the per-recipe
@@ -104,7 +104,7 @@ final=1920x1048` and still draws about 640-700 px in the middle, because that pa
 `SDL_BlitSurface` does not scale, so the scaler is what fills and the only levers left
 are how much a presented frame costs: `[cpu] cycles = max` self-tunes to the emulator's
 200/ms floor at this route and both games stay inside their own boot films, so the
-confs carry an explicit count, which reads `10000 cycles/ms` rather than that floor.
+confs carry an explicit count, which reads `10k cycles/ms` rather than that floor.
 What is still inert is what the old route relied on being inert: `windowresolution` and
 `windowmaximize` need an output that does hardware scaling - a windowed run's own log
 answers `consider=320x200` against a `windowresolution = 640x400` ask, which leaves this
@@ -146,7 +146,7 @@ are, including the env they were run under.
 ## This branch is one commit old
 
 The branch was rebuilt from scratch on 2026-11-20: the previous history, whose
-tip was `17a99f9` on the layer repository and `aa1ded00` in the parent
+tip was on the layer repository and in the parent
 repository, carried the ten id and 3D Realms payload recipes (`doom1-demo`,
 `doom2-demo`, `heretic1-demo`, `hexen-demo`, `hexen2-demo`, `quake1-demo`,
 `quake2-demo`, `quake3-demo`, `quakeworld`, `duke3d-demo`) and their
@@ -169,7 +169,7 @@ A package from this layer is built as an `arm64` `.deb` in
 `tmp-glibc/deploy/deb/cortexa35/` and installed on the seat with `dpkg -i`; a
 (and on wrynose that route has a wall worth knowing before trying it: the board
 carries no `ar` at all, `sh: ar: not found`, and `dpkg-deb` stops on a data member
-of 241 MiB with `lzma error: compressed data is corrupt` although the same bytes unpack
+of 240 MB with `lzma error: compressed data is corrupt` although the same bytes unpack
 with tar on the build host; the payload that has to travel, LibreQuake, is therefore
 in the image, where do_rootfs reads the same deb with the build host's tools)
 tree that has to go on the seat's `/gamedata` mount is unpacked there with

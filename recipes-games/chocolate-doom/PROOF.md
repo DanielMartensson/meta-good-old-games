@@ -29,7 +29,7 @@ they are the entries `do_package` then reports as installed-but-not-shipped.
 :49  {"hexen.wad",    hexen,  commercial, "Hexen"}
 ```
 
-`-iwad` only states where the file is (`:902 M_CheckParmWithArgs("-iwad", 1)`), and
+`-iwad` only states where the file is (`:900 MB_CheckParmWithArgs("-iwad", 1)`), and
 there is no `-basedir` concept here, so the first-match problem the FTEQW launchers
 document does not exist for this engine.
 

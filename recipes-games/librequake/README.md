@@ -82,7 +82,7 @@ command and it was run on 14 Dec 2026 with nothing else on the panel:
 /usr/bin/fteqw
   -> /usr/bin/fteqw-gles -basedir /usr/share/librequake -game id1 -quake -updatesrc \
      -set vid_gl_context_es 1 -set vid_fullscreen 1 -set vid_width 1024 -set vid_height 576 \
-     -set pr_ssqc_memsize...
+     -set pr_ssqc_memsize 134.2M ...
 GL_RENDERER: Vivante GCNANOULTRA31_VIP2
 OpenGLES2+ renderer initialized
 ------- LibreQuake Initialized -------
