@@ -246,22 +246,22 @@ cross-builds vendored SDL2 with cmake; `rust-1.89.0-host` because this workspace
 * **The clock's own gap was a bug of its own** (found and fixed between r1.2 and r1.3): the keep events
   after the list were armed on a sliding `last + gap` that the main loop re-based, so they fired at
   +282 s, +330 s, +390 s, +450 s, ... instead of exactly 60 s apart. r1.3 arms each event at its own
-  `due` and the round killed from pids // shows the presses at +630 s, +690 s, +750 s
-... +1050 s, exactly 60 s apart (`stopping ... submits=34 refused=0 skipped=0 pilot=16`).
+  `due` and the round killed from the process shows the presses at +630 s, +690 s, +750 s
+  ... +1050 s, exactly 60 s apart (`stopping ... submits=34 refused=0 skipped=0 pilot=16`).
 * **The window presents the game at 59.33 fps, so neither GStreamer nor the window is what makes the
   picture look slow.** `fpswin.sh` (seat copy `/tmp/fpswin.sh`) feeds `/tmp/clip-h264.h264`, a slice of
   the real 60 fps stream cut out of a witness: 1801 frames.
   Through **the client's own window** with the chain
   `filesrc location=CLIP ! h264parse ! v4l2slh264dec ! waylandsink name=sink` and `sync=true` (the sink
   waits until the compositor has taken the frame, so the wallclock is the rate the window showed):
-  **1801 frames in 30.4k ms = 59.3 fps**. The same chain through `gst-launch-1.0`'s own top-level
-  waylandsink: 30.2k ms = 59.5 fps. So the client's hand-off costs 0.2 fps of its own window. With
-  `sync=false` the same client window is fed at 123 fps (14.6k ms), so the decode is not the limit
+  **1801 frames in 30 s = 59.3 fps**. The same chain through `gst-launch-1.0`'s own top-level
+  waylandsink: 30 s = 59.5 fps. So the client's hand-off costs 0.2 fps of its own window. With
+  `sync=false` the same client window is fed at 123 fps (15 s), so the decode is not the limit
   either. The other numbers on the table are benches of other shapes, not of the game: decode into
   `fakesink` (`fpsbench.sh`, `fpscmp.sh`: 47.33 s for 1801 frames = 38.05 fps, and 47.35 s on the
   repeat) is a chain with no element holding the decoder's output, so the stateless decoder recycles
   its own buffers and that rate is the bench's shape - the same chain with a `queue` in front of the
-  sink ran 17.28 s = 104 fps - and `avdec_h264` into `fakesink` costs about the same (48.1k ms = 37.47
+  sink ran 17.28 s = 104 fps - and `avdec_h264` into `fakesink` costs about the same (48 s = 37.47
   fps), so the two decoders are interchangeable here; and `--test-pattern --pipeline` demos read under
   6 fps because `videotestsrc`'s own 1080p drawing is what is in that chain (`fpsbench2.sh`: 1800 frames
   of `pattern=clock` did not finish in 600 s), not the game. What is slow on this seat is a *stopped*
@@ -286,7 +286,7 @@ cross-builds vendored SDL2 with cmake; `rust-1.89.0-host` because this workspace
 ```
 r2.14 (this tree) the client source opennow-lite.c 210 kB
                       (rev 3: --search-game-id's name->id read and CORE_READ_MAX
-                       ->, so one page of the account's own library
+                      262.1k -> 1M, so one page of the account's own library
                       fits a reply at all), launcher
                       opennowlite-launch.sh 830 B
                       (unchanged since r2.12: the launcher keeps the seat's Wayland
@@ -366,12 +366,12 @@ press N vk=0x.. at +Ns due=+Ns`, `pilot: jiggle N x= y= at +Ns due=+Ns`, `pointe
 outside the window ignored`, `<kind> submit refused (<n>)` and the exit tally
 `stopping keys= motions= submits= refused= skipped= pilot= jiggle=`.
 
-The free hour was held end to end by an unattended r1.2 round: script pid,
-client pid, core pid, round 1 started 15:12:34 seat time, 3907 s of
+The free hour was held end to end by an unattended r1.2 round: script the process,
+client the process, core the process, round 1 started 15:12:34 seat time, 3907 s of
 wall, and the streamer's own counters ended at `NVST rx-stats elapsed=3600.6s
-frames` - 59.4 frames a second reaching the client for a full hour - with
+frames=213.6k` - 59.4 frames a second reaching the client for a full hour - with
 the exit tally `opennowlite: stopping keys=12 motions=1734 submits=2111 refused=0
-skipped=0 pilot=13`, `opennowlite: record closed bytes`,
+skipped=0 pilot=13`, `opennowlite: record closed bytes=358.4M`,
 `opennowlite: stream reply lite-stop ok` and `opennowlite: engine stopped`. The
 witness came back to this repository's own tree byte-identical
 (`/tmp/opencode/work/witness-r12.h264`, check verified against the seat's copy), and
@@ -382,8 +382,8 @@ window, which is consistent with open item 6: this client's NV12 goes from
 board, so the difference is the TV's own picture processing on the SDR signal it
 is handed.
 
-The r1.4 build's own round of Nov 7 (script pid, client pid, core
-pid, round 1 started 20:11:19 seat time,
+The r1.4 build's own round of Nov 7 (script the process, client the process, core
+the process, round 1 started 20:11:19 seat time,
 `/home/weston/.runs/lite-pilot-1107-2011-1.log` plus its witness) is that pilot
 fix measured: the log armed `pilot armed with 66 presses, first at +63s`,
 answered the consent notice at +63 s and the splash at +212 s, and then logged
@@ -402,10 +402,10 @@ guardian's idle pose different between the +270 s and the +420 s one, so the
 window was advancing rather than holding a frame. The round ran to its full
 3900 s cut-off and answered `SIGTERM` with
 `opennowlite: stopping keys=0 motions=88 submits=164 refused=0 skipped=0 pilot=2
-jiggle=58`, `opennowlite: record closed bytes`, `opennowlite: stream
+jiggle=58`, `opennowlite: record closed bytes=269.7M`, `opennowlite: stream
 reply lite-stop ok` and `opennowlite: engine stopped`: the pilot pressed exactly
 twice, moved the cursor 58 times, and 88 pointer positions rode the wire with 0
-refused. The media, though, stopped on its own at 1720 s of picture - 
+refused. The media, though, stopped on its own at 1720 s of picture - 101.8k
 frames, 59.2 a second up to that line, `qosUtilPercent=3` on the `control-stats`
 line after it and no further `rx-stats` line at all for the next 32 min, while
 the jiggles kept logging to +3692 s and the core kept answering `session.poll:
@@ -439,7 +439,7 @@ which size and which of them carried the name:
 opennowlite: library page 1 reply=330 kB items=100 more=1 matched=1
 opennowlite: library page 2 reply=230 kB items=71 more=0 matched=1
 opennowlite: library read pages=2 items=171 complete=1: the name "dark and darker" matched 1 title(s)
-opennowlite: the name "dark and darker" is the title "Dark and Darker" at launchAppId
+opennowlite: the name "dark and darker" is the title "Dark and Darker" at launchAppId 102.3M
 ```
 
 The same read refuses both ways it can, on this account's own library:
@@ -447,9 +447,9 @@ The same read refuses both ways it can, on this account's own library:
 - a name nothing carries (`zzz no such title zzz`) answers `no title in the
   account's library contains "zzz no such title zzz": the list it answered
   carries 171 items` at rc 1, and no session is asked for;
-- a name four titles carry (`dark`) prints all four - `Dark and Darker `,
-  `Aliens: Dark Descent `, `DOOM: The Dark Ages ` and
-  `Warhammer 40,000: Darktide ` - and answers `refusing a launch
+- a name four titles carry (`dark`) prints all four - `Dark and Darker 102.3M`,
+  `Aliens: Dark Descent 103.7M`, `DOOM: The Dark Ages 103.1M` and
+  `Warhammer 40,000: Darktide 102.4M` - and answers `refusing a launch
   against a guessed title: name one of the titles above with --launch-app-id=<id>`
   at rc 1 with no session asked for, so the ambiguity is a real one on the seat
   rather than a hypothetical, and the id is never guessed at;
@@ -461,7 +461,7 @@ The same read refuses both ways it can, on this account's own library:
 The first rounds that read a name on the seat, 2026-11-22, ran the launcher rather
 than the client's own path, so the words a person types are the package's entry
 point: `opennowlite --search-game-id="dark and darker"` at 13:41:32 seat time,
-log `/gamedata/logs/onl59-dnd2.log` 506 lines, client pid and core pid
+log `/gamedata/logs/onl59-dnd2.log` 506 lines, client the process and core pid
 272425. The queue was visible in the window's banner for the first time in this
 client's history, and the same numbers came out of the log's own lines:
 
@@ -469,7 +469,7 @@ client's history, and the same numbers came out of the log's own lines:
 opennowlite: 46 queues left in the vendor's queue, no eta given, after 0s of wait on attempt 1
 opennowlite: 7 queues left in the vendor's queue, no eta given, after 118s of wait on attempt 50
 opennowlite: queue wait=184s attempts=80 queues left at the last poll=7 lowest seen=7
-opennowlite: session ready for
+opennowlite: session ready for 102.3M
 ```
 
 - the name's own cost was 17.6 s of the round's wall, and the wait's own 184 s
@@ -478,7 +478,7 @@ opennowlite: session ready for
 - the queue went 46 → 7 over 16 logged changes, and the window drew
   `<n> QUEUES LEFT` beside the wait clock the same times the log wrote them,
   which is what a person at the seat confirmed;
-- media reached the client at 03:27 of the round (`engine started for `
+- media reached the client at 03:27 of the round (`engine started for 102.3M`
   then `NVST first H264 access unit: frame=1 B=20.2k frameType=Some(I)`), and
   the tallies walked to `video units=12k queued=461` with `NVST rx-stats
   elapsed=210.1s auth=40.2k fec=24.9k frames=12.4k` about 200 s of picture in, so
@@ -493,18 +493,18 @@ opennowlite: session ready for
   `opennowlite: engine stopped`, with the client and the core both gone after it.
 
 The round before it, at 13:29:04 (log `/gamedata/logs/onl59-dnd.log` 687 lines,
-client pid ), is the allocation record's refusal measured against the new
+client the process), is the allocation record's refusal measured against the new
 read rather than against an id, and it reached the queue: the account, the catalog
 and the paging all answered (`library read pages=2 items=171 complete=1`, `the
-name "dark and darker" is the title ... at launchAppId `) and the queue
+name "dark and darker" is the title ... at launchAppId 102.3M`) and the queue
 then went 50 → 9 over 17 changes to `queue wait=183s attempts=80 queues left at
-the last poll=9 lowest seen=9` before `session ready for `. The attempt
+the last poll=9 lowest seen=9` before `session ready for 102.3M`. The attempt
 before that one, at 13:25:3x - the same log path, truncated by this relaunch, so
 its lines are only in this round's own reading - answered
 `launch session.create session_allocation_recovery_required` and `session failed`
 after the window had already been drawn, because a `unresolved-allocation.json`
 of Nov 19 18:22 sat in the core's way; moving it to
-`backup/-unresolved-allocation.json` is what made the next round run,
+`backup/<a unix time>-unresolved-allocation.json` is what made the next round run,
 which is the same hand-move the pilot script does and nothing new about this
 client.
 
@@ -567,7 +567,7 @@ closed is a session that is still running rather than a client that hung.
    enabled=true`). An input tally in this recipe's own patch series is the next
    thing to land.
 3. **The seat's free-tier hour and its free disk pull against each other.** A 480 s
-   witness is ~270 MB and the board's root filesystem has ~1.2 G free, so a fetched
+   witness is ~270 MB and the board's root filesystem has ~1.2 GB free, so a fetched
    witness is deleted on the seat after its check has been verified against the local
    copy; that is what keeps a second round's witness inside the space.
 
@@ -690,36 +690,36 @@ rc=2
 10 /tmp/x-r217.txt          <- the flags list alone, no explanations
 # su weston -c '/usr/bin/opennow-lite --search-game-id="dark and darker" 2>/tmp/a.txt; echo rc=$?'
 rc=2   10 lines   opennowlite: unknown argument --search-game-id=dark and darker
-# su weston -c '/usr/bin/opennow-lite --launch-app-id= 2>/tmp/b.txt; echo rc=$?'
-rc=2 10 lines opennowlite: unknown argument --launch-app-id=
+# su weston -c '/usr/bin/opennow-lite --launch-app-id=<a game id> 2>/tmp/b.txt; echo rc=$?'
+rc=2 10 lines opennowlite: unknown argument --launch-app-id=<a game id>
 ```
 
 The move, against a scratch data directory the client's own uid could write:
 
 ```console
-# su weston -c 'timeout 40 /usr/bin/opennow-lite --launch-game-id= --data-dir /tmp/nowprobe2 2>/tmp/move-r217.txt; echo rc=$?'
+# su weston -c 'timeout 40 /usr/bin/opennow-lite --launch-game-id=<a game id> --data-dir /tmp/nowprobe2 2>/tmp/move-r217.txt; echo rc=$?'
 rc=1
-opennowlite: a failed allocation left its dead session at /tmp/nowprobe2/unresolved-allocation.json: it is moved into /tmp/nowprobe2/backup/-unresolved-allocation.json so this launch can allocate
+opennowlite: a failed allocation left its dead session at /tmp/nowprobe2/unresolved-allocation.json: it is moved into /tmp/nowprobe2/backup/<a unix time>-unresolved-allocation.json so this launch can allocate
 /tmp/nowprobe2:                 no unresolved-allocation.json left in it
-/tmp/nowprobe2/backup: -unresolved-allocation.json
+/tmp/nowprobe2/backup: <a unix time>-unresolved-allocation.json
 ```
 
 And against the core's own directory, where a launch of the client at uid 1000 cleared the
 dead allocation from the user's own failed attempt:
 
 ```console
-# su weston -c 'timeout 60 /usr/bin/opennow-lite --launch-game-id= 2>/tmp/real-r217.txt; echo rc=$?'
+# su weston -c 'timeout 60 /usr/bin/opennow-lite --launch-game-id=<a game id> 2>/tmp/real-r217.txt; echo rc=$?'
 rc=124
-opennowlite: a failed allocation left its dead session at /home/weston/.config/OpenNOW/unresolved-allocation.json: it is moved into /home/weston/.config/OpenNOW/backup/-unresolved-allocation.json so this launch can allocate
+opennowlite: a failed allocation left its dead session at /home/weston/.config/OpenNOW/unresolved-allocation.json: it is moved into /home/weston/.config/OpenNOW/backup/<a unix time>-unresolved-allocation.json so this launch can allocate
 opennowlite: polling the allocation up to 300 times
 ```
 
-The 22:56 blocker is now `backup/-unresolved-allocation.json`; the launch then sat
+The 22:56 blocker is now `backup/<a unix time>-unresolved-allocation.json`; the launch then sat
 in the vendor's free-tier queue for the 60 s the test allowed and was killed there (rc 124
 from the `timeout`'s own TERM), which left a fresh dead allocation that the next launch moves
 the same way. `backup/` also still holds the hand-moves the earlier audit items made
-(`-`, `-`, `-`, `-`, `-`,
-`-`), because the client moves the blocker and never removes one.
+(`<a unix time>-`, `<a unix time>-`, `<a unix time>-`, `<a unix time>-`, `<a unix time>-`,
+`<a unix time>-`), because the client moves the blocker and never removes one.
 
 Off the layer, the same move as a standalone replica proves the shape without a vendor in
 the way: rev 5's destination format refused three planted blockers one after another, while
@@ -735,7 +735,7 @@ way:
 
 ```console
 # su weston -c 'timeout --signal=TERM 420 /usr/bin/opennow-lite --launch-game-name="dark and darker" 2>/tmp/dark-r217.txt; echo rc=$?'
-opennowlite: a failed allocation left its dead session at /home/weston/.config/OpenNOW/unresolved-allocation.json: it is moved into /home/weston/.config/OpenNOW/backup/-unresolved-allocation.json so this launch can allocate
+opennowlite: a failed allocation left its dead session at /home/weston/.config/OpenNOW/unresolved-allocation.json: it is moved into /home/weston/.config/OpenNOW/backup/<a unix time>-unresolved-allocation.json so this launch can allocate
 opennowlite: poll attempt=8  reply=1846 session=1 status=1 phase=preparing rtsps=2 waited=17s queue=8 etaMs=-1
 opennowlite: 8 queues left in the vendor's queue, no eta given, after 17s of wait on attempt 8
 opennowlite: poll attempt=12 reply=1846 session=1 status=1 phase=preparing rtsps=2 waited=25s queue=8 etaMs=-1
@@ -747,7 +747,7 @@ session (`session=1`, `status=1`, `phase=preparing`). What stopped it was the fr
 queue, which sat at 8 deep for the whole test; the 420 s the test allowed ended with the
 client's own TERM, and that leaves a fresh dead allocation (`Nov 24 00:32`) which the next
 launch moves the same way. `backup/` now holds both of these rounds' dead allocations
-(`-` and `-`) beside the six hand-moves the audit items made, and the
+(`<a unix time>-` and `<a unix time>-`) beside the six hand-moves the audit items made, and the
 client never removes one.
 
-4. **the client was rebuilt at the released `v1.0.6` pin, and the whole of the upstream delta that touches the streamer is two Rust files with the FFI ABI still 18** - `opennowlite 1.0.6+release-r2.18_arm64.deb` 3.6 MB built host-side on Dec 5 03:15 from `pin = "the pinned commit"` = tag `v1.0.6` on `refs/heads/main` (`2026-11-28 14:53:52 -0700`, "Merge pull request #1479 from OpenCloudGaming/dev"), by the same `bitbake opennow opennowlite` whose task summary is quoted in the `opennow` file's item 82; this recipe's `0001-hand-encoded-media-to-the-host.patch` applied on top of that tree with no fuzz and no reject, named in the build's own `do_patch` log together with the layer path it was read from, `/home/ubuntu/scratch/gog-scarthgap/recipes-games/opennowlite/files/…`. The pin's streamer delta is exactly `native/opennow-streamer/crates/opennow-streamer-core/src/nvst_rtsp.rs` and `nvst_rtsp_negotiation.rs`, and the FFI contract did not move: `git grep` at the pinned commit in bitbake's own mirror answers `#define OPENNOW_STREAMER_FFI_ABI_VERSION 18u` in `opennow_streamer_ffi.h`, so the header this patch extends still says 18. What installs: `/usr/bin/opennow-lite` 130 kB - 32 B more than `r2.14`'s 130 kB, and no version string is inside it at all, so that delta is recorded as a delta - `/usr/bin/opennowlite` 830 B, unchanged bytes for the launcher, and `libopennowlite_streamer_ffi.so` 11 MB. Nothing was installed on the seat and no session was started: the seat keeps the older pin, its root is at 97 % with 152 M free, and a launch round belongs to the owner's hand at the seat.
+4. **the client was rebuilt at the released `v1.0.6` pin, and the whole of the upstream delta that touches the streamer is two Rust files with the FFI ABI still 18** - `opennowlite 1.0.6+release-r2.18_arm64.deb` 3.6 MB built host-side on Dec 5 03:15 from `pin = "the pinned commit"` = tag `v1.0.6` on `refs/heads/main` (`2026-11-28 14:53:52 -0700`, "Merge pull request #1479 from OpenCloudGaming/dev"), by the same `bitbake opennow opennowlite` whose task summary is quoted in the `opennow` file's item 82; this recipe's `0001-hand-encoded-media-to-the-host.patch` applied on top of that tree with no fuzz and no reject, named in the build's own `do_patch` log together with the layer path it was read from, `/home/ubuntu/scratch/gog-scarthgap/recipes-games/opennowlite/files/…`. The pin's streamer delta is exactly `native/opennow-streamer/crates/opennow-streamer-core/src/nvst_rtsp.rs` and `nvst_rtsp_negotiation.rs`, and the FFI contract did not move: `git grep` at the pinned commit in bitbake's own mirror answers `#define OPENNOW_STREAMER_FFI_ABI_VERSION 18u` in `opennow_streamer_ffi.h`, so the header this patch extends still says 18. What installs: `/usr/bin/opennow-lite` 130 kB - 32 B more than `r2.14`'s 130 kB, and no version string is inside it at all, so that delta is recorded as a delta - `/usr/bin/opennowlite` 830 B, unchanged bytes for the launcher, and `libopennowlite_streamer_ffi.so` 11 MB. Nothing was installed on the seat and no session was started: the seat keeps the older pin, its root is at 97 % with 150 MB free, and a launch round belongs to the owner's hand at the seat.

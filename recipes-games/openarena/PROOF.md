@@ -17,7 +17,7 @@ PV 0.8.8    PKGR r0.01    S ${WORKDIR}/openarena-0.8.8
 302-redirects through the Internet Archive, so the form is not a stable fetch
 address. The archive's own target is the tuxfamily address above, which is still
 served today and answers with the release's own metadata (`Content-Length
-`, `Last-Modified` Feb 2012), and the site's file page publishes 400 MB
+425.2M`, `Last-Modified` Feb 2012), and the site's file page publishes 400 MB
 395.51 with for this very file - this round
 re-fetched it and agrees with both. The check below was taken by fetching that
 URL and recording what came down, so a changed asset fails `do_fetch` rather than

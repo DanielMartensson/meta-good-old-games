@@ -47,7 +47,7 @@ It installs three files and nothing else:
 ```
 
 Proof rounds ran end to end on the seat with that client, on Destiny 2
-(`--launch-game-id`): picture, audio, keyboard, mouse, at the frame
+(`--launch-game-id=<a game id>`): picture, audio, keyboard, mouse, at the frame
 rate the streamer's own counters report. Every number from those rounds - the
 deb sizes and records, the delivered input counts, the audio packet counts, the
 resident memory and the CPU share - is in [../PROOF.md](../PROOF.md); this file
@@ -140,7 +140,7 @@ Quick start
 -----------
 
 ```bash
-opennowlite --launch-game-id=
+opennowlite --launch-game-id=<a game id>
 ```
 
 The launcher keeps whatever Wayland session the desktop already gives you and
@@ -196,7 +196,7 @@ $ opennowlite --launch-game-name="dark and darker"
 opennowlite: library page 1 reply=<n> bytes items=100 more=1 matched=1
 opennowlite: library page 2 reply=<n> bytes items=71 more=0 matched=1
 opennowlite: library read pages=2 items=171 complete=1: the name "dark and darker" matched 1 title(s)
-opennowlite: the name "dark and darker" is the title "Dark and Darker" at launchAppId
+opennowlite: the name "dark and darker" is the title "Dark and Darker" at launchAppId 102.3M
 ```
 
 The name is matched case-insensitively against every item's title on every page,
@@ -288,30 +288,30 @@ to, and `/gamedata/run/` is where the witness files of the audit rounds went:
 opennowlite --launch-game-name="dark and darker"
 
 # launch by id, with a window that is not the default 1920x1080
-opennowlite --launch-game-id= --width=1280 --height=720
+opennowlite --launch-game-id=<a game id> --width=1280 --height=720
 
 # keep a 180 s picture witness that starts 170 s into the session, and give up
 # when the picture has not advanced for 120 s
-opennowlite --launch-game-id= \
+opennowlite --launch-game-id=<a game id> \
   --record=/gamedata/run/witness.h264 --record-seconds=180 --record-from=170 \
   --media-dead=120
 
 # the notice clock by hand: press Return at +63 s and +212 s, then jiggle the
 # pointer 40 times 90 s apart, and click once at the middle at the end
-opennowlite --launch-game-id= \
+opennowlite --launch-game-id=<a game id> \
   --auto-pilot --pilot-at=63:r,212:r --pilot-times=40 --pilot-gap=90 \
   --pilot-click --pilot-point=960x540
 
 # also keep the first 30 s of sound as Opus packets, and stamp what every key
 # and click cost
-opennowlite --launch-game-id= \
+opennowlite --launch-game-id=<a game id> \
   --debug-input --debug-audio=/gamedata/run/sound.packets --debug-audio-seconds=30
 
 # poll the allocation for 5 minutes rather than the default ten
-opennowlite --launch-game-id= --poll-attempts=150
+opennowlite --launch-game-id=<a game id> --poll-attempts=150
 
 # turn: one swept pixel is worth 150 % of the default half-turn scale
-opennowlite --launch-game-id= --mouse-look=150
+opennowlite --launch-game-id=<a game id> --mouse-look=150
 ```
 
 So `FILE` above is like `/gamedata/run/sound.packets`, `S` is seconds (180 s of

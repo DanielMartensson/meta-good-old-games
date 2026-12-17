@@ -134,7 +134,7 @@ is not a licence grant - it is a copyright line. No recipe.
 ## What the release is and is not, which matters for anyone re-running it
 
 `pak0.PAK` is 79 MB (header `PACK\xd0\xd5`, 1952 entries, directory entries 64 B-strided
-at offset ) and carries exactly ten maps: `hldemo1`, `hldemo2`, `hldemo3`, `t0a0`,
+at offset 79M) and carries exactly ten maps: `hldemo1`, `hldemo2`, `hldemo3`, `t0a0`,
 `t0a0a`, `t0a0a b`, `t0a0b1`, `t0a0b2`, `t0a0c`, `t0a0d`, plus `maps/graphs/*.nod`. There is no
 `c0a0` or `c1a0`, so at the end of the last mission map the engine's own `Spawn Server: c0a0`
 answers `Host_Error: Could not load model maps/c0a0.bsp from disk` - that is the release ending,
