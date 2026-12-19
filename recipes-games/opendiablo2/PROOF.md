@@ -280,6 +280,92 @@ first archive lookup - and no further, because the next thing it needs is the re
 Final state after the round: `games=0`, `weston=1`, no `opendiablo2` process, Jazz 2 closed and
 left closed.
 
+## The free shareware 1.04 data - free, and still not usable
+
+Blizzard's archive still mirrors Diablo II Shareware 1.04 from 2000 under the demo
+mirroring permission in Blizzard's legal FAQ. Its download page names it
+`https://www.blizzardarchive.com/pub/Demos/Diablo2SW1.rar`;
+the archive fetched here was `Diablo2SW1.rar` (125,913,922 bytes, RAR4),
+sha256 `99a74f097dc31b8197103b8d96525faff8cfe2d0cef2c7fe0888862bcb3eb601`.
+Blizzard's permission covers unaltered non-commercial mirroring; nothing was mirrored
+and nothing is shipped.
+
+The RAR was opened with rarlab `unrar` 7.10 (this host's p7zip cannot decode RAR). It
+holds `SETUP.EXE` (133,649,745 bytes, PE32 GUI, Blizzard's own `DiabInst` installer with
+no InstallShield/Inno/CAB signature) and the Eula documents. `SETUP.EXE` carries an MPQ
+after its 323,584-byte PE image: magic `MPQ\x1a`, format version 0, 512-byte sectors,
+256 hash entries, 176 blocks, 133,326,161 bytes ending at EOF, no `(listfile)`. Six
+blocks are stored unencrypted (`0x80000000`); the other 170 are encrypted compressed
+(`0x80030200`) and are the installer's small binaries and documents. The six plain
+blocks each start with `MPQ\x1a` themselves: they are the game archives.
+
+The six inner archives, read out of the installer, total 129,997,437 bytes:
+
+| Inner block | Staged name | Bytes | What it holds | sha256 |
+| --- | --- | ---: | --- | --- |
+| `plain-015.bin` | `d2data.mpq` | 43,403,060 | 175 of the engine's 361 named `/data` paths, including the excel tables, `/data/local/use` and `animdata.d2` | `cb6e155cad80cc58d8ab5575a9e7d03b20c8d85b31a73cde903bc67f900c0afa` |
+| `plain-022.bin` | `d2music.mpq` | 32,743,265 | 5 named paths, the Act 1 music WAVs (`town1`, `wild`, `caves`, `denofevilaction`, `bloodravenresolution`) | `631172d59cc4a8d9b42faade73b194140b6a327811ea556562df9c89f857a694` |
+| `plain-037.bin` | `patch_d2.mpq` | 962,840 | 21 named paths, including `patchstring.tbl`, `string.tbl` and updated tables | `b5c07bc51765ff5c0dcd1f86296439a36552397d668597c1244a170a14daa739` |
+| `plain-013.bin` | `d2char.mpq` | 20,786,750 | 1,010 blocks of `74 06 10 08` DCC character animation data; 0 paths named by `resource_paths.go` | `d3786b7dd6901197b2a163e263321f169de72fa59dd518e74b4d2466b8874cb7` |
+| `plain-025.bin` | `d2speech.mpq` | 10,887,212 | 612 encrypted blocks, a sound archive; name arbitrary | `1652c791ca1874be8126f549c478f29810e354ee10720b5afc89a9fbef2934c4` |
+| `plain-027.bin` | `d2sfx.mpq` | 21,214,310 | 162 encrypted blocks, the other sound archive; name arbitrary | `f777ef69b3438cf991eec35b1ccfa196cfb4da563ae9b6848cc6881d5538cd8f` |
+
+There is no expansion archive (`d2exp.mpq`, `d2xmusic.mpq`, `d2xtalk.mpq`, `d2xvideo.mpq`)
+and no `d2video.mpq`. The two sound blocks carry no names in `resource_paths.go`; the
+`d2speech`/`d2sfx` labels were only staging names, and both loaded as sources.
+
+Checked against the pinned engine's own paths (`d2common/d2resource/resource_paths.go`
+has 382 constants, 361 distinct `/data` paths; tokens resolved to `ENG`/`LATIN`, slashes
+to backslashes, case folded by the MPQ hash): 184 of 361 paths exist in some archive -
+175 in the data archive, 21 in the patch archive, 5 in the music archive, 0 in the
+other three. Of the 83 dictionaries `initialization.go:92` loads, 47 are present and 36
+are missing: `ItemTypes, MonStats2, MonPreset, MonProp, StorePage, Hireling, Runes,
+CubeRecipes, SkillCalc, MissileCalc, Properties, SkillDesc, BodyLocations, Sets,
+AutoMagic, TreasureClassEx, States, ElemType, PetType, NPC, MonsterUniqueModifier,
+MonsterEquipment, MonsterLevel, MonsterSound, MonsterSequence, PlayerClass,
+MonsterPlacement, CompCode, MonsterAI, Events, Colors, WeaponClass, HitClass,
+CubeModifier, CubeType, HirelingDescription`. `ExpansionStringTable` is missing;
+`PatchStringTable` and `StringTable` are in the patch block, `LocalLanguage`
+(`/data/local/use`) and `AnimationData` in the data block.
+
+### On the seat, 2026-12-19
+
+Seat `192.168.1.34`, installed `opendiablo2 0.1-r0.01.0` (`/usr/bin/opendiablo2`
+18,693,384 bytes, sha256 `2e207f1d847b92fa69b49845ab633179a4a93199dc2567ecb391b9c961a1b151`),
+run as `weston` with `HOME=XDG_RUNTIME_DIR=/home/weston`, `WAYLAND_DISPLAY=wayland-1`
+and a temporary `XDG_CONFIG_HOME` so the seat's own config stayed untouched. The six
+archives were staged under `/gamedata/games/diablo2-shareware-1.04`.
+
+With the engine's default load order and `MpqPath` set to those six archives: rc=0,
+0.97 s. The log ends after
+
+    [File Loader][INFO] Adding source: '/gamedata/games/diablo2-shareware-1.04/patch_d2.mpq'
+
+because the next name, `d2exp.mpq`, is absent; as in the earlier missing-archive round
+the message goes to the engine's error window and not the terminal.
+
+With `MpqLoadOrder` trimmed to the six archives that are present
+(`patch_d2.mpq, d2data.mpq, d2char.mpq, d2music.mpq, d2sfx.mpq, d2speech.mpq`):
+rc=0, 2.03 s. All six are accepted as sources, `/data/local/use` is read from the
+data archive and logs `Language: ENG`, then nine dictionaries load (LvlTypes, LvlPrest,
+Objects, weapons, armor, misc from `patch_d2.mpq`; LvlWarp, objtype, books from
+`d2data.mpq`) and the next one fails:
+
+    [Asset Manager][ERROR] could not load file stream /data/global/excel/ItemTypes.txt (file not found: /data/global/excel/ItemTypes.txt)
+
+The permissive hash lookup had already found no `ItemTypes.txt` in any of the six
+archives, in either case; the engine's own read fails the same way. It never reaches
+the menu, the expansion string table or any later dictionary. So the shareware is
+genuinely free, but it cannot drive OpenDiablo2; the engine's README asks for a legally
+purchased Diablo II with Lord of Destruction (its install docs say version 1.14b), and no
+recipe was added and nothing was fetched at build time.
+
+No process was left behind, both runs were brief, and the staged data and temporary
+configs were removed after the test: `/gamedata` went back to 525 MB free. Thermal
+zones read 48.310/49.238 °C before, 48.799/49.922 °C after the trimmed run and
+48.701/49.873 °C after the default-order run, both under a 1 °C rise; after cleanup
+they read 48.212/49.043 °C. Kodi was not running.
+
 ## Failure modes
 
 | Symptom | What it is | Fix in this recipe |
