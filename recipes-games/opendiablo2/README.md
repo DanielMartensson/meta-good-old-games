@@ -110,11 +110,20 @@ root-owned directories behind, `chown -R 1000:1000 /home/weston/.config`.
 
 ## Why no game data is here
 
-The archives above are the retail game's own files. There is no free or shareware Diablo
-II payload - the engine's dependency on them is the same one the DevilutionX row has for
-Diablo I, and that row already explains why only a legal copy of the game can be installed
-by hand. Nothing here fetches, carries or redistributes any of them. The engine's own
-licence is GNU GPL v3, and the engine can be shipped freely.
+The archives above are the retail game's own files, and the engine asks for the whole final
+set: upstream's own README requires Diablo II with Lord of Destruction, and its install
+notes ask for version 1.14b; the tables it loads are newer than the classic release.
+
+There is a free shareware Diablo II 1.04 installer from 2000 that Blizzard's archive still
+mirrors under its non-commercial mirroring terms. Measured on this seat, it cannot drive
+this engine: it carries six classic archives and no expansion archive, so the default load
+order stops at the missing `d2exp.mpq`; even with the load order trimmed to the six archives
+that are present, the engine starts and then stops on the missing
+`data/global/excel/ItemTypes.txt`, and many of the later dictionary files and the
+expansion string table are absent with it. So no shareware recipe is shipped and nothing
+here fetches, carries or redistributes any game data; the owner's own retail Diablo II and
+Lord of Destruction files are required, as `PROOF.md` records. The engine's own licence is
+GNU GPL v3, and the engine can be shipped freely.
 
 ## Files
 
