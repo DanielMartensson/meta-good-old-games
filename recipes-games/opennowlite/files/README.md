@@ -167,7 +167,11 @@ picture never started at all is not held either - the client re-sends its own
 start line every `--stream-retry=S` seconds, `--stream-retries=N` times, and
 after `--media-wait=S` seconds of no picture it ends the session, because a seat
 that has paid the free-tier queue and received nothing has spent its turn already.
-Without those the run lives until you quit it. The client is detached with `setsid`, so the way to read it is the
+A picture that *was* running and then stops is the same kind of event: the free
+tier ends its session on the hour, the frame counter goes still, and the client
+closes the seat rather than leave a frozen frame on the screen - so the end of
+an hour and the failure of a launch look different in the log without anyone
+watching over the run. Without those the run lives until you quit it. The client is detached with `setsid`, so the way to read it is the
 redirect the launch writes: its logging is its stdout and stderr, one line per
 event behind an `opennowlite:` or `opennowlite-input:` prefix, which is what the
 markers in the record are grepped from. The one line that says the round is alive

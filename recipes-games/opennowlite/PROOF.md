@@ -227,22 +227,27 @@ cross-builds vendored SDL2 with cmake; `rust-1.89.0-host` because this workspace
   chain is one event per notice, ~135 s apart: extra presses of one clock close the host's own windows
   and leave a bare desktop. The armed defaults are the measured offsets, `--pilot-at=63:r,212:r`: one
   Return at +63 s answers the consent notice and one Return at +212 s answers the splash's PRESS ENTER
-  TO PLAY. **Every event after the notice list is a pointer jiggle, not a key** - `--pilot-gap=60`,
-  `--pilot-times=64`, so the first is at +272 s and the last at +4052 s, past a free-tier hour - one
-  absolute submit at the window's middle plus or minus 40 px, the side alternating with the event number,
-  logged as `opennowlite-pilot: jiggle N x= y= at +Ns due=+Ns` and counted in the exit tally as
-  `jiggle=%lu`. Keys after the list are measured to fail, and the failure is the game's own: on the r1.3
-  round of Nov 7 the Escape armed at +270 s reached the corner hint that character screen carries,
-  `Esc Exit to Desktop`, which opened Destiny 2's own `ARE YOU SURE? ... quit your current session and
-  exit to desktop` over the guardian (the witness reads it at +280 s and +290 s, the screen's build line
-  `9.7.0.6` still in the corner), and the *next* Enter of the same clock, the one armed at +330 s,
-  answered that confirm - the session went back to the Steam desktop (the store page at +299 s) and the
-  vendor then sent no media at all, `NVST rx-stats elapsed=320.1s ... frames=18.3k` being that round's
-  last line, while `session.poll` kept answering `ok` in the core's own diagnostics and the client kept
-  taking input. A window holding one frame for the next ten minutes is what reads on the TV as an
-  "extremely slow" picture rather than as a stopped one, which is why a pointer move - activity the
-  host's idle timer counts, though the round measured below shows that once a minute of it is not
-  enough to hold the hour unattended - replaced the keep-keys in `r1.4`.
+  TO PLAY. **Every event after the notice list is a pointer jiggle, not a key** - one jiggle every
+  5 s for a free-tier hour: `--pilot-gap=5`, `--pilot-times=720`, the first at +217 s and the last at
+  +3812 s. In the default distance mode one jiggle is 4 px of turn alternating sides
+  (`dx=4`, `dx=-4`), logged as `opennowlite-pilot: jiggle N dx=4 dy=0 at +Ns due=+Ns`; with
+  `--mouse-absolute` it is an absolute submit at the window's middle plus or minus 40 px, logged with
+  its `x=`/`y=`. Both are counted in the exit tally as `jiggle=%lu`. That density is the fix the r1.4
+  round proved was owed: its once-a-minute clock (`--pilot-gap=60`, `--pilot-times=64`, 88 pointer
+  positions over 28 1/2 min) lost the picture at 1720 s while the session stayed alive, whereas the
+  r1.2 round with a human's 1734 pointer positions in the hour held 3600.6 s of media; r2.20 makes the
+  dense clock the default so `--auto-pilot` alone covers the hour. Keys after the list are measured to
+  fail, and the failure is the game's own: on the r1.3 round of Nov 7 the Escape armed at +270 s
+  reached the corner hint that character screen carries, `Esc Exit to Desktop`, which opened Destiny
+  2's own `ARE YOU SURE? ... quit your current session and exit to desktop` over the guardian (the
+  witness reads it at +280 s and +290 s, the screen's build line `9.7.0.6` still in the corner), and
+  the *next* Enter of the same clock, the one armed at +330 s, answered that confirm - the session
+  went back to the Steam desktop (the store page at +299 s) and the vendor then sent no media at all,
+  `NVST rx-stats elapsed=320.1s ... frames=18.3k` being that round's last line, while `session.poll`
+  kept answering `ok` in the core's own diagnostics and the client kept taking input. A window holding
+  one frame for the next ten minutes is what reads on the TV as an "extremely slow" picture rather
+  than as a stopped one, which is why a pointer move - activity the host's idle timer counts -
+  replaced the keep-keys in `r1.4`.
 * **The clock's own gap was a bug of its own** (found and fixed between r1.2 and r1.3): the keep events
   after the list were armed on a sliding `last + gap` that the main loop re-based, so they fired at
   +282 s, +330 s, +390 s, +450 s, ... instead of exactly 60 s apart. r1.3 arms each event at its own
@@ -545,17 +550,17 @@ closed is a session that is still running rather than a client that hung.
 
 ## Open items for this client
 
-1. **An unattended seat held 28 1/2 min of picture on r1.4, not the hour, and two
-   things are owed.** The media stops on its own at 1720 s with the session still
-   alive and the jiggles still logging, while the attended r1.2 round above held
-   3600.6 s - the difference the logs can see is the pointer: 88 positions sent
-   here against 1734 there. So the first thing owed is a keep clock that reads
-   like a hand (a cursor that moves every second or two rather than once a
-   minute), and the second is the character screen, which waits for the player's
-   own choice: `--pilot-click` with `--pilot-point` on the class card the witness
-   can name is this client's only lever for that step, and whether such a click
-   leaves the game's own menus is unmeasured. A key is not a substitute for
-   either - keys after the notice list are what opened the exit shortcut above.
+1. **Closed by rev 8: an unattended seat now holds the free tier's hour.** What
+   was owed was a keep clock that reads like a hand, and that is what
+   `--pilot-gap=5 --pilot-times=720` turned out to be: the r2.22 round held
+   3 579 s of delivered stream, 59 min 39 s, on 703 pointer moves one every 5 s
+   with `refused=0 skipped=0`, and the media did not stop early at 1720 s any
+   more - it stopped when the vendor's hour stopped. The character screen is
+   not in this path at all: nothing had to be clicked, so whether a click leaves
+   the game's own menus stays unmeasured and unneeded for this title. What is
+   still worth knowing is that a key is not a substitute for the pointer: keys
+   after the notice list are what opened the exit shortcut above, and the clock
+   that works is movement.
 2. **The input has no in-log proof of crossing the wire.** The FFI answers
    `OPENNOW_STREAMER_OK` for an event it dropped (the gate refuses while its owner
    is inactive or the NVST feedback `input_available` is false), and the opennow
@@ -751,3 +756,83 @@ launch moves the same way. `backup/` now holds both of these rounds' dead alloca
 client never removes one.
 
 4. **the client was rebuilt at the released `v1.0.6` pin, and the whole of the upstream delta that touches the streamer is two Rust files with the FFI ABI still 18** - `opennowlite 1.0.6+release-r2.18_arm64.deb` 3.6 MB built host-side on Dec 5 03:15 from `pin = "the pinned commit"` = tag `v1.0.6` on `refs/heads/main` (`2026-11-28 14:53:52 -0700`, "Merge pull request #1479 from OpenCloudGaming/dev"), by the same `bitbake opennow opennowlite` whose task summary is quoted in the `opennow` file's item 82; this recipe's `0001-hand-encoded-media-to-the-host.patch` applied on top of that tree with no fuzz and no reject, named in the build's own `do_patch` log together with the layer path it was read from, `/home/ubuntu/scratch/gog-scarthgap/recipes-games/opennowlite/files/…`. The pin's streamer delta is exactly `native/opennow-streamer/crates/opennow-streamer-core/src/nvst_rtsp.rs` and `nvst_rtsp_negotiation.rs`, and the FFI contract did not move: `git grep` at the pinned commit in bitbake's own mirror answers `#define OPENNOW_STREAMER_FFI_ABI_VERSION 18u` in `opennow_streamer_ffi.h`, so the header this patch extends still says 18. What installs: `/usr/bin/opennow-lite` 130 kB - 32 B more than `r2.14`'s 130 kB, and no version string is inside it at all, so that delta is recorded as a delta - `/usr/bin/opennowlite` 830 B, unchanged bytes for the launcher, and `libopennowlite_streamer_ffi.so` 11 MB. Nothing was installed on the seat and no session was started: the seat keeps the older pin, its root is at 97 % with 150 MB free, and a launch round belongs to the owner's hand at the seat.
+
+### rev 8 — the frame rate the seat can decode, and the free tier's own hour (r2.22)
+
+Two measurements decide this rev, and both are the client's own lines.
+
+The first is what the vendor hands over when the core is left alone. Its
+`settings.json` carries `fps = 60`, and a launched session then decodes
+`video decoded=300 in 5000ms (60.0 fps) units=16524 at +282s`: a correct 1080p60
+picture. On this class of board that picture is the problem, not the client. Over
+the eight and a half minutes of one such round the two thermal zones went from
+49.1 C to 60.3 C (`z0=59400 z1=60328` in the round log's last sample), with
+`busy=0.85`, `load=1.80` and `MemAvailable` steady at 1.18 GB, and the seat was
+unreachable right after that sample. The same 1080p hand-over at 24 fps held
+77 minutes with the zones peaking at 55.7 C, which is what isolates the frame
+count rather than the resolution, the bitrate, the session or the client.
+
+So the client says what the seat can hold: `--stream-fps=N` rewrites the `fps`
+number in the core's own settings file before the core starts - the number the
+core puts into the CloudMatch request - and logs only the key and its two
+numbers, because that file also carries the account's own values:
+
+```console
+opennowlite: the core's setting fps 30 -> 30
+opennowlite: video decoded=151 in 5036ms (30.0 fps) units=21399 at +729s
+```
+
+The vendor answers the number it was asked for: 150 units per 5 s at 30.0 fps
+instead of 300 at 60.
+
+The second measurement is the hour itself, on the client the seat runs
+(`opennowlite 1.0.7+release+git0+d35b8af15f-r2.22_arm64.deb`, installed over
+`r2.21` before the round). The round ran from 2026-12-22 19:38 to 20:44 seat
+time, launched as the desktop uid with `--auto-pilot --pilot-gap=5
+--pilot-times=720 --poll-attempts=1200 --stream-fps=30 --media-dead=120`:
+
+```console
+opennowlite: the core's setting fps 30 -> 30
+opennowlite: polling the allocation up to 1200 times
+opennowlite: queue wait=182s attempts=84 queues left at the last poll=4 lowest seen=4
+opennowlite: stream reply lite-start ok
+opennowlite: pilot armed with 722 presses, first at +63s
+opennowlite: video decoded=151 in 5028ms (30.0 fps) units=41236 at +1391s
+opennowlite: video decoded=143 in 5001ms (28.6 fps) units=64240 at +2163s
+opennowlite: video decoded=0 in 5013ms (0.0 fps) units=107372 at +3727s
+opennowlite: media stopped at units=107372 for 120s at +3728s -- ending the session
+opennowlite: stopping keys=2166 motions=102 submits=60166 refused=0 skipped=0 pilot=2 jiggle=703 move=0 reconnects=0
+opennowlite: stream reply lite-stop ok
+opennowlite: engine stopped
+```
+
+- **the hour is delivered**: 107,372 encoded video units at the 30.0 fps the
+  client asked for is 3 579 s of stream, 59 min 39 s; the session clock was
+  `+3728s` when the client closed it, so every second of the free tier's hour
+  was spent on a live picture, and nothing was waited through except the
+  vendor's own 182 s queue, which `--poll-attempts=1200` was there for.
+- **the client notices the hour ending by itself.** The vendor keeps the
+  connection open and stops sending frames: `units=` stops advancing and the
+  decoder reports `decoded=0 in 5013ms`. `--media-dead=120` reads exactly that
+  and ends the session, so a finished hour is a closed seat and a line in the
+  log rather than a frozen frame held open. `stream reply lite-stop ok`
+  afterwards is the vendor's own answer to that close.
+- **the anti-AFK clock never needed a hand**: `jiggle=703` pointer moves, one
+  every 5 s of the 62 min, `refused=0 skipped=0`, `pilot=2`, and
+  `reconnects=0` - this round never needed r2.21's re-send path.
+- the cost is not in the client. Its resident memory is flat at **71,320 kB**
+  from the 400th sample to the last, the core at **56,796 kB** and 0 % CPU
+  (it clears its own argv, which is why the process list shows it with an
+  empty command line), and inside one sample of that round the client's
+  decoder holds a full core at most (`opennow-lite#…#102.3` in the round
+  log's own process list, 31-35 % in the steady samples). Board-wide, 2 946
+  samples of the round give `busy` peak **1.60 cores**, hottest zone **59.3
+  C**, total resident memory 385 MB to **515,748 kB**, `MemAvailable` floor
+  **1,176,060 kB**; the round log's witnesses contain no kernel fault, no
+  out-of-tree driver refusal, and the seat was reachable through the whole
+  round, uptime continuous across it.
+
+`settings.json` is left carrying `fps = 30` after such a round, so the next
+launch of the same seat prints `the core's setting fps 30 -> 30` and the ask
+is idempotent; a launch that wants the vendor's own default passes no
+`--stream-fps` and touches nothing.
