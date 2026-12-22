@@ -161,14 +161,21 @@ and no KMS hand-over. `--test-pattern` opens that same window and plays a test
 pattern with no session at all, which is how the window and the input path are
 proven without spending a session.
 
-`--media-dead=S` ends the run after S seconds; without it the run lives until
-you quit it. The client is detached with `setsid`, so the way to read it is the
+A run is watched from the inside as well as from the round log: `--media-dead=S`
+ends it once the picture has stopped advancing for S seconds, and a launch whose
+picture never started at all is not held either - the client re-sends its own
+start line every `--stream-retry=S` seconds, `--stream-retries=N` times, and
+after `--media-wait=S` seconds of no picture it ends the session, because a seat
+that has paid the free-tier queue and received nothing has spent its turn already.
+Without those the run lives until you quit it. The client is detached with `setsid`, so the way to read it is the
 redirect the launch writes: its logging is its stdout and stderr, one line per
 event behind an `opennowlite:` or `opennowlite-input:` prefix, which is what the
 markers in the record are grepped from. The one line that says the round is alive
 is the queue clock: `opennowlite: queue wait=<n>s attempts=<n> queues left at the
 last poll=<n> lowest seen=<n>`, where the queues left is the place in the
-vendor's queue the same wait published.
+vendor's queue the same wait published, and the one line that says the picture
+arrived is `opennowlite: encoded video unit 1` with `video decoded=<n> in
+<ms>ms (<fps> fps) units=<n> at +<n>s` behind it.
 
 **One client at a time.** OpenNOW and OpenNOWLite cannot stream at the same
 moment: the core holds an exclusive lock over its data directory, and an
@@ -270,14 +277,15 @@ explanations. The examples below show what each placeholder takes.
 | `--show-cursor` | Keep the seat's desktop arrow over the window (default: the game's own pointer only). |
 | `--auto-pilot` | Let the client answer the cloud game's own notices, so a round can run with nobody at the seat. |
 | `--pilot-at=S` | The notice clock: a comma list of seconds after the stream starts, each optionally naming the key (`63:r,212:r` by default; `r` Return, `e` Escape, `s` Space, `c` a left click, `m` a MouseMove written as `<dx>x<dy>`, `:k` plus a number presses a physical key by evdev scancode, `:m` arms a MouseMove). |
-| `--pilot-times=N` `--pilot-gap=S` | Repeat the notice clock N times, S seconds apart. |
+| `--pilot-times=N` `--pilot-gap=S` | Repeat the notice clock N times, S seconds apart (720 jiggles 5 s apart by default: one every 5 s from +217 s to +3812 s, the whole of a free-tier hour). |
 | `--pilot-click` `--pilot-point=WxH` | Click, and where the click is aimed (a stated point is walked to by a distance). |
 | `--record=FILE` | Write the picture out as a raw H.264 witness file. |
 | `--record-seconds=S` `--record-from=S` | How much of the picture, and from when. |
-| `--poll-attempts=N` | How many times, 2 s apart, a preparing session is polled (300 by default, so a free-tier queue wait does not end the launch). |
+| `--poll-attempts=N` | How many times, 2 s apart, a preparing session is polled (1200 by default, about 48 minutes, so a free-tier queue wait does not end the launch). |
 | `--debug-input` | Stamp every input submit with its offset inside the session and the cost of the streamer's own call. |
 | `--debug-audio=FILE` `--debug-audio-seconds=S` | Also write the first S seconds (60 by default) of the stream's Opus frames to FILE as length-prefixed packets. |
-| `--media-dead=S` | Stop after S seconds. |
+| `--media-dead=S` | End the session once the picture has stopped advancing for S seconds. |
+| `--media-wait=S` `--stream-retry=S` `--stream-retries=N` | What a seat with no picture is worth: wait S seconds (600 by default) for the first byte of picture, re-sending the start line every S seconds (20 by default) up to N times (5 by default), then end the session rather than hold an empty seat through the hour. |
 | `--data-dir=DIR` | Run the shipped core against another copy of its data directory. |
 
 The placeholders, with worked examples - `FILE` is any path the seat can write
@@ -307,7 +315,7 @@ opennowlite --launch-game-id=<a game id> \
 opennowlite --launch-game-id=<a game id> \
   --debug-input --debug-audio=/gamedata/run/sound.packets --debug-audio-seconds=30
 
-# poll the allocation for 5 minutes rather than the default ten
+# poll the allocation for 5 minutes instead of the default 48
 opennowlite --launch-game-id=<a game id> --poll-attempts=150
 
 # turn: one swept pixel is worth 150 % of the default half-turn scale

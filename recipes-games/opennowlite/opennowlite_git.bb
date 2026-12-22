@@ -174,7 +174,29 @@ PV = "1.0.7+release+git${SRCPV}"
 # (md5 aca3e5e4a7f1d09fc45df3b2e0163a5d) is unchanged again, the fetched tree is what
 # moved - 65 files under native, opennow-streamer-core, -ffi, -platform and the linux
 # video path - and this patch went along with it as the paragraph above says.
-PKGR = "r2.19"
+# The counter moves once more, r2.19 to r2.20, for opennow-lite.c rev 6 at
+# 211918 B (md5 0276f8be0deaefe19c2b6fc9db09243a): the defaults now carry a
+# free-tier hour. --auto-pilot keeps the pointer moving every 5 s instead of
+# once a minute (720 jiggles, the first at +217 s and the last at +3812 s),
+# which is what the r1.4 round proved was needed when its once-a-minute clock
+# lost the picture at 1720 s while the round with human-density pointer
+# activity held the hour; and the allocation poll waits 1200 attempts, about
+# 48 minutes, instead of the ten minutes a long free-tier queue can outlast.
+# The counter moves once more, r2.20 to r2.21, for opennow-lite.c rev 7 at
+# 219860 B (md5 98e04f39a31ee61c08291054f46d0120): a seat the vendor let in and
+# then never connected to a picture is closed instead of held. The guarded
+# round of Dec 22 paid a 184 s free-tier queue (31 places ahead down to 3),
+# printed session ready and engine started, and its start line was then answered
+# `stream reply lite-start error nvst-connect-timeout`; nothing in the client
+# noticed, so the round spent its remaining 45 minutes on an empty window while
+# its pilot sent 491 pointer jiggles into a game that had never been given a
+# picture. The reply line is read now: on a start error, or on --media-wait=S
+# seconds of no picture (600 by default), the client re-sends its own start
+# line with the context the core already negotiated - no new allocation and no
+# new place in the queue - every --stream-retry=S seconds (20 by default) up to
+# --stream-retries=N times (5 by default), and then ends the session so the
+# next round can launch instead of holding a dead seat through the hour.
+PKGR = "r2.21"
 
 DEPENDS = " \
     gstreamer1.0 \

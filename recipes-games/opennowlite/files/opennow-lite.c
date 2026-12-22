@@ -1424,6 +1424,24 @@ static bool core_refused(struct CoreRpc *rpc, const char *frame,
 }
 static char session_context[16384];
 
+/* What the streamer said about its own connection. The start line is answered
+ * asynchronously, so the reply cannot be read where it is sent: it arrives on
+ * the streamer's reply thread some seconds later, and on the measured round it
+ * arrived as `stream reply lite-start error nvst-connect-timeout` after
+ * `engine started` had already been printed. The word is kept here so the
+ * round's own watch can act on it: a seat that has paid the free-tier queue
+ * and was then never connected to a picture is a seat worth closing, not
+ * holding. The counters and the switches beside them are that watch's budget:
+ * how far apart a re-sent start is, how many of them, and for how long the
+ * client will wait in silence for the first byte of picture. */
+static GMutex stream_error_lock;
+static char stream_error_code[64];
+static guint64 stream_reconnects;
+static long stream_retry_seconds = 20;
+static int stream_retry_limit = 5;
+static long media_wait_seconds = 600;
+static long stream_last_try = -1;
+
 /* ---- streamer engine ---- */
 
 /* The streamer is loaded by absolute path out of this recipe's own directory,
@@ -1536,6 +1554,23 @@ static void on_stream_reply(const uint8_t *bytes, size_t length, void *unused)
     json_string(document, "\"code\"", code, sizeof(code));
     if (type[0] || code[0])
         fprintf(stderr, "opennowlite: stream reply %s %s %s\n", id, type, code);
+    /* Of all the streamer's lines, the start line is the one that says whether
+     * there is a picture at all: an error on it means the connect to the
+     * media service failed, and an ok on it means it did not. Both are kept
+     * here, on the streamer's thread, for the watch the main loop runs. */
+    if (strstr(id, "lite-start") != NULL) {
+        g_mutex_lock(&stream_error_lock);
+        if (strcmp(type, "error") == 0) {
+            if (code[0])
+                memcpy(stream_error_code, code, sizeof(stream_error_code));
+            else
+                memcpy(stream_error_code, "unspecified",
+                       sizeof(stream_error_code));
+        } else if (strcmp(type, "ok") == 0) {
+            stream_error_code[0] = '\0';
+        }
+        g_mutex_unlock(&stream_error_lock);
+    }
     fflush(stderr);
     free(document);
 }
@@ -2018,9 +2053,11 @@ static void window_banner(const char *headline, const char *clock_text,
  * array (`rtsps=2`) to 2322 bytes carrying real endpoints (`rtsps=119`), so
  * the ready answer was one poll away and only the wait was too short. The
  * vendor's own shell leaves the same wait to the account's turn in the free-
- * tier queue, so this is overridable: --poll-attempts=N at 2 s apart, 300
- * (ten minutes) by default. */
-static int session_poll_attempts = 300;
+ * tier queue, which is the vendor's to decide and can run much longer than ten
+ * minutes, so this is overridable: --poll-attempts=N at 2 s apart, 1200
+ * (about 48 minutes) by default, which is what lets the guarded round wait
+ * out a long free-tier queue before the hour of play starts. */
+static int session_poll_attempts = 1200;
 
 /* A failed allocation leaves the core's own `unresolved-allocation.json` in
  * the data directory, and while that file sits there every new session.create
@@ -2670,6 +2707,89 @@ static void media_watch(void)
             (unsigned long long)media.video_units, idle / 1000L,
             ms_since(&app.capture_started) / 1000L);
     running = 0;
+}
+
+/* Ask the streamer to connect again with the context the core already
+ * negotiated for this seat. This is not a new session and not a new place in
+ * the free-tier queue: the allocation and the wait are already paid, and what
+ * failed is the hand-over of the picture. The context is the same string the
+ * first start carried, so the retry can only be attempted while the core
+ * kept one. */
+static void stream_start_again(void)
+{
+    if (!session_context[0]) {
+        fprintf(stderr,
+                "opennowlite: reconnect refused, no context was negotiated\n");
+        return;
+    }
+    char *line = malloc(1u << 16);
+    if (!line)
+        return;
+    snprintf(line, 1u << 16,
+        "{\"id\":\"lite-start\",\"type\":\"start\",\"context\":%s}",
+        session_context);
+    const OpenNowStreamerStatus status = streamer.send(
+        streamer.engine, (const uint8_t *)line, strlen(line));
+    free(line);
+    if (status != OPENNOW_STREAMER_OK) {
+        fprintf(stderr,
+                "opennowlite: reconnect start refused (%d)\n", (int)status);
+        return;
+    }
+    fprintf(stderr,
+            "opennowlite: reconnect %llu of %d sent at +%lds\n",
+            (unsigned long long)stream_reconnects, stream_retry_limit,
+            ms_since(&app.capture_started) / 1000L);
+}
+
+/* The streamer's own connect failure, and the silence that means the same
+ * thing when it says nothing at all. Measured on the guarded round of Dec 22:
+ * the allocation was accepted, the free-tier queue was paid in 184 s (31 places
+ * ahead down to 3), `session ready` and `engine started` both printed, and the
+ * start line was then answered `stream reply lite-start error
+ * nvst-connect-timeout`. Nothing in the client noticed, so the round spent the
+ * rest of its 45 minutes on an empty window while its pilot sent 491 pointer
+ * jiggles into a game that had never been given a picture - and the account
+ * spent its free-tier turn on a seat nobody was watching. So the client
+ * watches the state `video units` has never counted: on a start error, or on
+ * `--media-wait=S` (600 s by default) of silence, it re-sends its own start
+ * line every `--stream-retry=S` (20 s by default), `--stream-retries=N`
+ * (5 by default) times, and then ends the session with its own teardown so the
+ * round finishes and the pilot can start the next one. Only a stream that has
+ * handed over nothing at all is ever touched: once `video units` counts,
+ * media_watch owns the picture. */
+static void stream_watch(void)
+{
+    if (!streamer.engine || !streamer.capture_active)
+        return;
+    if (media.video_units)
+        return;
+
+    const long now = ms_since(&app.capture_started);
+    char code[64] = "";
+    g_mutex_lock(&stream_error_lock);
+    memcpy(code, stream_error_code, sizeof(code));
+    g_mutex_unlock(&stream_error_lock);
+
+    /* Either the streamer said the connect failed, or a media-wait of silence
+     * has passed with nothing handed over: both are "there is no picture". */
+    if (!code[0] && now < media_wait_seconds * 1000L)
+        return;
+
+    if ((int)stream_reconnects >= stream_retry_limit) {
+        fprintf(stderr,
+                "opennowlite: no picture at +%lds after %llu reconnects (the stream said %s) -- ending the session\n",
+                now / 1000L, (unsigned long long)stream_reconnects,
+                code[0] ? code : "silent");
+        running = 0;
+        return;
+    }
+    if (stream_last_try >= 0
+        && now - stream_last_try < stream_retry_seconds * 1000L)
+        return;
+    stream_last_try = now;
+    ++stream_reconnects;
+    stream_start_again();
 }
 
 /* The audio pipeline has its own bus. Errors on it used to be invisible, so
@@ -4113,7 +4233,7 @@ static void usage_flags(const char *argv0)
             "       [--record=FILE] [--record-seconds=S] [--record-from=S] [--poll-attempts=N]\n"
             "       [--launch-game-name=NAME | --launch-game-name NAME]\n"
             "       [--debug-input] [--debug-audio=FILE] [--debug-audio-seconds=S]\n"
-            "       [--media-dead=S]\n"
+            "       [--media-dead=S] [--media-wait=S] [--stream-retry=S] [--stream-retries=N]\n"
             "       [--help]\n",
             argv0);
 }
@@ -4183,9 +4303,22 @@ static void usage(const char *argv0)
             "  keeps the arrow for a screen meant to show both.\n"
             "  --poll-attempts=N caps how many times, 2 s apart, the allocated\n"
             "  session is polled while the vendor still reports it preparing;\n"
-            "  300 (ten minutes) by default, since a free-tier queue wait was\n"
-            "  measured past the 120 s r1.4 spent before it gave up on a launch\n"
-            "  whose last poll had already started carrying rtsp endpoints.\n"
+            "  1200 (about 48 minutes) by default, since a free-tier queue wait\n"
+            "  runs into minutes and was measured past the 120 s r1.4 spent\n"
+            "  before it gave up on a launch whose last poll had already started\n"
+            "  carrying rtsp endpoints; a ten-minute cap ended launches that\n"
+            "  were still waiting their turn in the vendor's queue.\n"
+            "  A session that was let in and then never connected to a picture is\n"
+            "  closed rather than held, because it has already paid the queue the\n"
+            "  account had to pay: `--media-wait=S` (600 s by default) is how long\n"
+            "  the client will wait in silence for the first byte of picture, and\n"
+            "  when the streamer's own start line answers an error - on the free-\n"
+            "  tier round of Dec 22 that answer was `nvst-connect-timeout` while\n"
+            "  the seat sat empty for the remaining 45 minutes of the round - the\n"
+            "  start line is sent again with the same context every `--stream-retry=S`\n"
+            "  (20 s by default) up to `--stream-retries=N` (5 by default) times, no\n"
+            "  new allocation and no new place in the queue; after that the session\n"
+            "  is ended so the next round can launch instead.\n"
             "  The same wait is read rather than only timed: while the vendor is\n"
             "  still holding the launch, its session.poll answers the seat's own\n"
             "  place in the queue, and that number is drawn on the window as\n"
@@ -4232,12 +4365,13 @@ static void usage(const char *argv0)
             "  `ARE YOU SURE? ... quit your current session and exit to\n"
             "  desktop`, and what confirmed it left the Steam desktop showing\n"
             "  and the vendor sending no media at all. So every event after the\n"
-            "  list is a pointer jiggle one --pilot-gap seconds apart (60 s by\n"
-            "  default), --pilot-times of them (64 by default, which is past a\n"
-            "  free-tier hour from the first one at +272 s), activity the host\n"
-            "  counts for its ~14 minute idle timeout and that no menu can act\n"
-            "  on. With --pilot-click it also clicks once at --pilot-point, the\n"
-            "  middle by default, 3 s after the last event. --record also writes\n"
+            "  list is a pointer jiggle one --pilot-gap seconds apart (5 s by\n"
+            "  default), --pilot-times of them (720 by default: the first at\n"
+            "  +217 s, the last at +3812 s, one every 5 s for a free-tier hour),\n"
+            "  activity the host counts for its ~14 minute idle timeout and that\n"
+            "  no menu can act on. With --pilot-click it also clicks once at\n"
+            "  --pilot-point, the middle by default, 3 s after the last event.\n"
+            "  --record also writes\n"
             "  the first --record-seconds of picture into FILE as a raw H.264\n"
             "  stream, which is how a screen nobody is looking at can still be\n"
             "  checked afterwards, and --record-from=S starts that window S\n"
@@ -4276,8 +4410,8 @@ int main(int argc, char **argv)
     char launch_id[256] = "";
     bool auto_pilot = false;
     bool pilot_at_given = false;
-    int pilot_times = 64;
-    int pilot_gap = 60;
+    int pilot_times = 720;
+    int pilot_gap = 5;
     bool pilot_click = false;
     int pilot_point_x = 0;
     int pilot_point_y = 0;
@@ -4421,6 +4555,35 @@ int main(int argc, char **argv)
             if (media_dead_seconds < 0 || media_dead_seconds > 900) {
                 fprintf(stderr,
                         "opennowlite: --media-dead wants 0..900 seconds\n");
+                usage_flags(argv[0]);
+                return 2;
+            }
+        } else if (strncmp(argv[i], "--media-wait=", 13) == 0) {
+            /* how long the client will wait in silence for the first byte of
+             * picture before it decides there is no picture to hold */
+            media_wait_seconds = atoi(argv[i] + 13);
+            if (media_wait_seconds < 30 || media_wait_seconds > 3600) {
+                fprintf(stderr,
+                        "opennowlite: --media-wait wants 30..3600 seconds\n");
+                usage_flags(argv[0]);
+                return 2;
+            }
+        } else if (strncmp(argv[i], "--stream-retry=", 15) == 0) {
+            /* how far apart the re-sent start lines are */
+            stream_retry_seconds = atoi(argv[i] + 15);
+            if (stream_retry_seconds < 2 || stream_retry_seconds > 300) {
+                fprintf(stderr,
+                        "opennowlite: --stream-retry wants 2..300 seconds\n");
+                usage_flags(argv[0]);
+                return 2;
+            }
+        } else if (strncmp(argv[i], "--stream-retries=", 17) == 0) {
+            /* how many times the start line is re-sent before the client
+             * gives up on the session */
+            stream_retry_limit = atoi(argv[i] + 17);
+            if (stream_retry_limit < 0 || stream_retry_limit > 20) {
+                fprintf(stderr,
+                        "opennowlite: --stream-retries wants 0..20\n");
                 usage_flags(argv[0]);
                 return 2;
             }
@@ -4574,6 +4737,7 @@ int main(int argc, char **argv)
             media_audio_teardown(&media);
         pilot_send(&app);
         media_watch();
+        stream_watch();
         wl_display_dispatch_pending(app.display);
         wl_display_flush(app.display);
 
@@ -4594,10 +4758,10 @@ int main(int argc, char **argv)
         }
     }
 
-    fprintf(stderr, "opennowlite: stopping keys=%lu motions=%lu submits=%lu refused=%lu skipped=%lu pilot=%lu jiggle=%lu move=%lu\n",
+    fprintf(stderr, "opennowlite: stopping keys=%lu motions=%lu submits=%lu refused=%lu skipped=%lu pilot=%lu jiggle=%lu move=%lu reconnects=%llu\n",
             app.keys, app.motions, app.submits, app.input_refused,
             app.pointer_skipped, app.pilot_presses, app.pilot_jiggles,
-            app.pilot_moves);
+            app.pilot_moves, (unsigned long long)stream_reconnects);
     if (media.record) {
         const int record_failed = fclose(media.record) != 0;
         media.record = NULL;
