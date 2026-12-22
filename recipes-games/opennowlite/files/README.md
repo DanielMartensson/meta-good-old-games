@@ -286,6 +286,7 @@ explanations. The examples below show what each placeholder takes.
 | `--debug-audio=FILE` `--debug-audio-seconds=S` | Also write the first S seconds (60 by default) of the stream's Opus frames to FILE as length-prefixed packets. |
 | `--media-dead=S` | End the session once the picture has stopped advancing for S seconds. |
 | `--media-wait=S` `--stream-retry=S` `--stream-retries=N` | What a seat with no picture is worth: wait S seconds (600 by default) for the first byte of picture, re-sending the start line every S seconds (20 by default) up to N times (5 by default), then end the session rather than hold an empty seat through the hour. |
+| `--stream-fps=N` | The frame rate the core is asked to put into the request, written into its own settings.json before it starts (1080p60 is more than this class of board can decode for an hour; a round meant to last the hour asks for what the seat can hold). |
 | `--data-dir=DIR` | Run the shipped core against another copy of its data directory. |
 
 The placeholders, with worked examples - `FILE` is any path the seat can write

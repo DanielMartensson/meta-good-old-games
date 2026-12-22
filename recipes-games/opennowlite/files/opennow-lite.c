@@ -2059,6 +2059,12 @@ static void window_banner(const char *headline, const char *clock_text,
  * out a long free-tier queue before the hour of play starts. */
 static int session_poll_attempts = 1200;
 
+/* The frame rate this launch asks the core to put into the CloudMatch
+ * request. 0 leaves the core's own settings.json value alone; the free-tier
+ * hour on this board is measured at 1080p60 (the seat froze 8.5 min into it),
+ * so a round that is meant to last the hour says what it can hold instead. */
+static int stream_fps;
+
 /* A failed allocation leaves the core's own `unresolved-allocation.json` in
  * the data directory, and while that file sits there every new session.create
  * is answered `session_allocation_recovery_required` and no game allocates at
@@ -2115,6 +2121,134 @@ static void recover_dead_allocation(const char *data_dir)
             from, to);
 }
 
+/* One number inside the core's own settings.json, changed before the core
+ * starts so it reads the value it is given. The frame rate and the resolution
+ * in that file are what the core puts into the CloudMatch request, so they
+ * decide what the vendor hands over: this board's limit is exactly that,
+ * measured on the round of Dec 22, where a live 1080p60 hand-over took the
+ * zones from 49.1 C to 60.3 C in eight minutes of play (`video decoded=300
+ * in 5000ms (60.0 fps) units=16524 at +282s`, `busy=0.96`, `load=1.80`) and
+ * the board froze at +8.5 min of it. `--stream-fps=N` therefore asks for the
+ * hand-over the seat can actually hold; only the key and the two numbers are
+ * logged, because settings.json also carries the account's own values. */
+static bool settings_number_set(const char *data_dir, const char *key,
+                                long value)
+{
+    char dir[512];
+    if (data_dir && *data_dir)
+        snprintf(dir, sizeof(dir), "%s", data_dir);
+    else {
+        const char *home = getenv("HOME");
+        if (!home || !*home)
+            return false;
+        snprintf(dir, sizeof(dir), "%s/.config/OpenNOW", home);
+    }
+    char path[600];
+    snprintf(path, sizeof(path), "%s/settings.json", dir);
+
+    struct stat seen;
+    if (stat(path, &seen) != 0 || (size_t)seen.st_size > 64u << 10) {
+        fprintf(stderr,
+                "opennowlite: the core's settings at %s are not there to edit\n",
+                path);
+        return false;
+    }
+    FILE *opened = fopen(path, "rb");
+    if (!opened) {
+        fprintf(stderr, "opennowlite: the core's settings at %s are not readable\n",
+                path);
+        return false;
+    }
+    char *text = malloc((size_t)seen.st_size + 64u);
+    if (!text) {
+        fclose(opened);
+        return false;
+    }
+    const size_t length = fread(text, 1u, (size_t)seen.st_size, opened);
+    text[length] = '\0';
+    fclose(opened);
+
+    char pattern[40];
+    snprintf(pattern, sizeof(pattern), "\"%s\"", key);
+    const char *hit = strstr(text, pattern);
+    if (!hit) {
+        free(text);
+        fprintf(stderr,
+                "opennowlite: the core's settings carry no %s, left as its own\n",
+                key);
+        return false;
+    }
+    const char *colon = strchr(hit + strlen(pattern), ':');
+    if (!colon) {
+        free(text);
+        fprintf(stderr,
+                "opennowlite: the core's %s is not a number to change\n", key);
+        return false;
+    }
+    const char *number = colon + 1u;
+    while (*number == ' ' || *number == '\t')
+        number++;
+    char *end = NULL;
+    const long previous = strtol(number, &end, 10);
+    if (end == number) {
+        free(text);
+        fprintf(stderr,
+                "opennowlite: the core's %s is not a number to change\n", key);
+        return false;
+    }
+    char replacement[32];
+    snprintf(replacement, sizeof(replacement), "%ld", value);
+    const size_t head = (size_t)(number - text);
+    const size_t tail = head + (size_t)(end - number);
+    const size_t rewritten = head + strlen(replacement) + (length - tail);
+    if (rewritten > (size_t)seen.st_size + 64u) {
+        free(text);
+        fprintf(stderr,
+                "opennowlite: the core's settings have no room for %s\n", key);
+        return false;
+    }
+    memmove(text + head + strlen(replacement), text + tail, length - tail);
+    memcpy(text + head, replacement, strlen(replacement));
+
+    char tmp[640];
+    snprintf(tmp, sizeof(tmp), "%s.lite-tmp", path);
+    FILE *write = fopen(tmp, "wb");
+    if (!write) {
+        free(text);
+        fprintf(stderr, "opennowlite: the core's settings cannot be written: %s\n",
+                strerror(errno));
+        return false;
+    }
+    if (fwrite(text, 1u, rewritten, write) != rewritten) {
+        free(text);
+        fclose(write);
+        unlink(tmp);
+        fprintf(stderr, "opennowlite: the core's settings were cut short\n");
+        return false;
+    }
+    if (fclose(write) != 0) {
+        free(text);
+        unlink(tmp);
+        fprintf(stderr, "opennowlite: the core's settings could not be closed\n");
+        return false;
+    }
+    /* The file the core reads keeps its own mode: the account's values live in
+     * it, so a rewrite must not hand it to the world. */
+    (void)chmod(tmp, (mode_t)(seen.st_mode & 07777));
+    if (rename(tmp, path) != 0) {
+        unlink(tmp);
+        free(text);
+        fprintf(stderr, "opennowlite: the core's settings could not be put in place: %s\n",
+                strerror(errno));
+        return false;
+    }
+    free(text);
+    fprintf(stderr,
+            "opennowlite: the core's setting %s %ld -> %ld\n", key, previous,
+            value);
+    return true;
+}
+
 /* The id this launch is keyed by comes out of here rather than out of the
  * command line alone, because --launch-game-name turns a name into that id by
  * asking the core, and the copy of it is what the streamer is started with. */
@@ -2122,6 +2256,8 @@ static bool session_open(const char *variant_id, const char *search_name,
                          const char *data_dir, char *launch_id)
 {
     recover_dead_allocation(data_dir);
+    if (stream_fps > 0)
+        settings_number_set(data_dir, "fps", stream_fps);
     core_rpc = core_start(data_dir);
     if (!core_rpc) {
         fprintf(stderr, "opennowlite: core process unavailable: %s\n",
@@ -4233,7 +4369,7 @@ static void usage_flags(const char *argv0)
             "       [--record=FILE] [--record-seconds=S] [--record-from=S] [--poll-attempts=N]\n"
             "       [--launch-game-name=NAME | --launch-game-name NAME]\n"
             "       [--debug-input] [--debug-audio=FILE] [--debug-audio-seconds=S]\n"
-            "       [--media-dead=S] [--media-wait=S] [--stream-retry=S] [--stream-retries=N]\n"
+            "       [--media-dead=S] [--media-wait=S] [--stream-retry=S] [--stream-retries=N] [--stream-fps=N]\n"
             "       [--help]\n",
             argv0);
 }
@@ -4584,6 +4720,16 @@ int main(int argc, char **argv)
             if (stream_retry_limit < 0 || stream_retry_limit > 20) {
                 fprintf(stderr,
                         "opennowlite: --stream-retries wants 0..20\n");
+                usage_flags(argv[0]);
+                return 2;
+            }
+        } else if (strncmp(argv[i], "--stream-fps=", 13) == 0) {
+            /* what the core is asked to put into the CloudMatch request as
+             * this session's frame rate: the hand-over this seat can hold */
+            stream_fps = atoi(argv[i] + 13);
+            if (stream_fps < 10 || stream_fps > 120) {
+                fprintf(stderr,
+                        "opennowlite: --stream-fps wants 10..120\n");
                 usage_flags(argv[0]);
                 return 2;
             }

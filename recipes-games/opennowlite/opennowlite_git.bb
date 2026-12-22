@@ -195,8 +195,16 @@ PV = "1.0.7+release+git${SRCPV}"
 # line with the context the core already negotiated - no new allocation and no
 # new place in the queue - every --stream-retry=S seconds (20 by default) up to
 # --stream-retries=N times (5 by default), and then ends the session so the
-# next round can launch instead of holding a dead seat through the hour.
-PKGR = "r2.21"
+# next round can launch. --stream-fps=N was added in the same counter: the
+# core's settings.json carries the frame rate it puts into the CloudMatch
+# request, and 1080p60 is what this board cannot survive - a live 60 fps
+# hand-over took the zones from 49.1 C to 60.3 C in eight minutes of play
+# (`video decoded=300 in 5000ms (60.0 fps) units=16524 at +282s`, busy=0.96,
+# load=1.80) and the board froze 8.5 min into it, while the 1080p24 hand-over
+# of the 77-minute round held at 55.7 C. So a round meant to last the free-tier
+# hour asks for the picture the seat can hold, and the client logs the one
+# key and the two numbers it changed.
+PKGR = "r2.22"
 
 DEPENDS = " \
     gstreamer1.0 \
