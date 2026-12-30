@@ -4,7 +4,7 @@ own Wayland window for the stream instead of hosting the picture in \
 opennow-qt, draws it with GStreamer (waylandsink plus the SoC's stateless V4L2 \
 H.264 decoder, fed with the vendor's H.264 and Opus bytes through appsrc) and \
 keeps the seat's keyboard and pointer as a separate input pipeline. The native \
-streamer of the released upstream OpenNOW v1.0.7 is used only to carry the \
+streamer of the released upstream OpenNOW v1.0.8 is used only to carry the \
 input and the already-encoded media to Nvidia: it never decodes here, because \
 the encoded packets are tapped out of it and handed to this program's own \
 pipeline. Only the shipped opennow-core binary is asked for sign-in, the \
@@ -15,55 +15,25 @@ BUGTRACKER = "https://github.com/OpenCloudGaming/OpenNOW/issues"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
-# The tree this recipe builds is fetched, not vendored: SRC_URI is OpenNOW's own
-# repository at the same released pin the opennow recipe next door carries - the
-# tag v1.0.7 = d35b8af15f2cff0513dd2aef1353d40f75a36940, the tip refs/heads/main
-# answers on 12 Dec 2026 - and this recipe's one patch is applied on top of that
-# tree by bitbake's do_patch task, with patch -p1 at ${S}. The part of that tree
-# the recipe drives is native/opennow-streamer, and the round that moved here
-# proved the fetch carries the tree the recipe used to vendor: `patch -p1 --dry-run`
-# of this patch from a checkout of the pin checks exactly five files with rc=0 -
-# opennow-streamer-ffi's header and its src/lib.rs, and opennow-streamer-platform's
-# lib.rs, media.rs and runtime.rs - measured at each pin by extracting that
-# subtree with git archive in the layer's download mirror, and `diff -rU0` of the
-# patched subtree against the old vendored copy answers 18 lines, every one of them
-# an `Only in` line for the cruft `cargo-vendor` prunes (three `Cargo.toml.orig`
-# files and the opus autotools/VS2015 set under `vendor/audiopus-sys/opus`). See
-# PROOF.md for that witness. What moved here is therefore nothing but the fetch:
-# `files/native` (22 M, 1028 files) went out of the tree because a fetch of
-# upstream carries what it carried, and a pinned SRCREV is what keeps it
-# reproducible. The v1.0.4-to-v1.0.5 wording further down is measured history and
-# does not carry forward: diffing the opennow-streamer subtree of those two release
-# trees answered no differing file at all, so that bump moved the version string
-# and nothing in the source. The two bumps after it do move source, and this
-# patch travels with them: v1.0.5 to v1.0.6 moved exactly two files, nvst_rtsp.rs
-# and nvst_rtsp_negotiation.rs under crates/opennow-streamer-core/src, and v1.0.6
-# to v1.0.7 moves 65 files under native - opennow-streamer-core, opennow-streamer-
-# ffi, opennow-streamer-platform and its linux video path - which is why this
-# file was regenerated against the v1.0.7 tree rather than carried: the v1.0.6
-# text still lands there with rc=0, but only by leaning on patch - patch reports
-# offsets of 3, 6, 17, 19 and 91 lines across those hunks and needs fuzz 1 to 3
-# where the context moved. The regenerated file is the same change, its 288 added
-# lines unchanged, 532 lines in both, and its own context written where v1.0.7
-# puts it: `patch -p1 --dry-run` on a clean v1.0.7 checkout answers rc=0, checks
-# the same five files and reports no fuzz and no offset anywhere.
-# The file is still named opennowlite_git.bb because that name is what gives
-# this package its name, opennowlite, which is what the boards' index carries.
+# This recipe builds from OpenNOW's own repository, not from a copied source
+# tree. It uses the same stable v1.0.8 pin as the opennow recipe next door. BitBake
+# applies this recipe's one patch over the fetched tree before the Rust library is
+# built, so the tree is upstream's v1.0.8 tree plus this layer's encoded-media
+# carrier patch. The recipe builds the streamer library from
+# `native/opennow-streamer`, then compiles the small C client against the patched
+# header from the same tree. The file is still named `opennowlite_git.bb` because
+# that name is what gives the package its name, `opennowlite`.
 SRC_URI = "git://github.com/OpenCloudGaming/OpenNOW.git;protocol=https;branch=main \
            file://0001-hand-encoded-media-to-the-host.patch \
            file://opennow-lite.c \
            file://opennowlite-launch.sh"
-SRCREV = "d35b8af15f2cff0513dd2aef1353d40f75a36940"
+SRCREV = "6099270dca3e9b0f59b9f889c0666d3f0e9adca8"
 
-# The version has to sort ABOVE what the boards already carry: 1.0.4+nightly.1515.1+git0+b3fe71026d-r2.11
-# 1.0.5+release+git0+a9de957a59-r2.12, and the 1.0.6+release+git0+f9f59c83fe-r2.18
-# that pin put on the seat and which the board carries today, which the
-# board carries today. ${SRCPV} is computed from the fetched SRCREV again, and the
-# +release+ segment is still what buys the ordering: do_packagedata's version-going-
-# backwards QA check compares version segments one by one, and a bare "1.0.7+git0+d35b8af15f" loses against a
-# "1.0.4+nightly..." string because "git0..." sorts below "nightly...". The segment
-# also says what this pin is: the released v1.0.7 tag, not a nightly.
-PV = "1.0.7+release+git${SRCPV}"
+# The version has to sort above the packages the boards already carry. The
+# +release+ segment keeps this stable pin ahead of older nightly-style strings
+# in the version comparison, and it also says plainly that the pin is the
+# released v1.0.8 tag.
+PV = "1.0.8+release+git${SRCPV}"
 
 # Under scarthgap the git fetch unpacked the repository under its own git/ directory
 # and this recipe followed it with S = "${UNPACKDIR}/git". wrynose's oe-core pins the
@@ -99,112 +69,10 @@ PV = "1.0.7+release+git${SRCPV}"
 # that include directory carries exactly one header, opennow_streamer_ffi.h, which
 # is what the patch's first hunk extends.
 
-# PR-server counter resets to r0.0 whenever the recipe changes; pin it so the
-# deb always installs over what the boards already carry. The seat carries
-# 1.0.5+release+git0+a9de957a59-r2.12, whose client came from the vendored tree
-# and this recipe's rev-1 banner source. The counter moves to r2.13 here because
-# the client source moved with this re-home: opennow-lite.c went from 187175 B
-# (md5 e5bc80c820f84f245a0ebd109753a0c7) to 187717 B (md5 36a9f99a029affa9c1117dabfa0a1528),
-# the banner's rev 2, which keeps the queue line apart from the footer because the
-# vendor only publishes a position on some polls. So the version has to sort above
-# the ...-r2.12 on the seat, and dpkg -i has to answer over (...-r2.12) rather than
-# the same-version refusal. What does NOT move the counter is the v1.0.4 to v1.0.5
-# pin bump on its own: nothing in the opennow-streamer tree differs between those
-# two release tags, measured by diffing the subtree on the build host, and that is
-# also what the fetch keeps honest. The counter moves one more time to r2.14 on
-# Nov 22 2026 because the source moved a second time rather than because anything
-# else did: rev 3 at 206974 B (md5 d9dea2442e6817a7527823bd679ad244) adds the
-# --search-game-id name->id read and raises the core reply bound CORE_READ_MAX
-# from 262144 to 1048576 bytes, which is what one page of this account's own
-# library list needs (331752 B measured on the seat), so the client that refuses
-# to launch a name and the client that launches one are different clients and the
-# version has to say so. The counter moves one more time to r2.15 on Nov 23 2026
-# because rev 4 at 210162 B (md5 62b5d65000f1dda0290710e0fc87a2b1) moves the
-# client again: the two launch flags take the names the user types at them
-# (--search-game-id becomes --launch-game-name, which does read the id AND
-# starts the game, and --launch-app-id becomes --launch-game-id), --help now
-# prints the whole usage text while a wrong or unknown flag prints only the
-# flags list above it rather than all the explanations, and every launch now
-# moves the core's own `unresolved-allocation.json` - the dead session a
-# failed allocation left, which otherwise blocks every new session with
-# session_allocation_recovery_required - into `backup/<epoch>-unresolved-
-# allocation.json` at its start, the same hand-move the audit rounds made
-# before each round of them, now made by the client itself. That move did not
-# work as rev 4 had it: rev 4 ignored what `mkdir` of the `backup` directory
-# answered, so a data directory that has no `backup` yet - and every data
-# directory the client is pointed at with `--data-dir` that the seat's own
-# rounds did not use - answered `No such file or directory` out of the
-# `rename` after it rather than out of the `mkdir` that had just failed, and
-# the blocker stayed exactly where it was. So the counter moves one more time
-# to r2.16 on Nov 24 2026 for rev 5 at 211555 B (md5 d9cdeb215c57b87bd37736c02c0eb741),
-# which keeps the same move but reads what `mkdir` answered (a directory that
-# is already there answers `EEXIST` and is kept, since the seat's own data
-# directory has had a `backup` since the first hand-move of item 66) and
-# names the directory it could not make in the log line when it is a real
-# refusal, and which no longer lets two dead allocations that come down in
-# the same second move onto one name: the second one goes to
-# `backup/<epoch>-unresolved-allocation.json.1` rather than over the first,
-# so the move can never eat an older dead allocation. What r2.16 is on the
-# seat, though, is a move that still did not move: rev 5 names the variable
-# that ALREADY carries `<data-dir>/backup` and then writes the destination as
-# `<that>/backup/<epoch>-...`, so the name it points at sits one level below
-# a `<data-dir>/backup/backup` that is never created, and the `rename` answers
-# `No such file or directory` there. Measured twice: on the seat against a
-# scratch data directory the client's own uid could write, where the log
-# answered the move-refusal line and the blocker stayed in the data directory
-# while the core's own `backup/` sat empty; and against the same code as a
-# standalone replica off the layer, where three blockers planted one after
-# another refused the same way every time. So the counter moves one more time
-# to r2.17 on Nov 24 2026 for rev 6 at 211541 B (md5 aca3e5e4a7f1d09fc45df3b2e0163a5d),
-# which is rev 5 with the destination written from that variable as it is
-# rather than through a second `backup` level, so the move is
-# `<data-dir>/backup/<epoch>-unresolved-allocation.json` - the same name the
-# audit's own hand-moves used - and the collision bump stays off the same
-# second, where the replica of this rev moved three blockers planted inside
-# one second to `<epoch>-...json`, `.1` and `.2` and said nothing at all when
-# a data directory carries no blocker.
-# The counter moves one more time to r2.18 on Dec 1 2026 for the pin, not for
-# opennow-lite.c: rev 6 at 211541 B (md5 aca3e5e4a7f1d09fc45df3b2e0163a5d) is
-# unchanged, and what moved is the fetched upstream tree the cargo workspace
-# compiles - v1.0.5 to v1.0.6, the two files nvst_rtsp.rs and nvst_rtsp_negotiation.rs
-# under crates/opennow-streamer-core/src - while this patch's five files still
-# check with rc=0 at the new pin. The client links that workspace, so the package
-# the boards get has to say which pin it was built from. The counter moves once
-# more, r2.18 to r2.19, for the v1.0.6 to v1.0.7 pin: opennow-lite.c rev 6 at 211541 B
-# (md5 aca3e5e4a7f1d09fc45df3b2e0163a5d) is unchanged again, the fetched tree is what
-# moved - 65 files under native, opennow-streamer-core, -ffi, -platform and the linux
-# video path - and this patch went along with it as the paragraph above says.
-# The counter moves once more, r2.19 to r2.20, for opennow-lite.c rev 6 at
-# 211918 B (md5 0276f8be0deaefe19c2b6fc9db09243a): the defaults now carry a
-# free-tier hour. --auto-pilot keeps the pointer moving every 5 s instead of
-# once a minute (720 jiggles, the first at +217 s and the last at +3812 s),
-# which is what the r1.4 round proved was needed when its once-a-minute clock
-# lost the picture at 1720 s while the round with human-density pointer
-# activity held the hour; and the allocation poll waits 1200 attempts, about
-# 48 minutes, instead of the ten minutes a long free-tier queue can outlast.
-# The counter moves once more, r2.20 to r2.21, for opennow-lite.c rev 7 at
-# 219860 B (md5 98e04f39a31ee61c08291054f46d0120): a seat the vendor let in and
-# then never connected to a picture is closed instead of held. The guarded
-# round of Dec 22 paid a 184 s free-tier queue (31 places ahead down to 3),
-# printed session ready and engine started, and its start line was then answered
-# `stream reply lite-start error nvst-connect-timeout`; nothing in the client
-# noticed, so the round spent its remaining 45 minutes on an empty window while
-# its pilot sent 491 pointer jiggles into a game that had never been given a
-# picture. The reply line is read now: on a start error, or on --media-wait=S
-# seconds of no picture (600 by default), the client re-sends its own start
-# line with the context the core already negotiated - no new allocation and no
-# new place in the queue - every --stream-retry=S seconds (20 by default) up to
-# --stream-retries=N times (5 by default), and then ends the session so the
-# next round can launch. --stream-fps=N was added in the same counter: the
-# core's settings.json carries the frame rate it puts into the CloudMatch
-# request, and 1080p60 is what this board cannot survive - a live 60 fps
-# hand-over took the zones from 49.1 C to 60.3 C in eight minutes of play
-# (`video decoded=300 in 5000ms (60.0 fps) units=16524 at +282s`, busy=0.96,
-# load=1.80) and the board froze 8.5 min into it, while the 1080p24 hand-over
-# of the 77-minute round held at 55.7 C. So a round meant to last the free-tier
-# hour asks for the picture the seat can hold, and the client logs the one
-# key and the two numbers it changed.
-PKGR = "r2.22"
+# The PR-server counter resets whenever the recipe changes, so it stays pinned
+# and moves forward with the v1.0.8 bump. That lets the new deb install over the
+# older package already on the seat instead of being refused as the same version.
+PKGR = "r2.23"
 
 DEPENDS = " \
     gstreamer1.0 \

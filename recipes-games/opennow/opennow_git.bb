@@ -12,51 +12,33 @@ BUGTRACKER = "https://github.com/OpenCloudGaming/OpenNOW/issues"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=efa1357149ea0c1589fb5abd29da41b4"
 
-# The pin is the released v1.0.7 tag, not a nightly: v1.0.7 is
-# d35b8af15f2cff0513dd2aef1353d40f75a36940, published 10 Dec 2026 as the merge
-# commit "Merge pull request #1519 from OpenCloudGaming/dev", and it is the tip
-# refs/heads/main answers today, so the fetch keeps branch=main: the tag sits on
-# main and is resolvable from it, and the one way this recipe could break itself
-# is a SRCREV main does not carry, which bitbake reports as a missing pin rather
-# than as a build failure. v1.0.7-rc.1 through v1.0.7-rc.4 are older commits on
-# the same line, and the v1.3.5 tag - the numbering restarts above it, 18190f2e2
-# is "Merge pull request #282" of 12 Apr 2026 and is an ancestor of main - is
-# not newer for all that its number reads larger: measured with git merge-base
-# --is-ancestor in the layer's download mirror. So v1.0.7 is the released head,
-# and the bump here is 1.0.6 to 1.0.7. What actually moved between the two pins,
-# measured by diffing the two release trees in that mirror, is 166 files
-# (+10934/-1702): 71 under opennow-qt, 65 under native, 17 under .github, 12
-# under docs and one under THIRD_PARTY_NOTICES. Inside native the streamer
-# crate tree that opennowlite links moved for real - opennow-streamer-core
-# (+220/-2 across lib.rs, nvst_rtsp.rs, webrtc/mod.rs and a new
-# nvst_rtsp_negotiation.rs), opennow-streamer-ffi, opennow-streamer-platform
-# and its linux video path - so the tree this recipe unpacks is not the one v1.0.6
-# gave out, which is what the opennowlite recipe next door says out loud and why
-# its patch was rebased onto this pin. LICENSE is identical on the two tags
-# (md5 efa1357149ea0c1589fb5abd29da41b4), so LIC_FILES_CHKSUM does not move with
-# the pin, and the application's own version string moves with it: v1.0.7
-# declares project(OpenNOWQt VERSION 1.0.7) in opennow-qt/CMakeLists.txt, on
-# the same line and after the same cmake_minimum_required(VERSION 3.24) and the
-# same find_package(Qt6 6.8 REQUIRED ...) as v1.0.6, so nothing this layer
-# asks of Qt changes with the bump.
+# The pin is the released v1.0.8 tag, not a nightly: v1.0.8 is
+# 6099270dca3e9b0f59b9f889c0666d3f0e9adca8, the merge of PR #1528 onto refs/heads/main,
+# so the fetch keeps branch=main: the tag sits on main and is resolvable from it,
+# and the one way this recipe could break itself is a SRCREV main does not carry,
+# which bitbake reports as a missing pin rather than as a build failure. v1.0.9-rc.1
+# through v1.0.9-rc.3 are newer tags, but they are not on main, so this recipe
+# stays on the stable v1.0.8 line. LICENSE is unchanged on v1.0.7 and v1.0.8, so
+# LIC_FILES_CHKSUM does not move with the pin. opennow-qt/CMakeLists.txt declares
+# project(OpenNOWQt VERSION 1.0.8) and asks for the same Qt 6.8 components this
+# layer already provides, so the dependency set here does not move with the bump.
 SRC_URI = "git://github.com/OpenCloudGaming/OpenNOW.git;protocol=https;branch=main \
            file://0001-keep-the-sign-in-card-out-of-the-layer-path.patch \
            https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz;name=ffmpeg;unpack=0 \
           "
-SRCREV = "d35b8af15f2cff0513dd2aef1353d40f75a36940"
+SRCREV = "6099270dca3e9b0f59b9f889c0666d3f0e9adca8"
 
 # Source for the bundled FFmpeg build (OPENNOW_CARGO_FEATURES = linux-ffmpeg-bundled).
 # The build script's default path clones github.com during configure, which a
 # package build must not depend on; OPENNOW_FFMPEG_ARCHIVE makes it extract this
-# tarball instead and apply the v4l2-request patches to it. This is only in the
+# tarball instead and apply the patches carried beside that crate to it. This is only in the
 # build because the streamer library has to compile: nothing here decodes a
 # stream on this board any more, the picture is OpenNOWLite's. The tarball
-# follows the pin: at v1.0.6 that build script named no FFmpeg release at all,
-# while at v1.0.7 it carries const FFMPEG_RELEASE: &str = "9.0.3" and its clone
-# fallback asks for tag n9.0.3, so 9.0.3 is what the release wants built in. The
-# four patches under vendor/ffmpeg-sys-next/patches/v4l2-request did not change
-# between the two tags (git diff v1.0.6..v1.0.7 lists none of them), and applied
-# in order they land on a clean ffmpeg-9.0.3 tree with no fuzz and no rejects,
+# follows the pin: v1.0.8 carries const FFMPEG_RELEASE: &str = "9.0.3" and its
+# clone fallback asks for tag n9.0.3, so 9.0.3 is what the release wants built in.
+# At this pin the build applies one common patch and, when the V4L2-request path is
+# used, the four v4l2-request patches under vendor/ffmpeg-sys-next/patches; in that
+# order they land on a clean ffmpeg-9.0.3 tree with no fuzz and no rejects.
 # measured by extracting the tarball and running patch -p1 -s -N over each one
 # in the mirror's own order; the ffmpeg-9.0.tar.xz this recipe carried before
 # takes the same four the same way, so nothing else in the bundled build moves.
@@ -81,30 +63,20 @@ SRC_URI[ffmpeg.sha256sum] = "ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a
 # layers on the login path at bec4a0b are the sign-in card and its primary
 # button in DesktopSignInScreen.qml. So 0001-keep-the-sign-in-card-out-of-the-
 # layer-path.patch draws both directly and nothing else: no streaming, video,
-# audio or input patch comes back, and that is the whole series here. The series
-# is still valid at this pin: `patch -p1 --dry-run` at a detached checkout of v1.0.7
-# answers rc=0 with its one hunk group checking
-# opennow-qt/qml/desktop/auth/DesktopSignInScreen.qml and no fuzz report at all,
-# and the mirror's own diff v1.0.6..v1.0.7 does not list that file, so the hunks
-# land on the same lines here as they did at v1.0.5. Whether v1.0.7 still dies
-# under the seat's Vulkan driver is a seat-side question, not a reason to drop
-# the patch: the card stays out of the layer pass either way.
+# audio or input patch comes back, and that is the whole series here. The patch
+# still applies cleanly at the v1.0.8 pin, and it still touches only the sign-in
+# card path. Whether the current seat build still needs this workaround is a seat
+# question: keeping the card out of the QML layer pass is harmless either way.
 
-# The version has to sort ABOVE what the boards already carry (1.0.4+git1+b3fe71026d
-#-r0.74 from the old nightly pin, 1.0.4+release+git0+bec4a0b11f-r0.76 and
-# 1.0.5+release+git0+a9de957a59-r0.77 from the pins this one replaced, and
-# 1.0.6+release+git0+f9f59c83fe-r0.78, which is what the seat this bump was
-# measured on has installed), which is why the release segment is spelled out:
-# do_packagedata's version-going-backwards QA check compares segment by segment,
-# and bare "1.0.7+git0+d35b8af15f" loses against a "+git1+..." commit count.
-# +release+ also says what this pin is: the released v1.0.7 tag, not a nightly.
-PV = "1.0.7+release+git${SRCPV}"
-# The released tag reports 1.0.7 stable (the pin before it reported 1.0.6 stable and
-# the one before that reported 1.0.5 stable). PKGR stays pinned instead of the PR-server
-# counter, which resets to r0.0 whenever the recipe changes and would then install an
-# older version string over what the boards already carry; it moves by one alongside
-# the bump, r0.78 to r0.79, so the new deb installs over the installed 1.0.6 one.
-PKGR = "r0.79"
+# The version has to sort above the packages the boards already carry. The
+# +release+ segment keeps this stable pin ahead of older nightly-style strings
+# in the version comparison, and it says plainly that the pin is the released
+# v1.0.8 tag.
+PV = "1.0.8+release+git${SRCPV}"
+# The counter stays pinned so a rebuilt recipe does not drop the installable
+# version back below what the seat already carries. It moves forward with the
+# v1.0.8 bump.
+PKGR = "r0.80"
 
 # This recipe is machine-agnostic. It builds the Qt application and the Rust
 # streamer, and defaults to no optional decode backend, so it builds on any
@@ -256,19 +228,11 @@ EXTRA_OECMAKE:append = " -DCARGO_EXECUTABLE=${TMPDIR}/rust-1.89.0-host/bin/cargo
 #     CARGO_FEATURE_BUILD check that the bundled feature turns on, so there is
 #     no supported way to keep bundled and redirect its source anyway.
 #
-# Upstream reformatted the feature list twice. Older revisions wrote
-# set(OPENNOW_STREAMER_CARGO_FEATURES "linux-ffmpeg-bundled,linux-vaapi")
-# (a CACHE STRING); v1.0.2 writes a literal element inside
-# list(APPEND OPENNOW_STREAMER_CARGO_FEATURE_ARGS); v1.0.7 writes that literal
-# three times, once per platform branch, in opennow-qt/cmake/NativeRuntime.cmake:
-#   144            --features linux-ffmpeg,linux-vaapi)      # FreeBSD packages
-#   147            --features linux-ffmpeg-bundled,linux-vaapi)  # every other Linux build
-#   150   list(APPEND OPENNOW_STREAMER_CARGO_FEATURE_ARGS --features hardware-only)
-# So "the first --features line in the file" is FreeBSD's, and reading it is what
-# made v1.0.7 fail at do_configure with found 'linux-ffmpeg,linux-vaapi'. This
-# build compiles the Linux branch, so the Linux branch's line is marked once and
-# read from the mark; an upstream reformat leaves the mark absent and the guard
-# below fails with this explanation rather than building the wrong feature set.
+# Upstream writes the streamer feature list directly in opennow-qt/cmake/NativeRuntime.cmake.
+# At this pin the Linux branch carries the bundled-FFmpeg feature line, so this recipe
+# marks that line, reads it, and rewrites only that line. If upstream reorders the
+# file and the mark cannot be inserted, the configure guard below fails with a clear
+# message instead of silently using the wrong cargo features.
 #
 # This runs at do_configure, not do_compile: "inherit cmake" configures in
 # do_configure and builds in do_compile, and the cargo arguments are baked
@@ -298,7 +262,7 @@ do_configure:prepend() {
             # Legacy shape: set(OPENNOW_STREAMER_CARGO_FEATURES "<list>")
             sed -n 's/^[[:space:]]*set(OPENNOW_STREAMER_CARGO_FEATURES[[:space:]]*"\([^"]*\)".*/\1/p' "$1"
         elif grep -qF -- "$mark" "$1"; then
-            # v1.0.7 shape: the marked line, i.e. the Linux branch only
+            # current pin shape: the marked line, i.e. the Linux branch only
             sed -n "/# wrynose: the Linux branch's feature list/{n;s/.*--features[[:space:]]*\(.*\))[[:space:]]*$/\1/p}" "$1"
         else
             # Current shape, no branches: literal --features line inside list(APPEND ...)
@@ -307,7 +271,7 @@ do_configure:prepend() {
     }
     current="$(streamer_features "${features_cmake}")"
     if [ "${current}" != "linux-ffmpeg-bundled,linux-vaapi" ]; then
-        bbfatal "opennow: could not find the Linux branch's \"--features linux-ffmpeg-bundled,linux-vaapi\" line in ${features_cmake} (read: '${current}'). v1.0.7 writes that line at NativeRuntime.cmake:147, inside if(FREEBSD)/else; upstream changed how the streamer cargo features are selected, so this recipe can no longer guarantee which features are used. Re-check do_configure:prepend and OPENNOW_CARGO_FEATURES before building."
+        bbfatal "opennow: could not find the Linux branch's \"--features linux-ffmpeg-bundled,linux-vaapi\" line in ${features_cmake} (read: '${current}'). the pinned upstream layout writes that line inside the Linux branch; upstream changed how the streamer cargo features are selected, so this recipe can no longer guarantee which features are used. Re-check do_configure:prepend and OPENNOW_CARGO_FEATURES before building."
     fi
 
     # Validate before touching the file, so a typo fails at configure with a
@@ -333,7 +297,7 @@ do_configure:prepend() {
     # argument, so only the argument text is removed, never the whole line.
     sed -i "s/linux-ffmpeg-bundled,linux-vaapi/${OPENNOW_CARGO_FEATURES}/g" "${features_cmake}"
     if [ -z "${OPENNOW_CARGO_FEATURES}" ]; then
-        # v1.0.7 and later: strip "--features " from the marked line only, so the
+        # current pin and later: strip "--features " from the marked line only, so the
         # FreeBSD branch and the hardware-only branch keep their own arguments;
         # the closing ")" of the list(APPEND ...) call stays on the line.
         sed -i "/# wrynose: the Linux branch's feature list/{n;s|^\([[:space:]]*\)--features[[:space:]]*|\1|}" "${features_cmake}"
@@ -415,10 +379,10 @@ do_compile:prepend() {
     # so there is no SRC_URI for crates and a fresh build machine fails here,
     # not in do_fetch. The tree holds TWO workspaces and priming one does not
     # prime the other:
-    #     native/opennow-streamer  - the embedded streamer library; at v1.0.7 it
-    #                                    wants objc2 0.5.2/0.6.4 and rustls 0.23.48
-    #     native/opennow-core      - opennow-core and opennow-acceptance-verify; at
-    #                                    v1.0.7 it wants webpki-roots, rustix, tokio
+    #     native/opennow-streamer  - the embedded streamer library; this release
+    #                                    fetches its crate graph from the lockfile.
+    #     native/opennow-core      - opennow-core and opennow-acceptance-verify; this
+    #                                    release fetches its crate graph from the lockfile.
     # Prime both with the toolchain this task uses, on a machine where the LAN
     # resolves:
     #     cd ${S}/native/<workspace> && PATH=${TMPDIR}/rust-1.89.0-host/bin \
