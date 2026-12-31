@@ -79,9 +79,10 @@ PV = "1.0.8+release+git${SRCPV}"
 # is what the patch's first hunk extends.
 
 # The PR-server counter resets whenever the recipe changes, so it stays pinned
-# and moves forward with the v1.0.8 bump. That lets the new deb install over the
-# older package already on the seat instead of being refused as the same version.
-PKGR = "r2.23"
+# and moves forward whenever the client source moves, which lets the new deb
+# install over the older package already on the seat instead of being refused as
+# the same version.
+PKGR = "r2.24"
 
 DEPENDS = " \
     gstreamer1.0 \

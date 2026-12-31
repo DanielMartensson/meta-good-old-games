@@ -198,15 +198,21 @@ Only one client can use the core at a time: its data directory is locked while a
 session is active. If the launcher says the data directory is already in use,
 stop the live client or leftover core instead of starting over it.
 
-Quit a running client by holding its shortcut:
+Quit a running client with its own shortcut: press `o` on the seat's keyboard
+while `Ctrl+Alt+Shift` are held.
 
 ```text
 Ctrl+Alt+Shift+O
 ```
 
-If that is unavailable, send `TERM` to `opennow-lite` and to the `opennow-core`
-it started. Never kill `weston`, `weston-keyboard`, `weston-desktop-shell`, or
-`seatd`.
+That key event stops the client: the engine stops, the stream stop goes to the
+core, an open record is closed, the window goes away, and the core's data
+directory lock is released for the next round. The client states the same
+instruction in its own `--help` output.
+
+If the seat's keyboard cannot be reached, send `TERM` to `opennow-lite` and to
+the `opennow-core` it started. Never kill `weston`, `weston-keyboard`,
+`weston-desktop-shell`, or `seatd`.
 
 A launch that finds the core's `unresolved-allocation.json` - the dead session a
 failed allocation left, which answers every new `session.create` with

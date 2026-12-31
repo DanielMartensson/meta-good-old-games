@@ -4527,7 +4527,18 @@ static void usage(const char *argv0)
             "  `session_allocation_recovery_required` - moves it into\n"
             "  `backup/<epoch>-unresolved-allocation.json` before it asks for\n"
             "  a session, so starting a game no longer needs a hand to\n"
-            "  clear that file first.\n",
+            "  clear that file first.\n"
+            "  how to close the round: press `o` on the seat's keyboard while\n"
+            "  Ctrl+Alt+Shift are held. That is this client's own quit shortcut,\n"
+            "  read straight off the seat's keyboard event - the physical `o`\n"
+            "  (KEY_O) arriving with the shift, control and alt modifiers set -\n"
+            "  and it is how a round is meant to end: the engine stops, the\n"
+            "  stream stop is sent to the core, an open record is closed and\n"
+            "  the window goes away, which releases the core's data directory\n"
+            "  lock for the next round. When the seat's keyboard cannot be\n"
+            "  reached, send TERM to the opennow-lite process and to the opennow-\n"
+            "  core it started; that closes the session the same way. Never kill\n"
+            "  weston, weston-keyboard, weston-desktop-shell or seatd.\n",
             argv0);
 }
 

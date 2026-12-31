@@ -58,13 +58,19 @@ OpenNOW and OpenNOWLite cannot stream at the same time. The core keeps a lock ov
 the account directory. Check for a live client before launching, and stop the orphan
 instead of starting over it.
 
-Quit a running client with the client's own shortcut:
+Quit a running client with its own shortcut: press `o` on the seat's keyboard
+while `Ctrl+Alt+Shift` are held.
 
 ```text
-hold Ctrl+Alt+Shift+O
+Ctrl+Alt+Shift+O
 ```
 
-If that is unavailable, send `TERM` to the client and the `opennow-core` it started.
+That stops the client cleanly: engine stopped, stream stop sent to the core,
+record closed, window gone, and the core's data directory lock released. The
+client states the same instruction in its own `--help` output.
+
+If the seat's keyboard cannot be reached, send `TERM` to the client and the
+`opennow-core` it started.
 Do not kill `weston`, `weston-keyboard`, `weston-desktop-shell`, or `seatd`.
 
 ## Account store
