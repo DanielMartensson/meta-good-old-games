@@ -164,6 +164,11 @@ measured afterwards. The recorded window is a raw stream that may start mid-GOP,
 so frames up to its next keyframe are not decodable. Write the record into a
 directory the desktop user can write to; `/gamedata/run` is root-owned.
 
+A `--record` file is the vendor's own fragment stream: a stock probe answers
+`h264` with no dimensions and decodes no frame from it, so keep it for byte
+comparison and read the log's counters as the picture witness. Do not expect to
+open it as a clip.
+
 ## Auto-pilot
 
 ```text

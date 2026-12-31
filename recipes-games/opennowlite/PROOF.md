@@ -54,6 +54,23 @@ Nothing in this recipe downloads game data: the picture comes off the vendor's
 servers at run time, which is the seat's own business with the vendor, not a
 file this layer ships.
 
+## A round run at this pin
+
+One Dark and Darker round was run with the 1.0.8 client installed on the seat.
+The name resolved to one title in the account catalog, the session was let in
+after the vendor's own queue, the encoded picture units and the audio frames
+arrived and were consumed by the client's own pipeline, the auto-pilot's pointer
+jiggles were sent, and a `TERM` ended the round with the stream stop answered
+`ok`, the record closed, and no leftover client or core.
+
+The dead allocation the previous attempt had left was moved into the core's
+backup directory by the client itself, exactly as the switch notes say.
+
+One caveat about `--record`. The file it writes is the vendor's own fragment
+stream, and a stock probe answers `h264` with no dimensions and decodes no frame
+from it, so keep that file for byte-level comparison and read the log's own
+counters as the picture witness.
+
 ## Live use
 
 A live game launch needs the seat's signed-in OpenNOW account and the one-client
