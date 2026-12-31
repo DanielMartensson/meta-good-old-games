@@ -15,6 +15,15 @@ BUGTRACKER = "https://github.com/OpenCloudGaming/OpenNOW/issues"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
+# Everything this recipe downloads is free to use. The fetched tree is MIT, the
+# client and the one patch applied to that tree are this layer's own work, and
+# the lite build names no streamer backend feature, so it never compiles the
+# bundled FFmpeg: the H.264 side comes from the vendored OpenH264 decoder, which
+# is BSD. The crates the workspace resolves were checked against the lockfile
+# this pin carries: MIT, Apache, BSD, ISC, 0BSD, zlib and choices among those.
+# Nothing non-free is downloaded here, and no game data is downloaded here either
+# - the picture arrives from the vendor's servers at run time.
+
 # This recipe builds from OpenNOW's own repository, not from a copied source
 # tree. It uses the same stable v1.0.8 pin as the opennow recipe next door. BitBake
 # applies this recipe's one patch over the fetched tree before the Rust library is

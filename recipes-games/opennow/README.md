@@ -81,6 +81,22 @@ use, find the live client or leftover core and stop that process. Do not kill
 OpenNOW keeps one patch in this layer: it keeps the sign-in card out of the QML
 layer pass. The other old streaming patches are not here.
 
+## Licence
+
+The source this recipe fetches is MIT, and the check sums the upstream license
+file. What the deb links is also free:
+
+- the FFmpeg built into the streamer library is the LGPL FFmpeg release, and this
+  build does not turn on the GPL, `version3` or `nonfree` component sets, so no
+  GPL encoder or decoder is compiled in and nothing extra is downloaded for it;
+- Qt is linked dynamically, as LGPL;
+- the media and input libraries the clients use (Opus, OpenH264, SDL) are BSD or
+  zlib licensed.
+
+The deb installs the upstream license file and its generated third-party notices
+under `/usr/share/doc/opennow`, so the seat carries the license texts of the
+binaries it runs.
+
 ## Details
 
-The pin, patch checks, and known limits are kept in [PROOF.md](PROOF.md).
+The pin, patch checks, licence checks, and known limits are kept in [PROOF.md](PROOF.md).

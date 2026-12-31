@@ -82,5 +82,5 @@ the core's backup directory before starting the new session.
 
 ## Files
 
-The switch details are in `files/README.md`. The pin, patch notes, and limits are in
-[PROOF.md](PROOF.md).
+The switch details are in `files/README.md`. The pin, patch notes, licence checks, and
+limits are in [PROOF.md](PROOF.md).

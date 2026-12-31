@@ -42,6 +42,18 @@ Both Unreal recipes fetch the engine from OldUnreal's own releases on
 `github.com/OldUnreal`, which is where the patches keep getting updated, and the
 engine's own `LICENSE.md` is the licence pin.
 
+## The clients that reach the vendor's servers
+
+| Recipe | What it does | Licence |
+| --- | --- | --- |
+| `opennow` | signs the seat into the CloudMatch account and keeps the account record | MIT source; the bundled FFmpeg it builds in is LGPL, the Qt it links is LGPL, the rest is permissive |
+| `opennowlite` | plays the vendor's stream in its own Wayland window with its own GStreamer pipeline | MIT source; it builds in no FFmpeg at all, its H.264 side is the BSD OpenH264 decoder |
+
+Both clients are built from the same upstream release pin, and neither downloads a
+game. The OpenNOW package carries its license texts and the notices upstream
+generates for its dependencies; the OpenNOWLite package's terms are stated here.
+Nothing either recipe builds in is non-free.
+
 ## The games that are streamed and never downloaded
 
 | Game | Why |

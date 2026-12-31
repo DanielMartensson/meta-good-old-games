@@ -12,6 +12,18 @@ BUGTRACKER = "https://github.com/OpenCloudGaming/OpenNOW/issues"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=efa1357149ea0c1589fb5abd29da41b4"
 
+# Everything this recipe downloads is free to use, and it is worth saying plainly.
+# The fetched tree is MIT. The FFmpeg built into the streamer library is the LGPL
+# release, and that build script enables FFmpeg's GPL, version3 and nonfree
+# component sets only when the build names them, which this recipe never does, so
+# no GPL codec is downloaded or compiled in. Qt and SDL are linked, not built in,
+# and the media libraries that are built in (Opus, OpenH264) are BSD. The crates
+# both workspaces resolve were checked against the lockfiles this pin carries:
+# MIT, Apache, BSD, ISC, 0BSD, zlib and choices among those. The deb installs
+# the upstream license text beside the notices upstream generates for its
+# dependencies, under the doc directory, so the seat carries the terms of the
+# binaries it runs.
+
 # The pin is the released v1.0.8 tag, not a nightly: v1.0.8 is
 # 6099270dca3e9b0f59b9f889c0666d3f0e9adca8, the merge of PR #1528 onto refs/heads/main,
 # so the fetch keeps branch=main: the tag sits on main and is resolvable from it,
